@@ -17,7 +17,7 @@ from invoice_agent.read_image import read_document
 from invoice_agent.register import append_register, load_register
 from invoice_agent.second_reader import apply_second_reader
 
-CACHE_VERSION = 2  # bump when the shape of a cached read changes; entries with another version are ignored
+CACHE_VERSION = 3  # bump when the shape of a cached read changes; entries with another version are ignored
 SUFFIXES = {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".bmp"}
 _TYPES = {"Field": Field, "Line": Line, "ExtractedDoc": ExtractedDoc}
 

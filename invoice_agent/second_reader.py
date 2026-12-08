@@ -14,7 +14,7 @@ from invoice_agent import config
 from invoice_agent.dates import parse_date
 from invoice_agent.duplicates import norm_number
 from invoice_agent.gate import apply_gate
-from invoice_agent.mapping import supplier_match
+from invoice_agent.mapping import map_item, supplier_match
 from invoice_agent.master import norm_unit
 from invoice_agent.models import ExtractedDoc, Field, Line
 from invoice_agent.money import parse_amount
@@ -166,9 +166,17 @@ def _supplier(v, master) -> str:
 
 
 def _gstin(raw) -> str:
-    """The 15-character ID only: a model may copy a note printed after it, e.g. '29AAPFS0000M1Z0 (sample)'."""
-    m = re.search(r"\b\d{2}[0-9A-Z]{13}\b", str(raw).upper())
-    return m[0] if m else " ".join(str(raw).split())
+    """The 15-character ID only: a model may copy a note printed after it, e.g. '29AAPFS0000M1Z0 (sample)',
+    or print it with spaces inside, e.g. '29 AAPFS 0000 M1Z0'."""
+    s = str(raw).upper()
+    for t in (s, re.sub(r"\s+", "", s)):
+        if m := re.search(r"\b\d{2}[0-9A-Z]{13}\b", t):
+            return m[0]
+    return " ".join(str(raw).split())
+
+
+def _item(desc, master) -> str | None:
+    return map_item(str(desc), None, None, None, None, master)[0] if master is not None else None
 
 
 def _same(kind: str, a, b, master=None, hint=None) -> bool:
@@ -187,12 +195,14 @@ def _same(kind: str, a, b, master=None, hint=None) -> bool:
         return norm_unit(str(a)).casefold() == norm_unit(str(b)).casefold()
     if kind == "gstin":
         return _gstin(a) == _gstin(b)
+    if kind == "item":  # two spellings of one item agree, e.g. OCR "Eggs (tray qf 30)" and "Eggs (tray of 30)"
+        return _text(a) == _text(b) or (_item(a, master) or False) == _item(b, master)
     return _text(a) == _text(b)
 
 
 _KEY = [("supplier", "supplier"), ("supplier_gstin", "gstin"), ("number", "number"), ("date", "date"),
         ("po_ref", "number"), ("against_invoice", "number"), ("subtotal", "money"), ("grand_total", "money")]
-_LINE = [("description", "text"), ("qty", "money"), ("unit", "unit"), ("rate", "money"), ("gst_pct", "money"),
+_LINE = [("description", "item"), ("qty", "money"), ("unit", "unit"), ("rate", "money"), ("gst_pct", "money"),
          ("amount", "money")]
 _EVIDENCE = re.compile(r"local read: '(.*)' \| second reader \((\w+)\): '(.*)'$", re.S)
 
@@ -221,28 +231,33 @@ def _take(lf: Field | None, raw, conf: str, path: str, kind: str, bad: list[str]
     local Field. Evidence sets the confidence (Field.confidence): agreement -> "second_reader" (high); a value only
     Haiku read and rated high -> "model_high" (medium); anything else stays low. The arithmetic gate may add
     "arithmetic" later."""
-    v = None if _blank(raw) else _conv(kind, raw, master, hint)
-    if v in (None, ""):
+    if _blank(raw):
         return lf if lf is not None else Field(None, "model")
+    v = _conv(kind, raw, master, hint)
     local = "" if lf is None or _blank(lf.value) else str(lf.value)
-    f = Field(v, "model", f"local read: '{local}' | second reader ({conf}): '{raw}'")
+    ev = f"local read: '{local}' | second reader ({conf}): '{raw}'"
+    if v in (None, ""):  # Haiku read text that is not a value: never dropped silently
+        if local:  # the local value stays in use, and the two reads differ
+            bad.append(path)
+            return Field(lf.value, lf.source, ev, list(lf.validated_by))
+        return Field(None, "model", ev)  # nothing usable: compare sends it to a person
+    f = Field(v, "model", ev)
     if local and _same(kind, lf.value, raw, master):
         f.validated_by.append("second_reader")
     elif local:
-        if path.rsplit(".", 1)[-1] != "description":  # the description is not compared: it names the line
-            bad.append(path)
+        bad.append(path)
     elif conf == "high":
         f.validated_by.append("model_high")
     return f
 
 
-def _line(no: int, ln: Line | None, m: dict, conf: dict, bad: list[str]) -> Line:
+def _line(no: int, ln: Line | None, m: dict, conf: dict, bad: list[str], master=None) -> Line:
     k = no - 1
     out = copy.deepcopy(ln) if ln is not None else Line(no, *(Field(None, "model") for _ in _LINE))
     for name, kind in _LINE:
         path = f"lines[{k}].{name}"
         setattr(out, name, _take(getattr(ln, name) if ln else None, m.get(name), conf.get(path, "medium"), path,
-                                 kind, bad))
+                                 kind, bad, master))
     return out
 
 
@@ -279,12 +294,14 @@ def compare(local: ExtractedDoc, model: dict, master=None) -> ExtractedDoc:
     ml = model.get("lines") or []
     if len(ml) != len(doc.lines):
         bad.append("lines.count")
+        doc.local_counts["lines.count"] = len(doc.lines)
     if ml:  # Haiku's lines are the doc's lines; matched to the local ones only when the counts agree
         same = len(ml) == len(doc.lines)
-        doc.lines = [_line(k + 1, doc.lines[k] if same else None, m, conf, bad) for k, m in enumerate(ml)]
+        doc.lines = [_line(k + 1, doc.lines[k] if same else None, m, conf, bad, master) for k, m in enumerate(ml)]
     mt = model.get("tax_lines") or []
     if len(mt) != len(doc.tax_lines):
         bad.append("tax_lines.count")
+        doc.local_counts["tax_lines.count"] = len(doc.tax_lines)
     if mt:
         same = len(mt) == len(doc.tax_lines)
         tl = []
@@ -298,6 +315,8 @@ def compare(local: ExtractedDoc, model: dict, master=None) -> ExtractedDoc:
     apply_gate(doc)
     low = []
     for path, f in _paths(doc):
+        if f.source == "model" and f.value is None and f.evidence and path not in doc.disagreements:
+            low.append(path)  # Haiku read something that is not a value, and the local read had nothing
         if f.source != "model" or f.value is None:
             continue
         asked = _contradicted(doc, path)

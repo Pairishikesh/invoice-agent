@@ -21,7 +21,7 @@ from pydantic import BaseModel
 
 from invoice_agent import config, pipeline
 from invoice_agent.approvals import record_approval
-from invoice_agent.ledger import KEY_FIELDS, offered_fields, parse_field, person_answers
+from invoice_agent.ledger import KEY_FIELDS, confirm_snapshot, offered_fields, parse_field, person_answers
 from invoice_agent.master import Master, load_master
 from invoice_agent.models import Decision, ExtractedDoc, Field
 from invoice_agent.money import fmt_inr, r2
@@ -182,8 +182,10 @@ def field_rows(doc: ExtractedDoc) -> list[dict]:
         rows = [{**r, "field": lab} if r["path"] == f"tax_lines[{k}]" and lab else r for r in rows]
     for path, what in (("lines.count", len(doc.lines)), ("tax_lines.count", len(doc.tax_lines))):
         if path in doc.disagreements:
+            local = doc.local_counts.get(path)
             rows.append({"field": field_label(path), "path": path, "value": str(what), "conf": "low",
-                         "local": "", "second": "a different count", "status": "differ", "source": "ocr"})
+                         "local": "" if local is None else str(local), "second": str(what), "status": "differ",
+                         "source": "model"})
     return [{**r, "field": r["field"][:1].upper() + r["field"][1:]} for r in rows]
 
 
@@ -313,7 +315,8 @@ def create_app(data_dir: Path, out_dir: Path, second_reader: bool, *, state_dir:
 
     def banner(status: str) -> str:
         if status == "on":
-            return "Second reader on: Claude Haiku reads every bill a second time, and the two reads are compared."
+            return ("Second reader on: Claude Haiku reads every bill first, and the local read checks each value; "
+                    "values they disagree on go to a person.")
         if status == "failed":
             return ("Second reader failed: the model call did not work, so only the local reads are used. "
                     "It is tried again on the next run.")
@@ -345,6 +348,8 @@ def create_app(data_dir: Path, out_dir: Path, second_reader: bool, *, state_dir:
         amount = a.amount if a.amount not in (None, "") else act.get("amount")
         value = (a.value or "").strip() or None
         path = act.get("field")
+        if a.action_id == "confirm_value":  # stored with the answer: the next run applies what the person saw
+            value = confirm_snapshot(doc, path)
         if a.action_id == "correct_value":
             if value is None:
                 raise Refused(f"Type the correct {field_label(path)} first.")

@@ -24,7 +24,9 @@ KEY_FIELDS = {"supplier": "supplier name", "number": "bill number", "po_ref": "o
 LINE_FIELDS = ("qty", "rate", "amount")
 LINE_NAMES = ("description", "qty", "unit", "rate", "gst_pct", "amount")  # fields a person can answer on a line
 ARITH = "qty, rate and amount"  # a line whose three figures were read but do not multiply out
-_WORDS = {"qty": "quantity"}
+_WORDS = {"qty": "quantity", "gst_pct": "GST rate"}
+# a low Haiku read of these names the item or converts the quantity: a person checks it before the line is paid
+MODEL_LINE_FIELDS = ("description", "unit", "gst_pct")
 
 
 @dataclass
@@ -110,7 +112,9 @@ def _line_person(doc: ExtractedDoc, ln: Line) -> list[str]:
             out += [n for n in LINE_FIELDS if getattr(ln, n).value is None] or [ARITH]
         elif g.startswith(f"low_ocr_score:lines[{k}]."):
             n = g.rsplit(".", 1)[1]
-            if n in LINE_FIELDS and not _cleared(getattr(ln, n)):
+            f = getattr(ln, n, None)
+            if f is not None and not _cleared(f) and (
+                    n in LINE_FIELDS or (n in MODEL_LINE_FIELDS and f.source == "model")):
                 out.append(n)
     out += [n for n in LINE_FIELDS if getattr(ln, n).value is None]
     return list(dict.fromkeys(out))
@@ -145,8 +149,10 @@ def _person_actions(doc: ExtractedDoc, f: Finding) -> list[dict]:
 def person_answers(doc: ExtractedDoc, path: str, what: str = "") -> list[dict]:
     """The answers offered for one field question. Each one changes the bill when given (apply_corrections);
     answers sharing a "question" settle the same question, so one of them is enough."""
-    if path == "lines.count":  # the only answer is to accept the local line list
-        return [{"id": "confirm_value", "label": "Accept the lines as read", "field": path}]
+    if path == "lines.count":  # the only answer is to accept the line list in use: Haiku's when it read any
+        haiku = any(ln.qty.source == "model" or ln.description.source == "model" for ln in doc.lines)
+        label = f"Accept the second reader's {len(doc.lines)} lines" if haiku else "Accept the lines as read"
+        return [{"id": "confirm_value", "label": label, "field": path}]
     if path == "totals":
         return [{"id": "confirm_value", "label": "The subtotal and tax lines are right as read", "field": path,
                  "question": path},
@@ -432,6 +438,19 @@ def offered_fields(doc: ExtractedDoc, master: Master) -> set[str]:
     return set(_offered(doc, master))
 
 
+def confirm_snapshot(doc: ExtractedDoc, path: str) -> str | None:
+    """The value a "confirm" answer is about, as shown to the person; it is stored with the answer, so the next
+    run applies what the person saw and not whatever the bill holds then. None for "totals"."""
+    if path == "lines.count":
+        return str(len(doc.lines))
+    if m := re.fullmatch(r"lines\[(\d+)\]", path):
+        k = int(m[1])
+        return ";".join(str(getattr(doc.lines[k], n).value) for n in LINE_FIELDS) if k < len(doc.lines) else None
+    f = _field_of(doc, path) if path != "totals" else None
+    return None if f is None or f.value in (None, "") else (
+        f.value.isoformat() if isinstance(f.value, date) else str(f.value))
+
+
 def _person_field(value) -> Field:
     return Field(value, "person", validated_by=["person"])
 
@@ -449,6 +468,10 @@ def apply_corrections(doc: ExtractedDoc, approvals: dict, master: Master) -> Ext
     touched: set[int] = set()  # lines a person answered for
     for e in fixes:
         path = _entry_path(e)
+        seen = e.get("value") if e["action_id"] == "confirm_value" else None
+        if path == "lines.count" or re.fullmatch(r"lines\[(\d+)\]", path):
+            if seen is not None and seen != confirm_snapshot(d, path):
+                continue  # the person confirmed other figures: this read is still unchecked
         if path == "lines.count":
             d.disagreements = [p for p in d.disagreements if p != path]
             continue
@@ -475,7 +498,10 @@ def apply_corrections(doc: ExtractedDoc, approvals: dict, master: Master) -> Ext
         if old is None:
             continue
         try:
-            value = old.value if e["action_id"] == "confirm_value" else parse_field(path, e.get("value"), old.value)
+            if e["action_id"] == "correct_value":
+                value = parse_field(path, e.get("value"), old.value)
+            else:  # a confirm applies the value the person saw (stored with it), else the value read now
+                value = old.value if seen is None else parse_field(path, seen, old.value)
         except (ArithmeticError, ValueError):
             continue
         if value is None:

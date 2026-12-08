@@ -284,3 +284,42 @@ def test_field_row_shows_the_value_in_use_with_the_local_read_as_fine_print(all_
 def test_bill_page_shows_value_and_fine_print(client):
     page = client.get(f"/bills/{sha_of('GB-2688_scan.png')}").text
     assert '<th scope="col">Value</th>' in page and "Local read</th>" not in page and "only one reader" in page
+
+
+@pytest.fixture
+def haiku_client(paths, monkeypatch):
+    """The app with the second reader on: Haiku (faked) reads bill GB-2688 as GB-2689 and drops line 3."""
+    from invoice_agent.second_reader import compare
+    from tests.conftest import model_dict_from
+
+    def fake(doc, path, pdf_text=None, client=None, master=None):
+        md = model_dict_from(doc)
+        if doc.source_file.startswith("GB-2688"):
+            md["number"] = "GB-2689"
+            md["lines"].pop()
+        return compare(doc, md, master)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-not-real")
+    monkeypatch.setattr(pipeline, "apply_second_reader", fake)
+    app = create_app(paths / "data", paths / "outputs", True, state_dir=paths / "state")
+    with TestClient(app) as c:
+        yield c
+
+
+def test_haiku_on_banner_says_haiku_reads_first(haiku_client):
+    page = haiku_client.get("/").text
+    assert "Claude Haiku reads every bill first" in page
+
+
+def test_lines_count_row_shows_both_counts(haiku_client):
+    rows = haiku_client.get(f"/api/bills/{sha_of('GB-2688_scan.png')}").json()["fields"]
+    r = next(x for x in rows if x["path"] == "lines.count")
+    assert (r["value"], r["local"], r["status"]) == ("2", "3", "differ")
+
+
+def test_confirm_records_the_value_shown(haiku_client, paths):
+    import json
+    sha = sha_of("GB-2688_scan.png")
+    r = haiku_client.post("/api/approvals", json={"sha256": sha, "action_id": "confirm_value", "field": "number"})
+    assert r.status_code == 200, r.text
+    e = json.loads((paths / "state" / "approvals.json").read_text(encoding="utf-8"))[sha][-1]
+    assert (e["field"], e["value"]) == ("number", "GB-2689")

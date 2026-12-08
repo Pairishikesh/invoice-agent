@@ -54,6 +54,7 @@ class ExtractedDoc:
     gate_failures: list[str] = field(default_factory=list)
     second_reader: str = "off"  # "on" | "off" | "failed"
     disagreements: list[str] = field(default_factory=list)  # field paths, e.g. "lines[2].rate"
+    local_counts: dict = field(default_factory=dict)  # the local read's count where Haiku's differs, e.g. {"lines.count": 3}
 
 
 @dataclass

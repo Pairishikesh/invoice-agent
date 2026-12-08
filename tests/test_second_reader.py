@@ -373,3 +373,133 @@ def test_haiku_only_line_that_does_not_multiply_out_is_asked_once(all_docs, m):
     dd = by_file(decide([d], m, [], {}))["GB-2688_scan"]
     f = next(x for x in dd.findings if x.code == "NEEDS_PERSON" and x.line_no == 1)
     assert f.facts["field"] == "lines[0]" and f.facts["what"] == "qty, rate and amount on line 1"
+
+
+# ---- review fixes: C1, I2, I4, GSTIN ----------------------------------------------------------------------
+
+def _line_findings(d, no):
+    return [(f.code, f.amount, f.facts.get("field")) for f in d.findings if f.line_no == no]
+
+
+def test_haiku_description_naming_another_item_holds_that_line_with_a_question(all_docs, m, dec):
+    doc = all_docs["GB-2688_scan"]
+    md = _conf(model_dict_from(doc), **{"lines[0].description": "low"})
+    md["lines"][0]["description"] = "Onion"  # the line is really tomatoes
+    d = compare(doc, md, master=m)
+    assert "lines[0].description" in d.disagreements
+    got = by_file(decide([d], m, [], {}))["GB-2688_scan"]
+    f = next(x for x in got.findings if x.line_no == 1)
+    assert f.code == "NEEDS_PERSON" and f.facts["field"] == "lines[0].description" and f.amount > 0
+    base = dec["GB-2688_scan"]
+    for no in (2, 3):  # the real onion line is not touched
+        assert _line_findings(got, no) == _line_findings(base, no)
+    assert "lines[0].description" in offered_fields(d, m)
+
+
+def test_descriptions_that_name_the_same_item_agree(all_docs, m):
+    doc = all_docs["scan_fcm_0932"]
+    md = model_dict_from(doc)
+    md["lines"][1]["description"] = "Eggs (tray of 30)"  # local OCR read "tray qf 30"
+    d = compare(doc, md, master=m)
+    assert "second_reader" in d.lines[1].description.validated_by and d.disagreements == []
+
+
+def test_low_haiku_unit_and_gst_rate_are_asked_before_the_line_is_paid(all_docs, m):
+    doc = copy.deepcopy(all_docs["GB-2688_scan"])
+    doc.lines[0].unit.value = None
+    md = model_dict_from(all_docs["GB-2688_scan"])  # no rating given: medium, so a Haiku-only value is low
+    md["lines"][1]["gst_pct"] = "0"  # the local read left it blank
+    d = compare(doc, md, master=m)
+    got = by_file(decide([d], m, [], {}))["GB-2688_scan"]
+    asked = {f.facts["field"] for f in got.findings if f.code == "NEEDS_PERSON"}
+    assert {"lines[0].unit", "lines[1].gst_pct"} <= asked
+
+
+def test_local_low_gst_score_still_needs_no_person_offline(all_docs, m, dec):
+    doc = copy.deepcopy(all_docs["GB-2611"])
+    doc.gate_failures.append("low_ocr_score:lines[0].gst_pct")  # the local reader's code: no question, as before
+    assert by_file(decide([doc], m, [], {}))["GB-2611"].pay_now == dec["GB-2611"].pay_now
+
+
+def test_unconvertible_haiku_value_disagrees_with_a_local_value(all_docs):
+    md = model_dict_from(all_docs["GB-2688_scan"])
+    md["date"] = "Jan 5 2026"
+    d = compare(all_docs["GB-2688_scan"], md)
+    assert "date" in d.disagreements and d.date.value == all_docs["GB-2688_scan"].date.value
+    assert "second reader (medium): 'Jan 5 2026'" in d.date.evidence
+
+
+def test_unconvertible_haiku_value_with_no_local_value_goes_to_a_person(all_docs, m):
+    doc = copy.deepcopy(all_docs["GB-2688_scan"])
+    doc.po_ref.value = None
+    md = model_dict_from(all_docs["GB-2688_scan"])
+    md["po_ref"] = "   "  # blank: nothing read, nothing to ask
+    assert "low_ocr_score:po_ref" not in compare(doc, md).gate_failures
+    doc.grand_total.value = None
+    md["grand_total"] = "one thousand"
+    d = compare(doc, md)
+    assert d.grand_total.value is None and "low_ocr_score:grand_total" in d.gate_failures
+    assert "one thousand" in d.grand_total.evidence
+
+
+def test_lines_count_keeps_the_local_count(docs):
+    md = model_dict_from(docs["GB-2611"])
+    md["lines"].pop()
+    d = compare(docs["GB-2611"], md)
+    assert d.local_counts == {"lines.count": len(docs["GB-2611"].lines)}
+
+
+def test_gstin_with_spaces_inside_is_found():
+    from invoice_agent.second_reader import _gstin
+    assert _gstin("29 AAPFS 0000 M1Z0") == "29AAPFS0000M1Z0"
+    assert _gstin("GSTIN: 29AAPFS0000M1Z0 (sample)") == "29AAPFS0000M1Z0"
+
+
+# ---- I1: a confirm stores the value the person saw ---------------------------------------------------------
+
+def test_confirm_snapshot_is_the_value_shown(all_docs):
+    from invoice_agent.ledger import confirm_snapshot
+    doc = all_docs["GB-2688_scan"]
+    assert confirm_snapshot(doc, "number") == str(doc.number.value)
+    assert confirm_snapshot(doc, "date") == doc.date.value.isoformat()
+    assert confirm_snapshot(doc, "lines[0]") == "15;48.00;720.00"
+    assert confirm_snapshot(doc, "lines.count") == "3"
+
+
+def test_confirmed_haiku_value_is_used_when_the_next_read_differs(tmp_path, all_docs, m):
+    from invoice_agent.ledger import apply_corrections, confirm_snapshot
+    local = copy.deepcopy(all_docs["GB-2688_scan"])
+    local.gate_failures.append("low_ocr_score:number")  # a low local score: offered on both runs
+    md = model_dict_from(local)
+    md["number"] = "GB-2689"
+    on = compare(local, md)
+    assert "number" in offered_fields(on, m)
+    p = tmp_path / "approvals.json"
+    record_approval(p, local.file_sha256, "confirm_value", None, "manager", field="number",
+                    value=confirm_snapshot(on, "number"))
+    off = apply_corrections(local, load_approvals(p), m)  # next run: Haiku failed, the local read is in use
+    assert off.number.value == "GB-2689" and off.number.source == "person"
+
+
+def test_line_confirm_does_not_clear_a_failure_for_other_figures(tmp_path, all_docs, m):
+    from invoice_agent.ledger import apply_corrections, confirm_snapshot
+    seen = copy.deepcopy(all_docs["GB-2688_scan"])
+    seen.lines[0].rate.value = D("40.00")
+    apply_gate(seen)
+    assert "lines[0]" in offered_fields(seen, m)
+    p = tmp_path / "approvals.json"
+    record_approval(p, seen.file_sha256, "confirm_value", None, "manager", field="lines[0]",
+                    value=confirm_snapshot(seen, "lines[0]"))
+    assert "line:1:qty_x_rate" not in apply_corrections(seen, load_approvals(p), m).gate_failures
+    other = copy.deepcopy(all_docs["GB-2688_scan"])
+    other.lines[0].rate.value = D("41.00")  # a different read on the next run
+    apply_gate(other)
+    assert "line:1:qty_x_rate" in apply_corrections(other, load_approvals(p), m).gate_failures
+
+
+def test_lines_count_answer_says_it_accepts_haikus_lines(docs, m):
+    from invoice_agent.ledger import person_answers
+    md = model_dict_from(docs["GB-2611"])
+    md["lines"].pop()
+    d = compare(docs["GB-2611"], md)
+    assert person_answers(d, "lines.count")[0]["label"] == f"Accept the second reader's {len(d.lines)} lines"

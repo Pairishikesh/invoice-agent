@@ -105,7 +105,9 @@ def parse_rows(rows: list[str], source: str, source_file: Path, master: Master) 
     fmt_hit = first(RE_FMT)
     stated = fmt_hit[1].upper() if fmt_hit else None
     hints = _hints(po.value, sup_name, master)
-    run_year = hints[0].year if hints else date.today().year
+    # a yearless date takes its year from its own order/delivery, else the latest year in the order files; never the clock
+    data_years = [p.po_date.year for p in master.po_lines] + [g.received_on.year for g in master.grn_rows]
+    run_year = hints[0].year if hints else (max(data_years) if data_years else None)
     date_f, flag = Field(None, source), ""
     dh = first(RE_DATE, src=hdr)
     if dh:

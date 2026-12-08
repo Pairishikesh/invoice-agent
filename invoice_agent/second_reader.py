@@ -119,7 +119,7 @@ def _date(raw, hint: date | None) -> date | None:
     try:
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
             return date.fromisoformat(s)
-        return parse_date(s, [hint] if hint else [], (hint or date.today()).year, None)[0]
+        return parse_date(s, [hint] if hint else [], hint.year if hint else None, None)[0]
     except ValueError:
         return None
 

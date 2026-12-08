@@ -13,13 +13,16 @@ def _mk(y: int, m: int, d: int) -> date | None:
         return None
 
 
-def parse_date(raw: str, hint_dates: list[date], run_year: int,
+def parse_date(raw: str, hint_dates: list[date], run_year: int | None,
                stated_format: str | None) -> tuple[date | None, str]:
+    """run_year is used only for a date printed without a year; None means no year is known (ambiguous)."""
     parts = re.split(r"[/-]", raw.strip())
     if len(parts) not in (2, 3):
         return None, "ambiguous"
     inferred = len(parts) == 2
     if inferred:
+        if run_year is None:
+            return None, "ambiguous"
         year = run_year
     else:
         year = int(parts[2])

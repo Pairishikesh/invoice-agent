@@ -279,3 +279,27 @@ def test_register_folder_is_created(tmp_path):
     p = tmp_path / "new-state" / "paid_register.csv"
     append_register(p, [_dec("a", "1")], date(2026, 12, 8))
     assert [r["file_sha256"] for r in load_register(p)] == ["a"]
+
+
+# ---- 14: a yearless date with no hints of its own -----------------------------------------------------------
+
+_CASH = ["Raju Fresh Greens - KR Market", "28/11", "Lemon 2 kg x 120 = 240", "Total 240/-", "paid cash"]
+
+
+def test_yearless_date_takes_the_latest_year_in_the_order_files(m):
+    from invoice_agent.parse import parse_rows
+    m2 = copy.deepcopy(m)
+    m2.grn_rows[0].received_on = date(2031, 1, 5)  # the latest year anywhere in the PO and GRN files
+    d = parse_rows(_CASH, "ocr", Path("cash.jpg"), m2)
+    assert (d.date.value, d.date_flag) == (date(2031, 11, 28), "year_inferred")
+    assert parse_rows(_CASH, "ocr", Path("cash.jpg"), m).date.value == date(2026, 11, 28)
+
+
+def test_yearless_date_with_no_year_anywhere_is_ambiguous(m):
+    from invoice_agent.dates import parse_date
+    from invoice_agent.parse import parse_rows
+    m2 = copy.deepcopy(m)
+    m2.po_lines, m2.grn_rows = [], []
+    d = parse_rows(_CASH, "ocr", Path("cash.jpg"), m2)
+    assert (d.date.value, d.date_flag) == (None, "ambiguous")
+    assert parse_date("28/11", [], None, None) == (None, "ambiguous")

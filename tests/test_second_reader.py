@@ -193,3 +193,43 @@ def test_apply_second_reader_states(all_docs, monkeypatch):
     ok = apply_second_reader(doc, INV / "GB-2688_scan.png", None,
                              client=FakeClient(json.dumps(model_dict_from(doc))))
     assert ok.second_reader == "on" and doc.second_reader == "off"
+
+
+def _money(d):
+    return (d.billed, d.pay_now, d.hold, d.status)
+
+
+def test_tax_lines_count_disagreement_is_a_note_only(all_docs, m, dec):
+    doc = all_docs["SGT-2026-118"]
+    md = model_dict_from(doc)
+    md["tax_lines"] = md["tax_lines"][:1]
+    held = compare(doc, md)
+    assert "tax_lines.count" in held.disagreements
+    assert _money(by_file(decide([held], m, [], {}))["SGT-2026-118"]) == _money(dec["SGT-2026-118"])
+
+
+def test_subtotal_disagreement_leaves_money_unchanged(all_docs, m, dec):
+    doc = all_docs["SGT-2026-118"]
+    md = model_dict_from(doc)
+    md["subtotal"] = "1.00"
+    held = compare(doc, md)
+    assert "subtotal" in held.disagreements
+    assert _money(by_file(decide([held], m, [], {}))["SGT-2026-118"]) == _money(dec["SGT-2026-118"])
+
+
+def test_lines_count_confirm_clears_the_hold(tmp_path, all_docs, m, dec):
+    doc = all_docs["GB-2611"]
+    md = model_dict_from(doc)
+    md["lines"].pop()
+    held = compare(doc, md)
+    first = by_file(decide([held], m, [], {}))["GB-2611"]
+    assert first.pay_now == D("0") and first.hold == first.billed
+    assert [a["id"] for a in first.owner_actions] == ["confirm_value"]
+    assert first.owner_actions[0]["field"] == "lines.count"
+    p = tmp_path / "approvals.json"
+    record_approval(p, doc.file_sha256, "correct_value", None, "manager", value="1", field="lines.count")
+    still = by_file(decide([held], m, [], load_approvals(p)))["GB-2611"]
+    assert still.pay_now == D("0")  # a correction is not offered, so it changes nothing
+    record_approval(p, doc.file_sha256, "confirm_value", None, "manager", field="lines.count")
+    after = by_file(decide([held], m, [], load_approvals(p)))["GB-2611"]
+    assert _money(after) == _money(dec["GB-2611"]) and held.disagreements == ["lines.count"]

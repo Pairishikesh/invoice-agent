@@ -19,10 +19,9 @@ from invoice_agent.reasons import OWNER_CALL, decision_reason, rs
 ZERO = Decimal(0)
 RE_REJECT = re.compile(r"reject|broken|damaged", re.I)
 KEY_FIELDS = {"supplier": "supplier name", "number": "bill number", "po_ref": "order number",
-              "grand_total": "grand total", "date": "date", "against_invoice": "invoice it refers to"}
+              "grand_total": "grand total", "date": "date", "against_invoice": "invoice it refers to",
+              "lines.count": "number of lines"}
 LINE_FIELDS = ("qty", "rate", "amount")
-# second-reader disagreements that hold the whole bill but are not single fields a person can confirm
-_WHOLE_DISAGREE = {"lines.count": "number of lines", "subtotal": "subtotal", "tax_lines": "tax lines"}
 _WORDS = {"qty": "quantity"}
 
 
@@ -96,8 +95,6 @@ def _key_person(doc: ExtractedDoc) -> list[str]:
         elif g == "subtotal" or g.startswith("tax:"):
             out.append("tax lines" if g.startswith("tax:") else "subtotal")
     out += [p for p in doc.disagreements if p in KEY_FIELDS]
-    out += [_WHOLE_DISAGREE[re.split(r"[\[.]", p)[0] if p != "lines.count" else p]
-            for p in doc.disagreements if p == "lines.count" or re.split(r"[\[.]", p)[0] in ("subtotal", "tax_lines")]
     if doc.date_flag == "ambiguous":
         out.append("date")
     if doc.grand_total.value is None:
@@ -131,6 +128,8 @@ def _person_finding(doc: ExtractedDoc, what: str, path: str, amount: Decimal, va
 def _person_actions(doc: ExtractedDoc, f: Finding) -> list[dict]:
     path = f.facts.get("field", "")
     fv = _field_of(doc, path) if path else None
+    if path == "lines.count":  # the only answer is to accept the local line list
+        return [{"id": "confirm_value", "label": "Accept the lines as read", "field": path}]
     val = "" if fv is None or fv.value is None else f" {fv.value}"
     return [{"id": "confirm_value", "label": f"Confirm {f.facts['what']}{val}", "field": path},
             {"id": "correct_value", "label": "Correct it", "field": path}]
@@ -405,6 +404,10 @@ def _corrected(doc: ExtractedDoc, approvals: dict, master: Master) -> ExtractedD
     d = copy.deepcopy(doc)
     for e in fixes:
         path = _entry_path(e)
+        if path == "lines.count":
+            if e["action_id"] == "confirm_value":
+                d.disagreements = [p for p in d.disagreements if p != path]
+            continue
         old = _field_of(d, path)
         if old is None:
             continue

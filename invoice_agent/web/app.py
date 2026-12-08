@@ -27,6 +27,7 @@ from invoice_agent.models import Decision, ExtractedDoc, Field
 from invoice_agent.money import fmt_inr, r2
 from invoice_agent.reasons import NEVER_OWED, OWNER_CALL, reason_for
 from invoice_agent.report import REVIEW_HEAD, field_at, is_credit_held, status_reason, doc_json, review_rows
+from invoice_agent.second_reader import split_evidence
 
 HERE = Path(__file__).parent
 MAX_UPLOAD = 20 * 1024 * 1024
@@ -143,17 +144,17 @@ def _shown(v) -> str:
 
 
 def _field_row(path: str, f: Field, doc: ExtractedDoc) -> dict | None:
+    """One row: the value in use (Haiku's when the second reader is on and read it), its confidence, and the local
+    read as fine print when the value came from Haiku."""
     differ = path in doc.disagreements
-    second = ""
-    if doc.second_reader == "on":
-        if differ:
-            m = re.search(r"second reader: '([^']*)'", f.evidence or "")
-            second = m[1] if m else "(differs)"
-        elif "second_reader" in f.validated_by or f.source == "model":
-            second = _shown(f.value)
-    local = "" if f.source == "model" else _shown(f.value)
-    if not (local or second or differ):
+    value = _shown(f.value)
+    if not (value or differ):
         return None
+    local = second = conf = ""
+    if doc.second_reader == "on":
+        conf = "low" if differ or f.value is None else f.confidence  # as in report._fobj
+        if f.source == "model" and (e := split_evidence(f.evidence)):
+            local, second = e[0], f"{value} ({e[1]})"
     if f.source == "person":
         status = "checked by a person"
     elif differ:
@@ -162,8 +163,8 @@ def _field_row(path: str, f: Field, doc: ExtractedDoc) -> dict | None:
         status = "agree"
     else:
         status = "only one reader"
-    return {"field": field_label(path), "path": path, "local": local, "second": second, "status": status,
-            "source": f.source}
+    return {"field": field_label(path), "path": path, "value": value, "conf": conf, "local": local,
+            "second": second, "status": status, "source": f.source}
 
 
 def field_rows(doc: ExtractedDoc) -> list[dict]:
@@ -181,8 +182,8 @@ def field_rows(doc: ExtractedDoc) -> list[dict]:
         rows = [{**r, "field": lab} if r["path"] == f"tax_lines[{k}]" and lab else r for r in rows]
     for path, what in (("lines.count", len(doc.lines)), ("tax_lines.count", len(doc.tax_lines))):
         if path in doc.disagreements:
-            rows.append({"field": field_label(path), "path": path, "local": str(what), "second": "a different count",
-                         "status": "differ", "source": "ocr"})
+            rows.append({"field": field_label(path), "path": path, "value": str(what), "conf": "low",
+                         "local": "", "second": "a different count", "status": "differ", "source": "ocr"})
     return [{**r, "field": r["field"][:1].upper() + r["field"][1:]} for r in rows]
 
 

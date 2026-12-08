@@ -90,7 +90,7 @@ def test_upload_same_file_twice_no_double_pay(client, paths):
 
 def test_bill_page_shows_both_reads(client):
     page = client.get(f"/bills/{sha_of('GB-2688_scan.png')}").text
-    assert "Second reader" in page and "Local read" in page and "only one reader" in page
+    assert "What each reader saw" in page and "only one reader" in page
 
 
 def test_no_external_requests(client):
@@ -259,3 +259,28 @@ def test_person_field_the_ledger_does_not_offer_has_no_button_and_is_refused(cli
 def test_offered_person_field_still_has_its_buttons(client):
     page = client.get("/").text
     assert 'name="action_id" value="correct_value"' in page  # Raju's bill number, which the ledger offers
+
+
+def test_field_row_shows_the_value_in_use_with_the_local_read_as_fine_print(all_docs):
+    import copy as _copy
+    from invoice_agent.models import Field
+    from invoice_agent.web.app import _field_row
+    doc = _copy.deepcopy(all_docs["GB-2688_scan"])
+    doc.second_reader = "on"
+    f = Field(D("13250.65"), "model", "local read: '13250.00' | second reader (high): '13,250.65'")
+    doc.disagreements = ["grand_total"]
+    r = _field_row("grand_total", f, doc)
+    assert (r["value"], r["conf"], r["local"], r["status"]) == ("13250.65", "low", "13250.00", "differ")
+    assert r["second"] == "13250.65 (high)"
+    doc.disagreements = []
+    f = Field(D("5"), "model", "local read: '' | second reader (high): '5'", ["model_high"])
+    r = _field_row("grand_total", f, doc)
+    assert (r["value"], r["conf"], r["local"], r["status"]) == ("5", "medium", "", "only one reader")
+    doc.second_reader = "off"
+    r = _field_row("grand_total", Field(D("7"), "ocr"), doc)
+    assert (r["value"], r["conf"], r["local"]) == ("7", "", "")
+
+
+def test_bill_page_shows_value_and_fine_print(client):
+    page = client.get(f"/bills/{sha_of('GB-2688_scan.png')}").text
+    assert '<th scope="col">Value</th>' in page and "Local read</th>" not in page and "only one reader" in page

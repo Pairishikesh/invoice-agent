@@ -18,14 +18,14 @@
     <h2 id="h-reads"><span class="dot" style="--c:var(--cobalt)" aria-hidden="true"></span>What each reader saw</h2>
     <div class="table-scroll" role="region" aria-labelledby="h-reads" tabindex="0">
       <table class="reads">
-        <caption class="sr">Each field as the local reader and the second reader read it</caption>
-        <thead><tr><th scope="col">Field</th><th scope="col">Local read</th><th scope="col">Second reader</th><th scope="col">Status</th></tr></thead>
+        <caption class="sr">Each field's value in use, its confidence, and the local read when the value came from the second reader</caption>
+        <thead><tr><th scope="col">Field</th><th scope="col">Value</th><th scope="col">Status</th></tr></thead>
         <tbody>
         {% for f in bill.fields %}
           <tr{% if f.status == 'differ' %} class="differ"{% endif %}>
             <th scope="row">{{ f.field }}</th>
-            <td class="v{{ ' none' if not f.local }}" data-label="Local read">{{ f.local or '—' }}</td>
-            <td class="v{{ ' none' if not f.second }}" data-label="Second reader">{{ f.second or '—' }}</td>
+            <td class="v{{ ' none' if not f.value }}" data-label="Value">{{ f.value or '—' }}{% if f.conf %} <span class="conf conf-{{ f.conf }}">{{ f.conf }}</span>{% endif %}
+              {%- if f.local %}<small class="fine">local read: {{ f.local }}</small>{% endif %}</td>
             <td><span class="st {{ {'agree': 'agree', 'differ': 'differ', 'checked by a person': 'person'}.get(f.status, 'one') }}">{{ f.status }}</span></td>
           </tr>
         {% endfor %}

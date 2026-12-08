@@ -43,3 +43,32 @@ def all_docs(m):
     from invoice_agent.gate import apply_gate
     from invoice_agent.read_image import read_document
     return {p.stem: apply_gate(read_document(p, m)) for p in sorted(Path("data/invoices").iterdir())}
+
+
+@pytest.fixture(scope="session")
+def dec(m, all_docs):
+    from invoice_agent.ledger import decide
+    return by_file(decide(list(all_docs.values()), m, [], {}))
+
+
+@pytest.fixture
+def docs_shape_mode(all_docs, monkeypatch):
+    """All ten gated docs, with --gstin-check shape active for this test only."""
+    from invoice_agent import config
+    monkeypatch.setattr(config, "GSTIN_MODE", "shape")
+    return list(all_docs.values())
+
+
+@pytest.fixture
+def dec_shape(m):
+    """Runs decide() on a doc list under --gstin-check shape and restores the mode afterwards."""
+    from invoice_agent import config
+    from invoice_agent.ledger import decide
+
+    def run(doc_list, approvals=None):
+        old, config.GSTIN_MODE = config.GSTIN_MODE, "shape"
+        try:
+            return by_file(decide(doc_list, m, [], approvals or {}))
+        finally:
+            config.GSTIN_MODE = old
+    return run

@@ -40,3 +40,7 @@ def test_header_field_on_low_score_row_is_gated(m):
     d.gate_failures.clear()
     ri._flag_low(d, [1.0, 1.0, 1.0, 0.70] + [1.0] * 12)
     assert "low_ocr_score:number" in d.gate_failures and d.number.evidence.endswith("(score 0.70)")
+
+
+def test_gb2688_po_ref_in_bill_to_row(m):
+    assert read_document(INV/"GB-2688_scan.png", m).po_ref.value == "PO-1106"

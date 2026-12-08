@@ -20,6 +20,7 @@ RE_REJECT = re.compile(r"reject|broken|damaged", re.I)
 KEY_FIELDS = {"supplier": "supplier name", "number": "bill number", "po_ref": "order number",
               "grand_total": "grand total", "date": "date", "against_invoice": "invoice it refers to"}
 LINE_FIELDS = ("qty", "rate", "amount")
+_WORDS = {"qty": "quantity"}
 
 
 @dataclass
@@ -141,6 +142,7 @@ class _Ledger:
     def __init__(self, master: Master):
         self.m = master
         self.billed_so_far: dict[tuple, Decimal] = defaultdict(Decimal)
+        self.billed_on: dict[tuple, list[str]] = defaultdict(list)
 
     def po_lines(self, po: str, code: str):
         return [p for p in self.m.po_lines if p.po_id == po and p.item_code == code]
@@ -170,7 +172,9 @@ class _Ledger:
         took = max(ZERO, min(qty, avail_recv))  # received part of what is billed
         q_ok = max(ZERO, min(took, avail_ord))
         r_ok = min(rate, agreed * (1 + price_tol / 100))
+        earlier = list(self.billed_on[key])
         self.billed_so_far[key] += qty
+        self.billed_on[key].append(str(doc.number.value or Path(doc.source_file).name))
         gm = it.gst_pct
         gp = ln.gst_pct.value if ln.gst_pct.value is not None else gm
         unit = it.base_unit
@@ -186,8 +190,10 @@ class _Ledger:
                                                                        "grn": rej.grn_id}))
             else:
                 verb = "weighed" if any("weigh" in g.remarks.lower() for g in grns) else "received"
-                x.findings.append(Finding("QTY_SHORT", amt, ln.no, {"item": name, "qty": qty, "unit": unit,
-                                                                    "received": max(avail_recv, ZERO), "verb": verb}))
+                facts = {"item": name, "qty": qty, "unit": unit, "received": received, "verb": verb}
+                if so_far > 0:
+                    facts |= {"variant": "earlier", "already": so_far, "earlier": _names(earlier)}
+                x.findings.append(Finding("QTY_SHORT", amt, ln.no, facts))
         over = took - q_ok
         if over > 0:
             x.findings.append(Finding("OVER_ORDER", r2(over * rate * (1 + gp / 100)), ln.no,
@@ -198,6 +204,9 @@ class _Ledger:
         if gp > gm and q_ok > 0:
             x.findings.append(Finding("GST_WRONG", r2(q_ok * r_ok * (gp - gm) / 100), ln.no,
                                       {"item": name, "printed_gst": gp, "master_gst": gm}))
+        elif gp < gm and q_ok > 0:  # under-charged: the correct amount is higher, nothing to hold
+            x.findings.append(Finding("GST_WRONG", ZERO, ln.no,
+                                      {"variant": "under", "item": name, "printed_gst": gp, "master_gst": gm}))
         x.correct = r2(q_ok * r_ok * (1 + gm / 100))
 
     @staticmethod
@@ -247,7 +256,7 @@ def _static_line_findings(doc: ExtractedDoc, x: _Line, master: Master, as_note: 
     amt = ZERO if as_note else (x.billed or ZERO)
     person = _line_person(doc, ln)
     if person:
-        what = f"{', '.join(person)} on line {ln.no}"
+        what = f"{_names([_WORDS.get(p, p) for p in person])} on line {ln.no}"
         x.findings.append(_person_finding(doc, what, f"lines[{ln.no - 1}].{person[0]}" if person[0] in LINE_FIELDS else "",
                                           amt, "note" if as_note else "line", ln.no))
         return True
@@ -320,12 +329,12 @@ def decide(docs: list[ExtractedDoc], master: Master, register: list[dict], appro
     return [out[id(d)] for d in docs]
 
 
-def _decision(doc, billed, pay, hold, status, findings, actions, approvals, matched="") -> Decision:
+def _decision(doc, billed, pay, hold, status, findings, actions, approvals, matched="", correct=None) -> Decision:
     pending = bool(actions) and doc.file_sha256 not in approvals
     billed, pay, hold = r2(billed), r2(pay), r2(hold)
     d = Decision(doc.source_file, doc.file_sha256, _sup(doc), doc.number.value, billed, pay, hold, status,
                  _group(status, pay, hold, pending), findings, "", actions)
-    d.reason = decision_reason(d, matched)
+    d.reason = decision_reason(d, matched, correct)
     return d
 
 
@@ -441,16 +450,28 @@ def _decide_one(doc, master, ledger, dups, by_name, gst_findings, approvals, don
                                     {"printed_rs": printed, "computed_rs": computed}))
         elif computed - printed > config.TOTAL_TOLERANCE:
             total_fs.append(Finding("TOTAL_UNDER", ZERO, None, {"printed_rs": printed, "computed_rs": computed,
-                                                                "gap_rs": computed - printed, "short_name": _short(sup)}))
+                                                                "gap_rs": max(correct - printed, ZERO),
+                                                                "variant": "" if correct > printed else "no_gap",
+                                                                "short_name": _short(sup)}))
     pay = min(correct, billed)
     hold = billed - pay
+    # a held line whose own amount could not be read holds what is left of the hold
+    unknown = [f for f in line_fs if f.code == "NEEDS_PERSON" and f.amount == 0]
+    if len(unknown) == 1:
+        rest = hold - sum((f.amount for f in line_fs if f.amount > 0), ZERO)
+        if rest > 0:
+            unknown[0].amount = rest
+    for f in unknown:
+        if f.amount == 0:
+            f.facts["variant"] = "line_noamt"
+
     owner = [f for f in line_fs if f.code in OWNER_CALL]
     pay, hold, appr = _apply_approval(doc, approvals, owner, pay, hold)
     if appr and owner:
         owner[0].facts["approved_rs"] = appr
     status = "part" if pay > 0 and hold > 0 else ("pay" if hold == 0 else "hold")
     return _decision(doc, billed, pay, hold, status, line_fs + total_fs + notes, actions, approvals,
-                     _matched(lines, clean, line_fs, po, master, sup))
+                     _matched(lines, clean, line_fs, po, master, sup), correct)
 
 
 def _apply_approval(doc, approvals, owner_fs, pay, hold):
@@ -503,8 +524,14 @@ def _credit(doc, lines, master, billed, whole, notes, done, approvals) -> Decisi
     sup = _sup(doc)
     against = doc.against_invoice.value or "an earlier bill"
     if doc.grand_total.value is None or doc.grand_total.value >= 0:
-        f = _person_finding(doc, "grand total", "grand_total", ZERO)
-        return _decision(doc, billed, ZERO, ZERO, "hold", [f] + whole + notes, _person_actions(doc, f), approvals)
+        # not applied: the whole figure as read (or as computed) waits for a person
+        f = _person_finding(doc, "grand total of this credit note", "grand_total", billed, "credit")
+        rest = [w for w in whole if not (w.code == "NEEDS_PERSON" and w.facts.get("field") == "grand_total")]
+        for w in rest:
+            w.amount = ZERO
+            if w.code == "NEEDS_PERSON":
+                w.facts["variant"] = "note"
+        return _decision(doc, billed, ZERO, billed, "ask", [f] + rest + notes, _person_actions(doc, f), approvals)
     for f in whole:
         f.amount = ZERO  # a supplier's own credit is in the owner's favour: never held
     credit = doc.grand_total.value
@@ -541,7 +568,8 @@ def _matched(lines, clean, line_fs, po, master, sup) -> str:
     if not line_fs:
         grns = list(dict.fromkeys(g.grn_id for x in clean for g in master.grn_rows
                                   if g.po_id == po and g.item_code == x.item.code and g.qty > 0))
-        s = f"All {len(clean)} items match order {po} and what arrived ({', '.join(grns)})."
+        n = f"All {len(clean)} items match" if len(clean) > 1 else "The one item matches"
+        s = f"{n} order {po} and what arrived ({', '.join(grns)})."
         alias = [x for x in clean if x.ln.map_method in ("po_match", "fuzzy")]
         if alias:
             said = [f'"{_bare(x.ln.description.value)}"' for x in alias]

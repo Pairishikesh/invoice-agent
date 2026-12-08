@@ -88,3 +88,57 @@ def test_approvals_move_hold_to_pay(m, all_docs):
     assert (dec["FCM-0951"].pay_now, dec["FCM-0951"].hold) == (D("1200.00"), D("50.00"))
     assert (dec["SGT-2026-118"].pay_now, dec["SGT-2026-118"].hold) == (D("10851.75"), D("157.50"))
     assert dec["SGT-2026-118"].group == "part"
+
+
+# --- fix round 1 ---
+
+def _one(m, doc, master=None):
+    return by_file(decide([doc], master or m, [], {}))[Path(doc.source_file).stem]
+
+
+def _persons(d): return [f for f in d.findings if f.code == "NEEDS_PERSON"]
+
+
+def test_credit_dropped_sign_not_applied(m, all_docs):
+    cn = copy.deepcopy(all_docs["NDD-CN-212"]); cn.grand_total.value = D("231.00")
+    d = _one(m, cn)
+    assert (d.billed, d.pay_now, d.hold, d.status) == (D("231.00"), D("0"), D("231.00"), "ask")
+    assert d.pay_now + d.hold == d.billed and len(_persons(d)) == 1 and "₹231" in d.reason and "₹0" not in d.reason
+
+
+def test_credit_total_none_not_applied(m, all_docs):
+    cn = copy.deepcopy(all_docs["NDD-CN-212"]); cn.grand_total.value = None
+    d = _one(m, cn)
+    assert (d.billed, d.pay_now, d.hold, d.status) == (D("-231.00"), D("0"), D("-231.00"), "ask")
+    assert d.pay_now + d.hold == d.billed and len(_persons(d)) == 1 and "₹231" in d.reason and "₹0" not in d.reason
+
+
+def test_gst_undercharge_is_a_note_and_total_absorbs(m, all_docs):
+    m2 = copy.deepcopy(m); m2.items["DAI-PNR"].gst_pct = D("12")
+    d = _one(m, all_docs["NDD-4471"], m2)
+    assert (d.pay_now, d.hold, d.group) == (D("10120.40"), D("0"), "full")
+    gst = [f for f in d.findings if f.code == "GST_WRONG"]
+    assert sorted(f.amount for f in gst) == [D("0"), D("270.40")]
+    assert "No money held for this" in d.reason and "nothing is held" in d.reason
+
+
+def test_under_totalled_bill_absorbs_held_findings(m, all_docs):
+    doc = copy.deepcopy(all_docs["GB-2688_scan"]); doc.grand_total.value = D("1500.00")
+    d = _one(m, doc)
+    assert (d.pay_now, d.hold) == (D("1500.00"), D("0"))
+    assert "nothing is held" in d.reason and "may come back" not in d.reason
+
+
+def test_short_on_second_bill_names_earlier_bill(m, all_docs):
+    again = copy.deepcopy(all_docs["GB-2688_scan"])
+    again.source_file, again.file_sha256, again.number.value, again.date.value = "GB-2699.png", "a" * 64, "GB/2699", date(2026, 11, 28)
+    d = by_file(decide([all_docs["GB-2688_scan"], again], m, [], {}))["GB-2699"]
+    assert d.pay_now == D("0") and "received 15 kg, and 15 kg was already billed on GB/2688" in d.reason
+    assert "received 0" not in d.reason
+
+
+def test_unreadable_line_states_amount_held(m, all_docs):
+    doc = copy.deepcopy(all_docs["GB-2688_scan"]); doc.lines[1].qty.value = doc.lines[1].amount.value = None
+    d = _one(m, doc)
+    assert (d.pay_now, d.hold) == (D("800.00"), D("820.00"))
+    assert "quantity and amount on line 2" in d.reason and "(₹700)" in d.reason and "₹0" not in d.reason

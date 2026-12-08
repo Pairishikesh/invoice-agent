@@ -12,6 +12,7 @@ Who decided what while this was built. Rishikesh B Pai made the design decisions
 - A line rate a person confirms is rounded to paise.
 - The truth file for the accuracy report was hand-checked.
 - For the demo machine only: the second reader goes through a router and connects over IPv4.
+- **Haiku's reading is primary (identified by Rishikesh while testing, 2026-12-08).** Testing his own grocery bill, a layout the local reader had never seen, he found that the local reader took the page header as the supplier and found no lines, while Haiku read the bill well. He changed the design: when a key is set, Haiku's values come first and the local read is the cross-check. Haiku gives a confidence for every value and may guess, but the confidence used comes from evidence, not from the model's say-so: high when both readers agree or the arithmetic confirms it; medium when only Haiku read it and is sure; low otherwise. Haiku's own rating can only lower a field. Low-confidence fields and disagreements go to a person, and money is still paid only on lines that add up. With no key, the local reader stays primary.
 
 ## Build decisions (proposed by the AI, reviewed by Rishikesh)
 

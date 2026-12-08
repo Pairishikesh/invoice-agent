@@ -1,0 +1,24 @@
+grn_id,received_on,supplier,po_id,item_code,qty_received,unit,remarks
+GRN-501,2026-11-23,Green Basket Vegetables,PO-1101,VEG-TOM,20,kg,
+GRN-501,2026-11-23,Green Basket Vegetables,PO-1101,VEG-ONI,25,kg,
+GRN-501,2026-11-23,Green Basket Vegetables,PO-1101,VEG-POT,20,kg,
+GRN-501,2026-11-23,Green Basket Vegetables,PO-1101,VEG-COR,30,bunch,
+GRN-502,2026-11-23,Nandi Dairy Distributors,PO-1102,DAI-MLK,60,L,
+GRN-502,2026-11-23,Nandi Dairy Distributors,PO-1102,DAI-PNR,8,kg,
+GRN-502,2026-11-23,Nandi Dairy Distributors,PO-1102,DAI-BTR,4,kg,8 packs of 500 g
+GRN-502,2026-11-23,Nandi Dairy Distributors,PO-1102,DAI-CRM,6,L,
+GRN-503,2026-11-24,FreshCut Meats,PO-1103,MEA-CHK,13.5,kg,weighed at store
+GRN-503,2026-11-24,FreshCut Meats,PO-1103,EGG-EGG,168,piece,"12 broken, rejected at door"
+GRN-504,2026-11-25,Shree Ganesh Traders,PO-1104,DRY-RIC,25,kg,
+GRN-504,2026-11-25,Shree Ganesh Traders,PO-1104,DRY-OIL,15,L,
+GRN-504,2026-11-25,Shree Ganesh Traders,PO-1104,DRY-SUG,10,kg,
+GRN-504,2026-11-25,Shree Ganesh Traders,PO-1104,DRY-COF,4,kg,
+GRN-504,2026-11-25,Shree Ganesh Traders,,,0.5,kg,"cardamom, not on PO, accepted by chef"
+GRN-505,2026-11-25,PackRight Supplies,PO-1105,PKG-BOX,500,piece,
+GRN-505,2026-11-25,PackRight Supplies,PO-1105,PKG-CUP,1000,piece,
+GRN-505,2026-11-25,PackRight Supplies,PO-1105,CLN-DET,5,L,
+GRN-506,2026-11-27,Green Basket Vegetables,PO-1106,VEG-TOM,15,kg,
+GRN-506,2026-11-27,Green Basket Vegetables,PO-1106,VEG-ONI,20,kg,
+GRN-506,2026-11-27,Green Basket Vegetables,PO-1106,VEG-COR,20,bunch,
+GRN-507,2026-11-28,Nandi Dairy Distributors,PO-1102,DAI-CRM,-1,L,"1 L returned, spoiled"
+GRN-508,2026-11-29,FreshCut Meats,,MEA-CHK,5,kg,"urgent, no PO, chef approved by phone"

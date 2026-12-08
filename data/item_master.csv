@@ -1,0 +1,19 @@
+item_code,standard_name,base_unit,gst_rate_pct,known_aliases
+VEG-TOM,Tomato,kg,0,Tomato|Tomato hybrid
+VEG-ONI,Onion,kg,0,Onion|Onion (Nashik)|Pyaz
+VEG-POT,Potato,kg,0,Potato
+VEG-COR,Coriander,bunch,0,Coriander|Coriander leaves|Dhania
+VEG-LEM,Lemon,kg,0,Lemon|Nimbu
+DAI-MLK,Milk (toned),L,0,Toned milk|Milk
+DAI-PNR,Paneer,kg,0,Paneer|Paneer (fresh)
+DAI-BTR,Butter,kg,5,Butter|Butter 500g pack (= 0.5 kg)
+DAI-CRM,Fresh cream,L,5,Fresh cream|Cream
+MEA-CHK,Chicken (curry cut),kg,0,Chicken curry cut|Chicken
+EGG-EGG,Eggs,piece,0,Eggs|Egg tray (= 30 pieces)
+DRY-RIC,Basmati rice,kg,5,Basmati rice|Rice
+DRY-OIL,Sunflower oil,L,5,Sunflower oil|Refined oil
+DRY-SUG,Sugar,kg,5,Sugar
+DRY-COF,Coffee beans,kg,5,Coffee beans|Arabica beans
+PKG-BOX,Takeaway box 500 ml,piece,18,Takeaway box 500ml|Container 500ml
+PKG-CUP,Paper cup 250 ml,piece,18,Paper cup 250ml
+CLN-DET,Dish detergent,L,18,Dish detergent|Dish wash liquid

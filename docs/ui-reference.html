@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bill check — v5, blue with warmth</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#E8F0FB; --card:#FFFFFF; --edge:#D6E2F2; --ink:#14203B; --soft:#5A6782;
+    --chip:#E7EEF8; --amber:#F29B38; --green:#2D5BD0; --peach:#FFE7C4;
+    --held:#C04A6A; --mint:#2F9E74; --grey:#AEB8C9; --cobalt:#2D5BD0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:"Geist",system-ui,sans-serif;color:var(--ink);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .num{font-family:"Geist Mono",monospace;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+  .wrap{max-width:920px;margin:0 auto;padding:28px 24px 64px}
+  .note{color:var(--soft);font-size:14px;margin:0 0 18px}
+  .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+  .bar .brand{font-weight:700;font-size:17px}
+  .bar .brand span{font-weight:500;color:var(--soft);margin-left:10px;font-size:14px}
+  .btn{font:600 15px "Geist";border-radius:999px;padding:10px 18px;border:1px solid var(--edge);background:var(--card);color:var(--ink);cursor:pointer}
+  .btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+  h1{font-weight:800;font-size:44px;letter-spacing:-1.4px;line-height:1.05;margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--edge);border-radius:24px;padding:24px 28px;margin-bottom:16px;box-shadow:0 1px 2px rgba(20,40,80,.05)}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--green);margin-bottom:12px}
+  .sum{display:flex;gap:12px;flex-wrap:wrap}
+  .chip{background:var(--chip);border:1px solid var(--edge);border-radius:999px;padding:8px 16px;font-size:15px}
+  .chip b{font-weight:600}
+  .sum .lead{font-size:18px;margin:0 0 14px}
+  h2{font-weight:700;font-size:21px;letter-spacing:-.3px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+  h2 .dot{width:9px;height:9px;border-radius:50%;background:var(--c)}
+  h2 small{font-weight:500;color:var(--soft);font-size:15px}
+  .row{display:grid;grid-template-columns:1fr auto;gap:24px;padding:16px 0;border-top:1px solid var(--edge)}
+  .card h2 + .row{margin-top:12px}
+  .who{font-weight:600}
+  .who span{font-weight:400;color:var(--soft);font-size:14px;margin-left:8px}
+  .why{color:#3E4A63;margin-top:2px}
+  .money{text-align:right;white-space:nowrap}
+  .money .pay{font-size:18px;font-weight:500}
+  .money .hold{font-size:14px;color:var(--held)}
+  .callout{background:var(--peach);border-radius:16px;padding:18px 20px;margin-top:12px}
+  .callout .why{color:#4A3415}
+  .callout .btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .callout .btn{border-color:#F0CD98}
+  .muted .who,.muted .why,.muted .pay{color:var(--soft)}
+  @media (max-width:640px){h1{font-size:34px}.row{grid-template-columns:1fr}.money{text-align:left}}
+.chip.p{background:#DDF3E8;border-color:#BFE6D2;color:#17573F}
+  .chip.h{background:#FBE3EA;border-color:#F3C6D3;color:#8E2F4B}
+  .chip.b{background:#E9E5FB;border-color:#D3CCF5;color:#3B3274}
+  .chip.a{background:#FFE7C4;border-color:#F4D19E;color:#6B4510}
+  h1 .num{color:var(--cobalt)}
+  .bar .mark{display:inline-block;width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#9DBBF5,#2D5BD0);vertical-align:-5px;margin-right:9px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="note">Option B, v5: pastel blue base, with warm peach for the bill that needs you and a soft colour per figure.</p>
+
+  <div class="bar">
+    <div class="brand"><i class="mark"></i>Bill check<span>Bean &amp; Leaf Café · Friday 29 Nov</span></div>
+    <button class="btn dark">Check a new bill</button>
+  </div>
+
+  <h1>Pay <span class="num">₹33,889.75</span><br>this Friday</h1>
+
+  <div class="card sum">
+    <div style="width:100%">
+      <div class="eyebrow">This week · 10 bills checked</div>
+      <div class="sum">
+        <div class="chip p">Pay now <b class="num">₹33,889.75</b></div>
+        <div class="chip h">Held back <b class="num">₹3,495.90</b></div>
+        <div class="chip b">Billed <b class="num">₹37,385.65</b></div>
+        <div class="chip a"><b>1</b> bill needs your answer</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot" style="--c:var(--amber)"></span>Needs your answer <small>1 bill</small></h2>
+    <div class="callout">
+      <div class="row" style="border:0;padding:0">
+        <div>
+          <div class="who">FreshCut Meats <span class="num">FCM/0951</span></div>
+          <div class="why">The chef ordered 5 kg of chicken by phone, so there is no written order. They charged ₹250/kg; your last agreed price was ₹240/kg.</div>
+        </div>
+        <div class="money"><div class="pay num">₹1,250.00</div><div class="hold">on hold</div></div>
+      </div>
+      <div class="btns"><button class="btn dark">Pay ₹1,250</button><button class="btn">Pay ₹1,200</button><button class="btn">Keep holding</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot" style="--c:var(--held)"></span>Pay part, hold the rest <small>4 bills</small></h2>
+    <div class="row"><div><div class="who">Shree Ganesh Traders <span class="num">SGT/2026/118</span></div><div class="why">Oil charged ₹10/L above the agreed price, and cardamom was not on the order.</div></div><div class="money"><div class="pay num">₹9,591.75</div><div class="hold num">₹1,417.50 held</div></div></div>
+    <div class="row"><div><div class="who">Nandi Dairy <span class="num">NDD-4471</span></div><div class="why">Butter was taxed at 18% instead of 5%.</div></div><div class="money"><div class="pay num">₹9,850.00</div><div class="hold num">₹270.40 held</div></div></div>
+    <div class="row"><div><div class="who">FreshCut Meats <span class="num">FCM/0932</span></div><div class="why">1.5 kg less chicken arrived than billed, and 12 broken eggs were sent back.</div></div><div class="money"><div class="pay num">₹4,332.00</div><div class="hold num">₹438.00 held</div></div></div>
+    <div class="row"><div><div class="who">Green Basket <span class="num">GB/2688</span></div><div class="why">Tomatoes charged ₹8/kg above the agreed price.</div></div><div class="money"><div class="pay num">₹1,500.00</div><div class="hold num">₹120.00 held</div></div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot" style="--c:var(--mint)"></span>Pay in full <small>2 bills</small></h2>
+    <div class="row"><div><div class="who">PackRight Supplies <span class="num">PR/INV/556</span></div><div class="why">Everything matches. Their total is ₹100 short, so they may ask for it later.</div></div><div class="money"><div class="pay num">₹6,272.00</div></div></div>
+    <div class="row"><div><div class="who">Green Basket <span class="num">GB/2611</span></div><div class="why">Everything matches the order and what arrived.</div></div><div class="money"><div class="pay num">₹2,575.00</div></div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot" style="--c:var(--grey)"></span>Nothing to pay <small>3 items</small></h2>
+    <div class="row muted"><div><div class="who">Nandi Dairy credit note <span class="num">NDD-CN-212</span></div><div class="why">₹231 back for spoiled cream, taken off what you pay Nandi.</div></div><div class="money"><div class="pay num">−₹231.00</div></div></div>
+    <div class="row muted"><div><div class="who">Green Basket, WhatsApp photo</div><div class="why">The same bill as GB/2611, sent twice. Paid once.</div></div><div class="money"><div class="pay num">₹0.00</div></div></div>
+    <div class="row muted"><div><div class="who">Raju Fresh Greens, cash bill</div><div class="why">Already paid in cash. Please confirm it for your books.</div></div><div class="money"><div class="pay num">₹0.00</div></div></div>
+  </div>
+</div>
+</body>
+</html>

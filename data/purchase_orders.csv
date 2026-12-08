@@ -1,0 +1,21 @@
+po_id,po_date,supplier,item_code,qty,unit,agreed_rate_inr
+PO-1101,2026-11-23,Green Basket Vegetables,VEG-TOM,20,kg,40
+PO-1101,2026-11-23,Green Basket Vegetables,VEG-ONI,25,kg,35
+PO-1101,2026-11-23,Green Basket Vegetables,VEG-POT,20,kg,30
+PO-1101,2026-11-23,Green Basket Vegetables,VEG-COR,30,bunch,10
+PO-1102,2026-11-23,Nandi Dairy Distributors,DAI-MLK,60,L,54
+PO-1102,2026-11-23,Nandi Dairy Distributors,DAI-PNR,8,kg,380
+PO-1102,2026-11-23,Nandi Dairy Distributors,DAI-BTR,4,kg,520
+PO-1102,2026-11-23,Nandi Dairy Distributors,DAI-CRM,6,L,220
+PO-1103,2026-11-24,FreshCut Meats,MEA-CHK,15,kg,240
+PO-1103,2026-11-24,FreshCut Meats,EGG-EGG,180,piece,6.5
+PO-1104,2026-11-24,Shree Ganesh Traders,DRY-RIC,25,kg,110
+PO-1104,2026-11-24,Shree Ganesh Traders,DRY-OIL,15,L,155
+PO-1104,2026-11-24,Shree Ganesh Traders,DRY-SUG,10,kg,46
+PO-1104,2026-11-24,Shree Ganesh Traders,DRY-COF,4,kg,900
+PO-1105,2026-11-25,PackRight Supplies,PKG-BOX,500,piece,6
+PO-1105,2026-11-25,PackRight Supplies,PKG-CUP,1000,piece,1.8
+PO-1105,2026-11-25,PackRight Supplies,CLN-DET,5,L,120
+PO-1106,2026-11-27,Green Basket Vegetables,VEG-TOM,15,kg,40
+PO-1106,2026-11-27,Green Basket Vegetables,VEG-ONI,20,kg,35
+PO-1106,2026-11-27,Green Basket Vegetables,VEG-COR,20,bunch,10

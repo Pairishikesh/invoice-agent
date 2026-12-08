@@ -1,0 +1,13 @@
+anthropic==2.18.0
+fastapi==0.165.2
+httpx==0.29.0
+Jinja2==3.1.6
+onnxruntime==1.32.0
+pillow==13.0.0
+pypdf==7.3.0
+pypdfium2==5.15.2
+pytest==9.2.0
+python-multipart==0.0.34
+RapidFuzz==3.14.7
+rapidocr==3.10.0
+uvicorn==0.56.0

@@ -242,7 +242,8 @@ def test_arithmetic_contradiction_makes_a_sure_haiku_value_low(all_docs):
     md["lines"][0]["amount"] = "999.00"
     d = compare(doc, _conf(md, **{"lines[0].amount": "high"}))
     assert d.lines[0].amount.confidence == "low" and d.disagreements == []
-    assert d.gate_failures.index("line:1:qty_x_rate") < d.gate_failures.index("low_ocr_score:lines[0].amount")
+    # the line's arithmetic question already goes to a person: no second code, so the question is asked once
+    assert "line:1:qty_x_rate" in d.gate_failures and "low_ocr_score:lines[0].amount" not in d.gate_failures
 
 
 def test_local_low_score_is_dropped_when_haiku_confirms_it(all_docs):
@@ -359,3 +360,16 @@ def test_review_rows_word_the_second_readers_doubt_and_both_reads(all_docs, m):
         "The second reader was not sure of this value, and nothing confirms it."
     assert rows[("second_reader_disagreement", "subtotal")] == \
         "The two reads differ: local read '10485.00', second reader '1.00'; noted for review."
+
+
+def test_haiku_only_line_that_does_not_multiply_out_is_asked_once(all_docs, m):
+    doc = copy.deepcopy(all_docs["GB-2688_scan"])
+    for n in ("qty", "rate", "amount"):
+        getattr(doc.lines[0], n).value = None
+    apply_gate(doc)
+    md = model_dict_from(all_docs["GB-2688_scan"])
+    md["lines"][0]["amount"] = "999.00"  # rated medium (no rating): low, and the line does not add up
+    d = compare(doc, md)
+    dd = by_file(decide([d], m, [], {}))["GB-2688_scan"]
+    f = next(x for x in dd.findings if x.code == "NEEDS_PERSON" and x.line_no == 1)
+    assert f.facts["field"] == "lines[0]" and f.facts["what"] == "qty, rate and amount on line 1"

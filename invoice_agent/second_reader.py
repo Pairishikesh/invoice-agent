@@ -290,9 +290,11 @@ def compare(local: ExtractedDoc, model: dict, master=None) -> ExtractedDoc:
     for path, f in _paths(doc):
         if f.source != "model" or f.value is None:
             continue
-        if "model_high" in f.validated_by and _contradicted(doc, path):
+        asked = _contradicted(doc, path)
+        if "model_high" in f.validated_by and asked:
             f.validated_by.remove("model_high")
-        if f.confidence == "low" and path not in doc.disagreements:
+        # a failed line, subtotal or tax check already asks a person about this value: do not ask twice
+        if f.confidence == "low" and path not in doc.disagreements and (path == "grand_total" or not asked):
             low.append(path)
     fields = dict(_paths(doc))
     # the local read's low scan scores no longer matter where Haiku's value is used and is high or medium

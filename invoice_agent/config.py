@@ -1,4 +1,7 @@
 from decimal import Decimal
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]  # the repo root: default state/ and outputs/ live here
 
 MODEL_ID = "claude-haiku-5-5"
 OCR_MIN_SCORE = 0.85

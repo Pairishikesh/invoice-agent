@@ -63,7 +63,7 @@ def test_api_run_totals(client):
 
 def test_home_matches_csv(client, out):
     page = client.get("/").text
-    rows = list(csv.reader((out / "payment_run.csv").open(encoding="utf-8")))
+    rows = list(csv.reader((out / "payment_run.csv").open(encoding="utf-8-sig")))
     total = next(r for r in rows if r[0] == "TOTAL")
     for cell in total[3:6]:
         assert fmt_inr(D(cell)) in page

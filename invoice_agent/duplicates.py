@@ -81,11 +81,28 @@ def find_duplicates(docs: list[ExtractedDoc], register: list[dict]) -> dict[str,
             keep, drop = (b, a) if _keep_key(b) > _keep_key(a) else (a, b)
             put(drop.file_sha256, kind, Path(keep.source_file).name)
 
-    by_sha = {r["file_sha256"]: r["run_date"] for r in register}
-    by_key = {(supplier_key(r["supplier"]), r["number_norm"]): r["run_date"] for r in register}
+    for sha, (_, dates) in paid_before(docs, register).items():
+        put(sha, "paid_earlier", dates[-1])
+    return out
+
+
+def _paid(r: dict) -> Decimal:
+    try:
+        return Decimal(str(r.get("amount_paid") or 0))
+    except ArithmeticError:
+        return Decimal(0)
+
+
+def paid_before(docs: list[ExtractedDoc], register: list[dict]) -> dict[str, tuple[Decimal, list[str]]]:
+    """{file_sha256: (amount paid in earlier runs, run dates)} for each bill in the paid register. A row matches
+    by file hash, or by supplier and number among rows of the same kind (an invoice never matches a credit)."""
+    out = {}
     for d in docs:
-        n = None if _is_credit(d) else _num(d)  # register holds paid invoices only
-        hit = by_sha.get(d.file_sha256) or (by_key.get((_supplier(d), n)) if n else None)
-        if hit:
-            put(d.file_sha256, "paid_earlier", hit)
+        kind, n = ("credit" if _is_credit(d) else "invoice"), _num(d)
+        hits = [r for r in register if r.get("file_sha256") == d.file_sha256
+                or (n and r.get("kind", "invoice") == kind and r.get("number_norm") == n
+                    and supplier_key(r.get("supplier")) == _supplier(d))]
+        if hits:
+            out[d.file_sha256] = (sum((_paid(r) for r in hits), Decimal(0)),
+                                  sorted(dict.fromkeys(r.get("run_date", "") for r in hits)))
     return out

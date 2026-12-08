@@ -19,9 +19,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
-from invoice_agent import pipeline
+from invoice_agent import config, pipeline
 from invoice_agent.approvals import record_approval
-from invoice_agent.ledger import KEY_FIELDS, offered_fields, parse_field
+from invoice_agent.ledger import KEY_FIELDS, offered_fields, parse_field, person_answers
 from invoice_agent.master import Master, load_master
 from invoice_agent.models import Decision, ExtractedDoc, Field
 from invoice_agent.money import fmt_inr, r2
@@ -62,6 +62,8 @@ def money(x: Decimal) -> str:
 def field_label(path: str) -> str:
     if m := re.match(r"lines\[(\d+)\]\.(\w+)$", path):
         return f"line {int(m[1]) + 1} {dict(qty='quantity', amount='amount', gst_pct='GST %').get(m[2], m[2])}"
+    if m := re.fullmatch(r"lines\[(\d+)\]", path):
+        return f"line {int(m[1]) + 1} figures"
     if m := re.match(r"tax_lines\[(\d+)\]$", path):
         return f"tax line {int(m[1]) + 1}"
     return {"supplier_gstin": "supplier tax ID", "subtotal": "subtotal", "tax_lines.count": "number of tax lines",
@@ -99,13 +101,10 @@ def _person_fields(doc: ExtractedDoc, d: Decision, master: Master) -> dict[str, 
             out[path] = {"value": None if value is None else str(value), "actions": [], "offered": False,
                          "field_label": field_label(path)}
             continue
-        offered = [a for a in _actions(d) if a.get("field") == path]
-        if not offered:
-            offered = [{"id": "correct_value", "label": "Correct it", "field": path, "who": "store manager"}]
-            if value not in (None, ""):
-                offered.insert(0, {"id": "confirm_value", "label": f"Confirm {value}", "field": path,
-                                   "who": "store manager"})
-        offered = [{**x, "field_label": field_label(path)} for x in offered]
+        offered = [a for a in _actions(d) if path in (a.get("field"), a.get("question"))]
+        if not offered:  # a note on a bill held or settled for another reason: the same answers, from the ledger
+            offered = [{**a, "who": "store manager"} for a in person_answers(doc, path, f.facts.get("what", ""))]
+        offered = [{**x, "field_label": field_label(x.get("field") or path)} for x in offered]
         out[path] = {"value": None if value is None else str(value), "actions": offered, "offered": True,
                      "field_label": field_label(path)}
     return out
@@ -278,7 +277,7 @@ def _next_friday(today: date) -> date:
     return today + timedelta(days=(4 - today.weekday()) % 7)
 
 
-def create_app(data_dir: Path, out_dir: Path, second_reader: bool, *, state_dir: Path = Path("state")) -> FastAPI:
+def create_app(data_dir: Path, out_dir: Path, second_reader: bool, *, state_dir: Path = config.ROOT / "state") -> FastAPI:
     data_dir, out_dir, state_dir = Path(data_dir), Path(out_dir), Path(state_dir)
     approvals_path = state_dir / "approvals.json"
     lock = threading.Lock()

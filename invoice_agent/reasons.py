@@ -1,4 +1,5 @@
 """Owner-facing reasons: filled-in sentence templates, never model text (spec §5.4)."""
+import re
 from decimal import Decimal
 
 from invoice_agent.models import Decision, ExtractedDoc, Finding
@@ -35,6 +36,7 @@ REASON_TEMPLATES: dict[str, str] = {
     "TOTAL_UNDER": "The bill adds up to {computed_rs} but asks for only {printed_rs}, so we pay {printed_rs}; {short_name} may come back for {gap_rs}.",
     "DUPLICATE": "Same bill as {other}, sent again as {as_kind}. Pay once.",
     "DUPLICATE:paid_earlier": "Same bill as one paid on {paid_on} in an earlier run. Nothing to pay.",
+    "DUPLICATE:credit_taken": "This credit was already taken on {paid_on} in an earlier run, so it is not taken again.",
     "SUSPECTED_DUPLICATE": "Looks like {other} again (same supplier and amount, different number). Confirm before paying.",
     "ALREADY_PAID": "Already paid {how}, so there is nothing to pay.",
     "NEEDS_PERSON": "Could not read the {what} clearly{evidence}, so all {amount} is held until someone checks it.",
@@ -47,6 +49,17 @@ REASON_TEMPLATES: dict[str, str] = {
     "CREDIT_APPLIED:no_return": "Credit of {neg_rs} against {against}; no return is recorded for it, but a supplier's own credit is always taken. {total}",
     "GSTIN_UNREADABLE": "The supplier's tax ID {gstin} did not pass the {mode} check; noted for review only.",
 }
+
+
+_LEGAL = re.compile(r"[\s,]+(?:&\s*co|pvt|private|ltd|limited|llp)\.?$", re.I)
+
+
+def short_name(name) -> str:
+    """The supplier's name without legal suffixes: 'Shree Ganesh Traders Pvt. Ltd.' -> 'Shree Ganesh Traders'."""
+    s = " ".join(str(name or "").split())
+    while (t := _LEGAL.sub("", s)) != s:
+        s = t
+    return s or "the supplier"
 
 
 def rs(x: Decimal) -> str:

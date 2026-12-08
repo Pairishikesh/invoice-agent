@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from rapidfuzz import fuzz, process
 
+from invoice_agent.duplicates import supplier_key
 from invoice_agent.master import Item, Master, UnknownUnit, norm_text, norm_unit
 
 _SIZE_TO_BASE = {"g": ("kg", Decimal(1000)), "kg": ("kg", Decimal(1)),
@@ -37,15 +38,16 @@ def _digits(s: str) -> set[str]:
     return {t for t in s.split() if any(c.isdigit() for c in t)}
 
 
-def map_item(description, supplier, qty, unit, rate, master: Master):
+def map_item(description, supplier, qty, unit, rate, master: Master, po=None):
     n = norm_text(description)
     names = {norm_text(a): c for c, it in master.items.items() for a in [it.name, *it.aliases]}
     if n in names:
         return names[n], 1.0, "alias"
     if qty is not None and unit is not None and rate is not None:
+        # an order line with this supplier, quantity, unit and rate; on the bill's own order when it names one
         codes = {p.item_code for p in master.po_lines
-                 if p.supplier == supplier and p.qty == qty and p.rate == rate
-                 and norm_unit(p.unit).lower() == norm_unit(unit).lower()}
+                 if supplier_key(p.supplier) == supplier_key(supplier) and (not po or p.po_id == po)
+                 and p.qty == qty and p.rate == rate and norm_unit(p.unit).lower() == norm_unit(unit).lower()}
         if len(codes) == 1:  # shortcut: counts distinct items, so a repeated PO line still maps
             return codes.pop(), 0.9, "po_match"
     best = process.extractOne(n, list(names), scorer=fuzz.token_sort_ratio, score_cutoff=90)

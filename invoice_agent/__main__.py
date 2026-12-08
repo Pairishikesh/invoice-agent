@@ -21,7 +21,7 @@ def _say(text: str) -> None:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="invoice_agent", description="Invoice-to-procurement agent")
     ap.add_argument("data", type=Path, help="data folder (item_master.csv, purchase_orders.csv, ..., invoices/)")
-    ap.add_argument("--out", type=Path, default=Path("outputs"))
+    ap.add_argument("--out", type=Path, default=config.ROOT / "outputs")
     ap.add_argument("--ui", action="store_true", help="start the web app")
     ap.add_argument("--commit-payments", action="store_true", help="record paid bills in state/paid_register.csv")
     ap.add_argument("--no-second-reader", action="store_true")
@@ -55,6 +55,7 @@ def main(argv=None) -> int:
            f"  Pay now:          {fmt_inr(t['pay_now'])}",
            f"  Hold:             {fmt_inr(t['hold'])}",
            f"  Billed:           {fmt_inr(t['billed'])} (duplicate and paid-cash bills left out)",
+           *([f"  Paid earlier:     {fmt_inr(t['paid_before'])} (in earlier committed runs)"] if t.get("paid_before") else []),
            f"  Need an answer:   {need} bill{'s' if need != 1 else ''} (see whatsapp_drafts.md)",
            f"  Review queue:     {res.review_count} items (review_queue.csv)",
            f"  Second reader:    {res.second_reader}{why}"]

@@ -78,3 +78,5 @@ class Decision:
     findings: list[Finding]
     reason: str
     owner_actions: list[dict]
+    paid_before: Decimal = Decimal(0)  # paid for this bill in earlier runs (paid register)
+    computed: Decimal | None = None  # the bill's lines with GST, as the ledger adds them up

@@ -10,7 +10,7 @@ from invoice_agent import config
 from invoice_agent.gstin import gstin_valid
 from invoice_agent.models import Decision, ExtractedDoc, Field, Finding
 from invoice_agent.money import fmt_inr, r2
-from invoice_agent.reasons import NEVER_OWED, reason_for, rs
+from invoice_agent.reasons import NEVER_OWED, reason_for, rs, short_name
 
 STATUS_TEXT = {"pay": "pay", "part": "pay part, hold rest", "hold": "hold", "ask": "held, waiting for an answer",
                "duplicate": "duplicate, not paid", "paid": "paid in cash, nothing to pay", "credit": "credit taken"}
@@ -26,36 +26,24 @@ def _plain(v):
     return str(v)
 
 
-def _fobj(f: Field, path: str = "", low=None, bad=None) -> dict:
+def _fobj(f: Field, path: str = "", bad=()) -> dict:
+    # models.Field.confidence, except that a field the second reader disputed, or that has no value, is low
+    conf = "low" if path in bad or f.value is None else f.confidence
     return {"value": _plain(f.value), "source": f.source, "validated_by": list(f.validated_by),
-            "evidence": f.evidence, "confidence": f.confidence}  # models.Field.confidence, from validated_by
+            "evidence": f.evidence, "confidence": conf}
 
 
 def is_credit_held(d: Decision) -> bool:
     return any(f.code == "NEEDS_PERSON" and f.facts.get("variant") == "credit" for f in d.findings)
 
 
-def _computed_total(doc: ExtractedDoc) -> Decimal | None:
-    amts = [ln.amount.value for ln in doc.lines]
-    if not amts or None in amts:
-        return None
-    total = sum(amts, Decimal(0))
-    if doc.doc_type.value != "cash_bill":
-        if any(f.value is None for _, f in doc.tax_lines):
-            return None
-        total += sum((f.value for _, f in doc.tax_lines), Decimal(0))
-    return r2(total)
-
-
 def doc_json(doc: ExtractedDoc, d: Decision) -> dict:
-    low = {g.split(":", 1)[1] for g in doc.gate_failures if g.startswith("low_ocr_score:")}
     bad = set(doc.disagreements)
-    fo = lambda f, p: _fobj(f, p, low, bad)  # noqa: E731
+    fo = lambda f, p: _fobj(f, p, bad)  # noqa: E731
     g = doc.supplier_gstin.value
     passed = [f"line:{ln.no}:qty_x_rate" for ln in doc.lines if "arithmetic" in ln.amount.validated_by]
     passed += [f"tax:{lab}" for lab, f in doc.tax_lines if "arithmetic" in f.validated_by]
     passed += [n for n in ("subtotal", "grand_total") if "arithmetic" in getattr(doc, n).validated_by]
-    comp = _computed_total(doc)
     return {
         "source_file": doc.source_file, "file_sha256": doc.file_sha256, "doc_kind": doc.doc_kind,
         "doc_type": fo(doc.doc_type, "doc_type"), "supplier": fo(doc.supplier, "supplier"),
@@ -74,11 +62,12 @@ def doc_json(doc: ExtractedDoc, d: Decision) -> dict:
         "tax_lines": [{"label": lab, "amount": fo(f, f"tax_lines[{k}]")} for k, (lab, f) in enumerate(doc.tax_lines)],
         "subtotal": fo(doc.subtotal, "subtotal"),
         "grand_total_printed": fo(doc.grand_total, "grand_total"),
-        "grand_total_computed": _plain(comp),  # lines plus tax lines (lines alone for a cash bill)
+        "grand_total_computed": _plain(d.computed),  # the ledger's figure: each line with its GST
         "read_gate": {"passed": not doc.gate_failures, "failed": list(doc.gate_failures), "passed_checks": passed},
         "second_reader": {"status": doc.second_reader, "disagreements": list(doc.disagreements)},
         "decision": {
-            "billed": str(d.billed), "pay_now": str(d.pay_now), "hold": str(d.hold), "status": d.status,
+            "billed": str(d.billed), "pay_now": str(d.pay_now), "hold": str(d.hold),
+            "paid_before": str(d.paid_before), "status": d.status,
             "group": d.group, "reason": d.reason,
             "findings": [{"code": f.code, "amount": str(f.amount), "line_no": f.line_no,
                           "facts": {k: _plain(v) for k, v in f.facts.items()}} for f in d.findings],
@@ -105,7 +94,10 @@ def write_payment_run(res, out_dir: Path) -> None:
     t = res.totals
     head = ["document", "supplier", "number", "billed", "pay_now", "hold", "status", "reason"]
     note = "Totals leave out duplicate and paid-cash bills."
-    with (out_dir / "payment_run.csv").open("w", newline="", encoding="utf-8") as f:
+    earlier = t.get("paid_before") or Decimal(0)
+    if earlier:
+        note += f" {fmt_inr(earlier)} of the billed total was paid in earlier runs."
+    with (out_dir / "payment_run.csv").open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(head)
         for r in rows:
@@ -118,7 +110,8 @@ def write_payment_run(res, out_dir: Path) -> None:
         lines.append("| " + " | ".join(cell(x) for x in r[:3] + [fmt_inr(x) for x in r[3:6]] + r[6:]) + " |")
     lines.append(f"| **Total** | | | **{fmt_inr(t['billed'])}** | **{fmt_inr(t['pay_now'])}** | "
                  f"**{fmt_inr(t['hold'])}** | | {note} |")
-    lines += ["", f"Billed {fmt_inr(t['billed'])} = pay now {fmt_inr(t['pay_now'])} + hold {fmt_inr(t['hold'])}.", ""]
+    paid = f"paid earlier {fmt_inr(earlier)} + " if earlier else ""
+    lines += ["", f"Billed {fmt_inr(t['billed'])} = {paid}pay now {fmt_inr(t['pay_now'])} + hold {fmt_inr(t['hold'])}.", ""]
     (out_dir / "payment_run.md").write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -187,7 +180,7 @@ def _evidence_of(doc: ExtractedDoc, path: str) -> str:
 
 def write_review_queue(res, out_dir: Path) -> int:
     rows = review_rows(res.docs, res.decisions, res.unreadable)
-    with (out_dir / "review_queue.csv").open("w", newline="", encoding="utf-8") as f:
+    with (out_dir / "review_queue.csv").open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(REVIEW_HEAD)
         w.writerows(rows)
@@ -195,10 +188,6 @@ def write_review_queue(res, out_dir: Path) -> int:
 
 
 # ---- WhatsApp drafts -------------------------------------------------------------------------------------
-
-def _short(name: str) -> str:
-    return name.split()[0] if name else "the supplier"
-
 
 def _to(d: Decision) -> str:
     ids = {a["id"] for a in d.owner_actions}
@@ -211,13 +200,13 @@ def whatsapp_messages(decisions: list[Decision]) -> list[tuple[str, str]]:
         if d.group == "needs_answer" and d.owner_actions:
             ctx = re.sub(r"\s*Your call:.*$", "", d.reason)
             opts = " · ".join(f"{i} {a['label']}" for i, a in enumerate(d.owner_actions, 1))
-            out.append((_to(d), f"{_short(d.supplier)} {d.number or Path(d.source_file).name}, {rs(d.billed)}: {ctx} "
+            out.append((_to(d), f"{short_name(d.supplier)} {d.number or Path(d.source_file).name}, {rs(d.billed)}: {ctx} "
                                 f"Reply {opts}."))
     for d in decisions:  # supplier-fault holds: nothing to decide, only something to ask for
         fault = sum((f.amount for f in d.findings if f.code in NEVER_OWED and f.amount > 0), Decimal(0))
         if fault > 0 and d.status in ("part", "hold", "ask", "pay"):
-            out.append(("owner", f"{_short(d.supplier)} {d.number or Path(d.source_file).name}: no reply needed. "
-                                 f"Ask {_short(d.supplier)} for a credit note of {rs(fault)}."))
+            out.append(("owner", f"{short_name(d.supplier)} {d.number or Path(d.source_file).name}: no reply needed. "
+                                 f"Ask {short_name(d.supplier)} for a credit note of {rs(fault)}."))
     return out
 
 

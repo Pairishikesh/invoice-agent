@@ -203,11 +203,12 @@ def _mf(raw, conv=lambda x: x) -> Field:
     return Field(v, "model", f"second reader: '{raw}'" if v is not None else "")
 
 
-def _model_doc(local: ExtractedDoc, model: dict) -> ExtractedDoc:
-    """The model's read as a doc, run through the same gate as the local one."""
+def _model_doc(local: ExtractedDoc, model: dict, master=None) -> ExtractedDoc:
+    """The model's read as a doc, run through the same gate as the local one. The supplier is matched to the
+    supplier list the same way as the local read's."""
     d = copy.deepcopy(local)
     hint = local.date.value
-    d.supplier = _mf(model.get("supplier"), lambda x: " ".join(str(x).split()))
+    d.supplier = _mf(model.get("supplier"), lambda x: _supplier(x, master))
     d.number = _mf(model.get("number"), lambda x: str(x).strip())
     d.date = _mf(model.get("date"), lambda x: _date(x, hint))
     d.po_ref = _mf(model.get("po_ref"), lambda x: str(x).strip())
@@ -246,13 +247,13 @@ def _failing(local: ExtractedDoc) -> tuple[set[str], set[int], bool]:
     return keys, lines, tax
 
 
-def adopt_model_read(local: ExtractedDoc, model: dict) -> ExtractedDoc:
+def adopt_model_read(local: ExtractedDoc, model: dict, master=None) -> ExtractedDoc:
     """When the local read fails the gate and the model's read passes it, the model's values replace the failing
     fields (source="model"). Otherwise a plain copy of the local read comes back."""
     out = copy.deepcopy(local)
     if not local.gate_failures:
         return out
-    md = _model_doc(local, model)
+    md = _model_doc(local, model, master)
     if md.gate_failures:
         return out
     keys, line_nos, tax = _failing(local)
@@ -288,5 +289,5 @@ def apply_second_reader(doc: ExtractedDoc, path: Path, pdf_text: str | None = No
         out = copy.deepcopy(doc)
         out.second_reader = "failed"
         return out
-    base = adopt_model_read(doc, model) if doc.gate_failures else doc
+    base = adopt_model_read(doc, model, master) if doc.gate_failures else doc
     return compare(base, model, master)

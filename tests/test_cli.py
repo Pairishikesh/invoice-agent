@@ -69,7 +69,7 @@ def test_rerun_uses_cache_and_same_result(first, monkeypatch):
 
 def test_totals_match_the_spec(first):
     res, _ = first
-    assert res.totals == {"billed": D("37385.65"), "pay_now": D("33889.75"), "hold": D("3495.90")}
+    assert res.totals == {"billed": D("37385.65"), "pay_now": D("33889.75"), "hold": D("3495.90"), "paid_before": D("0")}
     assert res.second_reader == "off"
 
 
@@ -104,21 +104,24 @@ def test_register_untouched_without_commit(first, tmp_path):
     assert reg.read_bytes() == before
     res = pipeline.run(Path("data"), tmp_path / "out", False, True, state_dir=st)
     rows = list(csv.DictReader(reg.open(newline="", encoding="utf-8")))
-    assert len(rows) == 6 == sum(1 for d in res.decisions if d.pay_now > 0)
-    assert sum(D(r["amount_paid"]) for r in rows) == D("33889.75") + D("231.00")
+    assert len(rows) == 7 == sum(1 for d in res.decisions if d.pay_now != 0)  # six bills paid and the credit taken
+    assert sum(D(r["amount_paid"]) for r in rows) == D("33889.75")
     # the real register in the repo is still the one that ships
     assert (ROOT / "state" / "paid_register.csv").read_bytes() == before
-    # a second committed run sees them as paid in an earlier run and pays nothing
+    # a second committed run pays nothing again: fully paid bills and the credit are left out, and the
+    # partly-paid bills keep only their held rupees
     again = pipeline.run(Path("data"), tmp_path / "out", False, True, state_dir=st)
-    assert sum(1 for d in again.decisions if d.status == "duplicate") >= 7
-    assert not any(d.pay_now > 0 for d in again.decisions)
-    assert len(list(csv.DictReader(reg.open(newline="", encoding="utf-8")))) == 6
+    assert sum(1 for d in again.decisions if d.status == "duplicate") == 4  # GB-2611, its photo, PR-INV-556, the credit
+    assert not any(d.pay_now != 0 for d in again.decisions)
+    t = again.totals  # billed = paid earlier + pay now + hold still holds
+    assert (t["paid_before"], t["pay_now"], t["hold"], t["billed"]) == (D("25273.75"), D("0"), D("3495.90"), D("28769.65"))
+    assert len(list(csv.DictReader(reg.open(newline="", encoding="utf-8")))) == 7
 
 
 def test_payment_run_files(first):
     _, base = first
     out = base / "out"
-    rows = list(csv.DictReader((out / "payment_run.csv").open(newline="", encoding="utf-8")))
+    rows = list(csv.DictReader((out / "payment_run.csv").open(newline="", encoding="utf-8-sig")))
     assert list(rows[0]) == ["document", "supplier", "number", "billed", "pay_now", "hold", "status", "reason"]
     assert len(rows) == 11
     tot = rows[-1]
@@ -152,7 +155,7 @@ def test_json_schema_per_bill(first):
 def test_review_queue_and_whatsapp(first):
     _, base = first
     out = base / "out"
-    rows = list(csv.DictReader((out / "review_queue.csv").open(newline="", encoding="utf-8")))
+    rows = list(csv.DictReader((out / "review_queue.csv").open(newline="", encoding="utf-8-sig")))
     assert rows and "money_held" in rows[0]
     assert {r["money_held"] for r in rows} <= {"yes", "no"}
     wa = (out / "whatsapp_drafts.md").read_text(encoding="utf-8")
@@ -168,7 +171,7 @@ def test_held_credit_note_says_credit_not_yet_taken(tmp_path):
                               [Finding("NEEDS_PERSON", D("-231"), None, {"variant": "credit"})], "Held.", [])]
         totals = {"billed": D("-231"), "pay_now": D("0"), "hold": D("-231")}
     write_payment_run(R, tmp_path)
-    row = list(csv.DictReader((tmp_path / "payment_run.csv").open(newline="", encoding="utf-8")))[0]
+    row = list(csv.DictReader((tmp_path / "payment_run.csv").open(newline="", encoding="utf-8-sig")))[0]
     assert row["status"] == "credit not yet taken" and "Credit not yet taken" in row["reason"]
 
 
@@ -270,7 +273,7 @@ def test_bad_files_are_reported_not_fatal(tmp_path):
     res = pipeline.run(d, tmp_path / "out", False, False, state_dir=tmp_path / "state")
     assert [x.source_file for x in res.decisions] == ["GB-2611.pdf"]
     assert sorted(n for n, _ in res.unreadable) == ["broken.pdf", "broken.png"]
-    rq = (tmp_path / "out" / "review_queue.csv").read_text(encoding="utf-8")
+    rq = (tmp_path / "out" / "review_queue.csv").read_text(encoding="utf-8-sig")
     assert "FILE_NOT_READ" in rq and "broken.png" in rq and "notes.txt" not in rq
 
 

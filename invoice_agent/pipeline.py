@@ -7,7 +7,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
-from invoice_agent import read_pdf
+from invoice_agent import config, read_pdf
 from invoice_agent.approvals import load_approvals
 from invoice_agent.gate import apply_gate
 from invoice_agent.ledger import apply_corrections, decide, prepare_lines
@@ -33,7 +33,7 @@ MASTER_FILES = ("item_master.csv", "purchase_orders.csv", "goods_received.csv", 
 class RunResult:
     docs: list[ExtractedDoc]  # as reported: person corrections applied, lines mapped
     decisions: list[Decision]
-    totals: dict[str, Decimal]  # billed / pay_now / hold, duplicates and paid-cash bills left out
+    totals: dict[str, Decimal]  # billed / pay_now / hold / paid_before, duplicates and paid-cash bills left out
     second_reader: str  # "on" | "off" | "failed"
     unreadable: list[tuple[str, str]] = field(default_factory=list)
     committed: int = 0  # rows appended to the paid register
@@ -128,7 +128,7 @@ def _read(path: Path, master, fp: str, cache_dir: Path, use_model: bool) -> Extr
 # ---- the run ---------------------------------------------------------------------------------------------
 
 def run(data_dir: Path, out_dir: Path, second_reader: bool, commit: bool, *,
-        state_dir: Path = Path("state")) -> RunResult:
+        state_dir: Path = config.ROOT / "state") -> RunResult:
     from invoice_agent.report import write_reports  # report imports nothing from here at load time
 
     data_dir, out_dir, state_dir = Path(data_dir), Path(out_dir), Path(state_dir)
@@ -156,7 +156,7 @@ def run(data_dir: Path, out_dir: Path, second_reader: bool, commit: bool, *,
         prepare_lines(c, master)
         shown.append(c)
     counted = [d for d in decisions if d.status not in ("duplicate", "paid")]
-    totals = {k: sum((getattr(d, k) for d in counted), Decimal(0)) for k in ("billed", "pay_now", "hold")}
+    totals = {k: sum((getattr(d, k) for d in counted), Decimal(0)) for k in ("billed", "pay_now", "hold", "paid_before")}
     if not use_model:
         status = "off"
     else:
@@ -165,5 +165,5 @@ def run(data_dir: Path, out_dir: Path, second_reader: bool, commit: bool, *,
     write_reports(res, out_dir, master)
     if commit:
         append_register(state_dir / "paid_register.csv", decisions, date.today())
-        res.committed = sum(1 for d in decisions if d.pay_now > 0)
+        res.committed = sum(1 for d in decisions if d.pay_now != 0)
     return res

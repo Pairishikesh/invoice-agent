@@ -8,20 +8,22 @@ from decimal import Decimal
 from pathlib import Path
 
 from invoice_agent import config
-from invoice_agent.duplicates import find_duplicates, supplier_key
+from invoice_agent.duplicates import find_duplicates, paid_before, supplier_key
 from invoice_agent.gstin import gstin_norm, gstin_valid
 from invoice_agent.mapping import map_item, to_base
 from invoice_agent.master import Item, Master, UnknownUnit, norm_text
 from invoice_agent.models import Decision, ExtractedDoc, Field, Finding, Line
 from invoice_agent.money import r2
-from invoice_agent.reasons import OWNER_CALL, decision_reason, rs
+from invoice_agent.reasons import OWNER_CALL, decision_reason, reason_for, rs, short_name
 
 ZERO = Decimal(0)
 RE_REJECT = re.compile(r"reject|broken|damaged", re.I)
 KEY_FIELDS = {"supplier": "supplier name", "number": "bill number", "po_ref": "order number",
               "grand_total": "grand total", "date": "date", "against_invoice": "invoice it refers to",
-              "lines.count": "number of lines"}
+              "lines.count": "number of lines", "totals": "subtotal and tax lines"}
 LINE_FIELDS = ("qty", "rate", "amount")
+LINE_NAMES = ("description", "qty", "unit", "rate", "gst_pct", "amount")  # fields a person can answer on a line
+ARITH = "qty, rate and amount"  # a line whose three figures were read but do not multiply out
 _WORDS = {"qty": "quantity"}
 
 
@@ -38,10 +40,6 @@ class _Line:
 
 def _sup(d: ExtractedDoc) -> str:
     return str(d.supplier.value or "")
-
-
-def _short(name: str) -> str:
-    return name.split()[0] if name else "the supplier"
 
 
 def _is_credit(d: ExtractedDoc) -> bool:
@@ -70,8 +68,8 @@ def _tolerance(master: Master, supplier: str, code: str) -> tuple[Decimal, Decim
 
 
 def _cleared(f) -> bool:
-    """A low OCR score on a field the arithmetic check confirmed needs no person."""
-    return "arithmetic" in f.validated_by
+    """A low OCR score on a field the arithmetic check (or a person) confirmed needs no person."""
+    return bool({"arithmetic", "person"} & set(f.validated_by))
 
 
 def _field_of(doc: ExtractedDoc, path: str):
@@ -92,8 +90,8 @@ def _key_person(doc: ExtractedDoc) -> list[str]:
             f = _field_of(doc, path)
             if path in KEY_FIELDS and f is not None and not _cleared(f):
                 out.append(path)
-        elif g == "subtotal" or g.startswith("tax:"):
-            out.append("tax lines" if g.startswith("tax:") else "subtotal")
+        elif _totals_failure(g):
+            out.append("totals")
     out += [p for p in doc.disagreements if p in KEY_FIELDS]
     if doc.date_flag == "ambiguous":
         out.append("date")
@@ -109,13 +107,28 @@ def _line_person(doc: ExtractedDoc, ln: Line) -> list[str]:
     out = [p.split(".", 1)[1] for p in doc.disagreements if p.startswith(f"lines[{k}].")]
     for g in doc.gate_failures:
         if g.startswith(f"line:{ln.no}:"):
-            out += [n for n in LINE_FIELDS if getattr(ln, n).value is None] or ["qty, rate and amount"]
+            out += [n for n in LINE_FIELDS if getattr(ln, n).value is None] or [ARITH]
         elif g.startswith(f"low_ocr_score:lines[{k}]."):
             n = g.rsplit(".", 1)[1]
             if n in LINE_FIELDS and not _cleared(getattr(ln, n)):
                 out.append(n)
     out += [n for n in LINE_FIELDS if getattr(ln, n).value is None]
     return list(dict.fromkeys(out))
+
+
+def _totals_failure(g: str) -> bool:
+    return g == "subtotal" or g.startswith("tax:")
+
+
+def _line_path(doc: ExtractedDoc, ln: Line) -> str:
+    """The question a held line asks: one field, or "lines[k]" when its three figures do not multiply out."""
+    person = _line_person(doc, ln)
+    if not person:
+        return ""
+    k = ln.no - 1
+    if person[0] == ARITH:
+        return f"lines[{k}]"
+    return f"lines[{k}].{person[0]}" if person[0] in LINE_NAMES else ""
 
 
 def _person_finding(doc: ExtractedDoc, what: str, path: str, amount: Decimal, variant: str = "",
@@ -126,12 +139,30 @@ def _person_finding(doc: ExtractedDoc, what: str, path: str, amount: Decimal, va
 
 
 def _person_actions(doc: ExtractedDoc, f: Finding) -> list[dict]:
-    path = f.facts.get("field", "")
-    fv = _field_of(doc, path) if path else None
+    return person_answers(doc, f.facts.get("field", ""), f.facts.get("what", ""))
+
+
+def person_answers(doc: ExtractedDoc, path: str, what: str = "") -> list[dict]:
+    """The answers offered for one field question. Each one changes the bill when given (apply_corrections);
+    answers sharing a "question" settle the same question, so one of them is enough."""
     if path == "lines.count":  # the only answer is to accept the local line list
         return [{"id": "confirm_value", "label": "Accept the lines as read", "field": path}]
-    val = "" if fv is None or fv.value is None else f" {fv.value}"
-    return [{"id": "confirm_value", "label": f"Confirm {f.facts['what']}{val}", "field": path},
+    if path == "totals":
+        return [{"id": "confirm_value", "label": "The subtotal and tax lines are right as read", "field": path,
+                 "question": path},
+                {"id": "correct_value", "label": "Correct the grand total", "field": "grand_total", "question": path}]
+    if m := re.fullmatch(r"lines\[(\d+)\]", path):
+        no = int(m[1]) + 1
+        return [{"id": "confirm_value", "label": f"The figures on line {no} are right as read", "field": path,
+                 "question": path}] + [
+                {"id": "correct_value", "label": f"Correct the {_WORDS.get(n, n)} on line {no}", "field": f"{path}.{n}",
+                 "question": path} for n in LINE_FIELDS]
+    if not path:
+        return []
+    fv = _field_of(doc, path)
+    if fv is None or fv.value in (None, ""):  # nothing was read, so there is nothing to confirm
+        return [{"id": "correct_value", "label": "Correct it", "field": path}]
+    return [{"id": "confirm_value", "label": f"Confirm {what or KEY_FIELDS.get(path, path)} {fv.value}", "field": path},
             {"id": "correct_value", "label": "Correct it", "field": path}]
 
 
@@ -239,8 +270,8 @@ def _prepare(doc: ExtractedDoc, master: Master) -> list[_Line]:
     sup = _sup(doc)
     for ln in doc.lines:
         desc = ln.description.value or ""
-        code, conf, method = map_item(desc, sup, ln.qty.value, ln.unit.value, ln.rate.value, master) \
-            if desc else (None, 0.0, "unmapped")
+        code, conf, method = map_item(desc, sup, ln.qty.value, ln.unit.value, ln.rate.value, master,
+                                      po=doc.po_ref.value) if desc else (None, 0.0, "unmapped")
         ln.item_code, ln.map_confidence, ln.map_method = code, conf, method
         x = _Line(ln, master.items.get(code) if code else None)
         x.billed = _billed_line(ln, x.item.gst_pct if x.item else None)
@@ -266,8 +297,7 @@ def _static_line_findings(doc: ExtractedDoc, x: _Line, master: Master, as_note: 
     person = _line_person(doc, ln)
     if person:
         what = f"{_names([_WORDS.get(p, p) for p in person])} on line {ln.no}"
-        x.findings.append(_person_finding(doc, what, f"lines[{ln.no - 1}].{person[0]}" if person[0] in LINE_FIELDS else "",
-                                          amt, "note" if as_note else "line", ln.no))
+        x.findings.append(_person_finding(doc, what, _line_path(doc, ln), amt, "note" if as_note else "line", ln.no))
         return True
     desc = ln.description.value or ""
     if x.item is None:
@@ -310,7 +340,7 @@ def _gstin_checks(docs: list[ExtractedDoc], skip: set[str], master: Master) -> d
             known[k] = gstin_norm(raw)
         elif known[k] != gstin_norm(raw):
             out[id(d)].append(Finding("SUPPLIER_GSTIN_MISMATCH", ZERO, None,
-                                      {"short_name": _short(_sup(d)), "gstin": raw}))
+                                      {"short_name": short_name(_sup(d)), "gstin": raw}))
     return out
 
 
@@ -364,7 +394,7 @@ def _pending(actions: list[dict], entries: list[dict]) -> bool:
     entries = _usable(actions, entries)
     asked: dict[tuple, bool] = {}
     for a in actions:
-        k = (a.get("line_no"), a.get("field") or None)
+        k = a.get("question") or (a.get("line_no"), a.get("field") or None)
         asked[k] = asked.get(k, False) or any(_matches(e, a) for e in entries)
     return not all(asked.values())
 
@@ -380,38 +410,66 @@ def parse_field(path: str, text, old):
     return str(text).strip()
 
 
-def offered_fields(doc: ExtractedDoc, master: Master) -> set[str]:
-    """Fields the bill asks a person to confirm or correct (the ones _person_actions would offer)."""
-    out = {p for p in _key_person(doc) if p in KEY_FIELDS}
-    for ln in doc.lines:
-        person = _line_person(doc, ln)
-        if person and person[0] in LINE_FIELDS:
-            out.add(f"lines[{ln.no - 1}].{person[0]}")
+def _offered(doc: ExtractedDoc, master: Master) -> dict[str, set[str]]:
+    """{field path: answer ids} the bill offers a person (the same answers _person_actions builds)."""
+    acts = [a for p in _key_person(doc) if p in KEY_FIELDS for a in person_answers(doc, p)]
+    acts += [a for ln in doc.lines for a in person_answers(doc, _line_path(doc, ln))]
     po = doc.po_ref.value
     if po and not _is_credit(doc):
         pls = [x for x in master.po_lines if x.po_id == po]
         if not pls or supplier_key(pls[0].supplier) != supplier_key(_sup(doc)):
-            out.add("po_ref")
+            acts += person_answers(doc, "po_ref")
     if _is_credit(doc) and (doc.grand_total.value is None or doc.grand_total.value >= 0):
-        out.add("grand_total")
+        acts += person_answers(doc, "grand_total")
+    out: dict[str, set[str]] = {}
+    for a in acts:
+        out.setdefault(a["field"], set()).add(a["id"])
     return out
+
+
+def offered_fields(doc: ExtractedDoc, master: Master) -> set[str]:
+    """Fields the bill asks a person to confirm or correct (the ones _person_actions would offer)."""
+    return set(_offered(doc, master))
+
+
+def _person_field(value) -> Field:
+    return Field(value, "person", validated_by=["person"])
 
 
 def apply_corrections(doc: ExtractedDoc, approvals: dict, master: Master) -> ExtractedDoc:
     """A copy of the doc with the person's corrections in place (source "person"); the caller's doc is never touched.
-    Only a field the bill actually asked about can be corrected. Without corrections the same doc comes back."""
+    Only an answer the bill actually offered counts. Without corrections the same doc comes back."""
     es = [e for e in _latest(_entries(approvals, doc.file_sha256))
           if e.get("action_id") in ("correct_value", "confirm_value") and _entry_path(e)]
-    offered = offered_fields(doc, master) if es else set()
-    fixes = [e for e in es if _entry_path(e) in offered]
+    offered = _offered(doc, master) if es else {}
+    fixes = [e for e in es if e["action_id"] in offered.get(_entry_path(e), ())]
     if not fixes:
         return doc
     d = copy.deepcopy(doc)
+    touched: set[int] = set()  # lines a person answered for
     for e in fixes:
         path = _entry_path(e)
         if path == "lines.count":
-            if e["action_id"] == "confirm_value":
-                d.disagreements = [p for p in d.disagreements if p != path]
+            d.disagreements = [p for p in d.disagreements if p != path]
+            continue
+        if path == "totals" or (path == "grand_total" and "totals" in offered):
+            # the person checked the subtotal and tax lines (or typed the true total): the bill follows its lines
+            d.gate_failures = [g for g in d.gate_failures if not _totals_failure(g)]
+            if path == "totals":
+                continue
+        if m := re.fullmatch(r"lines\[(\d+)\]", path):  # the printed figures are right as read
+            k = int(m[1])
+            ln = d.lines[k]
+            for n in LINE_FIELDS:
+                setattr(ln, n, _person_field(getattr(ln, n).value))
+            if ln.qty.value:  # checked on its printed amount: the rate is what the amount says
+                ln.rate = Field(ln.amount.value / ln.qty.value, "person",
+                                f"amount {ln.amount.value} / quantity {ln.qty.value}; rate printed as {ln.rate.value}",
+                                ["person"])
+            done = {f"lines[{k}].{n}" for n in LINE_FIELDS}
+            d.gate_failures = [g for g in d.gate_failures if g.split(":", 1)[-1] not in done]
+            d.disagreements = [p for p in d.disagreements if p not in done]
+            touched.add(k)
             continue
         old = _field_of(d, path)
         if old is None:
@@ -422,18 +480,18 @@ def apply_corrections(doc: ExtractedDoc, approvals: dict, master: Master) -> Ext
             continue
         if value is None:
             continue
-        new = Field(value, "person", validated_by=["person"])
         if m := re.match(r"lines\[(\d+)\]\.(\w+)$", path):
-            setattr(d.lines[int(m[1])], m[2], new)
+            setattr(d.lines[int(m[1])], m[2], _person_field(value))
+            touched.add(int(m[1]))
         else:
-            setattr(d, path, new)
+            setattr(d, path, _person_field(value))
         d.gate_failures = [g for g in d.gate_failures if not (
             g.split(":", 1)[0] in ("missing", "low_ocr_score") and g.split(":", 1)[-1] == path)]
         d.disagreements = [p for p in d.disagreements if p != path]
         if path == "date" and d.date_flag == "ambiguous":
             d.date_flag = ""
-    for ln in d.lines:  # a line failure that only said a number was missing is cleared once all three are present
-        if all(getattr(ln, n).value is not None for n in LINE_FIELDS):
+    for ln in d.lines:  # a line a person answered for is cleared once all three figures are present
+        if ln.no - 1 in touched and all(getattr(ln, n).value is not None for n in LINE_FIELDS):
             d.gate_failures = [g for g in d.gate_failures if not g.startswith(f"line:{ln.no}:")]
     return d
 
@@ -441,16 +499,49 @@ def apply_corrections(doc: ExtractedDoc, approvals: dict, master: Master) -> Ext
 def decide(docs: list[ExtractedDoc], master: Master, register: list[dict], approvals: dict) -> list[Decision]:
     docs = [apply_corrections(d, approvals, master) for d in docs]
     dups = find_duplicates(docs, register)
+    paid = paid_before(docs, register)
     by_name = {Path(d.source_file).name: d for d in docs}
-    skip = {sha for sha, (kind, _) in dups.items() if kind in ("duplicate", "paid_earlier")}
+    skip = {sha for sha, (kind, _) in dups.items() if kind == "duplicate"}
     gst = _gstin_checks(docs, skip, master)
     ledger = _Ledger(master)
     out: dict[int, Decision] = {}
     invoices = sorted((d for d in docs if not _is_credit(d)), key=_date_key)
     credits = sorted((d for d in docs if _is_credit(d)), key=_date_key)
     for d in invoices + credits:
-        out[id(d)] = _decide_one(d, master, ledger, dups, by_name, gst.get(id(d), []), approvals, out)
+        dec = _decide_one(d, master, ledger, dups, by_name, gst.get(id(d), []), approvals, out)
+        if d.file_sha256 in paid and dec.status not in ("duplicate", "paid"):
+            dec = _paid_earlier(d, dec, *paid[d.file_sha256])
+        dec.computed = _computed(_prepare(d, master))
+        out[id(d)] = dec
     return [out[id(d)] for d in docs]
+
+
+def _computed(lines: list[_Line]) -> Decimal | None:
+    """The bill's lines with GST at the printed (else the item list's) rate; None when a line amount is unread."""
+    billed = [x.billed for x in lines]
+    return None if not lines or None in billed else sum(billed, ZERO)
+
+
+def _paid_earlier(doc: ExtractedDoc, dec: Decision, paid: Decimal, dates: list[str]) -> Decision:
+    """A bill in the paid register keeps its hold open: this run pays only what it earns over what was paid.
+    A credit already taken, or a bill paid in full with nothing held or asked, is not counted again."""
+    on = _names(dates)
+    pending = dec.group == "needs_answer"
+    if _is_credit(doc) or (dec.pay_now <= paid and dec.hold == 0 and not pending):
+        f = Finding("DUPLICATE", ZERO, None, {"variant": "credit_taken" if _is_credit(doc) else "paid_earlier",
+                                              "paid_on": on})
+        return Decision(dec.source_file, dec.file_sha256, dec.supplier, dec.number, dec.billed, ZERO, ZERO,
+                        "duplicate", "nothing", [f], reason_for(f), [], r2(paid))
+    pay = r2(max(ZERO, dec.pay_now - paid))
+    if pay > 0:
+        status = "part" if dec.hold > 0 else "pay"
+    else:
+        status = dec.status if dec.status in ("ask", "hold") else "hold"
+    held = f"; {rs(dec.hold)} still held" if dec.hold else ""
+    dec.pay_now, dec.status, dec.paid_before = pay, status, r2(paid)
+    dec.group = _group(status, pay, dec.hold, pending)
+    dec.reason = f"{rs(paid)} paid on {on}{held}. {dec.reason}"
+    return dec
 
 
 def _decision(doc, billed, pay, hold, status, findings, actions, approvals, matched="", correct=None) -> Decision:
@@ -465,22 +556,17 @@ def _decision(doc, billed, pay, hold, status, findings, actions, approvals, matc
 def _decide_one(doc, master, ledger, dups, by_name, gst_findings, approvals, done) -> Decision:
     sup = _sup(doc)
     lines = _prepare(doc, master)
-    billed_lines = [x.billed for x in lines]
     printed = doc.grand_total.value
-    computed = None if not lines or None in billed_lines else sum(billed_lines, ZERO)
+    computed = _computed(lines)
     billed = printed if printed is not None else (computed if computed is not None else ZERO)
     findings: list[Finding] = []
 
-    # 1. duplicate (in this run, or paid in an earlier run)
+    # 1. duplicate in this run (a bill paid in an earlier run runs the checks; decide() takes off what was paid)
     dup = dups.get(doc.file_sha256)
-    if dup and dup[0] in ("duplicate", "paid_earlier"):
-        kind, other = dup
-        if kind == "paid_earlier":
-            f = Finding("DUPLICATE", ZERO, None, {"variant": "paid_earlier", "paid_on": other})
-        else:
-            o = by_name.get(other)
-            label = f"{o.number.value} ({other})" if o is not None and o.number.value else other
-            f = Finding("DUPLICATE", ZERO, None, {"other": label, "as_kind": _as_kind(doc)})
+    if dup and dup[0] == "duplicate":
+        o = by_name.get(dup[1])
+        label = f"{o.number.value} ({dup[1]})" if o is not None and o.number.value else dup[1]
+        f = Finding("DUPLICATE", ZERO, None, {"other": label, "as_kind": _as_kind(doc)})
         return _decision(doc, billed, ZERO, ZERO, "duplicate", [f], [], approvals)
 
     # whole-bill findings, in rule order
@@ -545,7 +631,7 @@ def _decide_one(doc, master, ledger, dups, by_name, gst_findings, approvals, don
             actions = [{"id": "same_bill", "label": "Same bill, skip it"},
                        {"id": "different_bill", "label": "Different bill, check it"}]
         elif first.code == "SUPPLIER_GSTIN_MISMATCH":
-            actions = [{"id": "confirm_supplier", "label": f"It is really {_short(sup)}"},
+            actions = [{"id": "confirm_supplier", "label": f"It is really {short_name(sup)}"},
                        {"id": "keep_holding", "label": "Keep holding"}]
         elif first.code in ("UNKNOWN_PO", "PO_SUPPLIER_MISMATCH"):
             actions = _person_actions(doc, Finding(first.code, ZERO, None, {"what": "order number", "field": "po_ref"}))
@@ -555,7 +641,7 @@ def _decide_one(doc, master, ledger, dups, by_name, gst_findings, approvals, don
         pay, hold = _apply_approval(doc, approvals, [first], pay, hold, actions)
         fs = whole + notes + [f for x in lines for f in x.findings]
         status = "part" if pay > 0 and hold > 0 else ("pay" if hold == 0 else ("ask" if actions else "hold"))
-        return _decision(doc, billed, pay, hold, status, fs, actions, approvals)
+        return _decision(doc, billed, pay, hold, status, fs, actions, approvals, _mapped(lines))
 
     # 5. line findings, each holding its own rupees
     clean: list[_Line] = []
@@ -584,7 +670,7 @@ def _decide_one(doc, master, ledger, dups, by_name, gst_findings, approvals, don
             total_fs.append(Finding("TOTAL_UNDER", ZERO, None, {"printed_rs": printed, "computed_rs": computed,
                                                                 "gap_rs": max(correct - printed, ZERO),
                                                                 "variant": "" if correct > printed else "no_gap",
-                                                                "short_name": _short(sup)}))
+                                                                "short_name": short_name(sup)}))
     pay = min(correct, billed)
     hold = billed - pay
     # a held line whose own amount could not be read holds what is left of the hold
@@ -704,7 +790,7 @@ def _credit(doc, lines, master, billed, whole, notes, done, approvals) -> Decisi
         ret = next((g for g in master.grn_rows if g.qty < 0 and g.item_code == x.item.code
                     and supplier_key(g.supplier) == supplier_key(sup) and -g.qty == abs(x.qty)), None)
     supplier_total = sum((d.pay_now for d in done.values() if supplier_key(d.supplier) == supplier_key(sup)), ZERO) + credit
-    total = f"You pay {_short(sup)} {rs(supplier_total)} in total."
+    total = f"You pay {short_name(sup)} {rs(supplier_total)} in total."
     if ret is not None:
         m = re.search(r"returned,?\s*(\w+)", ret.remarks, re.I)
         name = x.item.name.lower()
@@ -725,22 +811,30 @@ def _names(xs: list[str]) -> str:
     return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
 
 
-def _matched(lines, clean, line_fs, po, master, sup) -> str:
-    if not clean:
+def _mapped(lines) -> str:
+    """Names every line mapped by its order line or by a near spelling: '"Aloo" is potato.'"""
+    alias = [x for x in lines if x.item is not None and x.ln.map_method in ("po_match", "fuzzy")]
+    if not alias:
         return ""
+    said = [f'"{_bare(x.ln.description.value)}"' for x in alias]
+    meant = [x.item.name.lower() for x in alias]
+    return f"{_names(said)} {'is' if len(alias) == 1 else 'are'} {_names(meant)}."
+
+
+def _matched(lines, clean, line_fs, po, master, sup) -> str:
+    alias = _mapped(lines)
+    if not clean:
+        return alias
     if not line_fs:
         grns = list(dict.fromkeys(g.grn_id for x in clean for g in master.grn_rows
                                   if g.po_id == po and g.item_code == x.item.code and g.qty > 0))
         n = f"All {len(clean)} items match" if len(clean) > 1 else "The one item matches"
         s = f"{n} order {po} and what arrived ({', '.join(grns)})."
-        alias = [x for x in clean if x.ln.map_method in ("po_match", "fuzzy")]
-        if alias:
-            said = [f'"{_bare(x.ln.description.value)}"' for x in alias]
-            meant = [x.item.name.lower() for x in alias]
-            s += f" {_names(said)} {'is' if len(alias) == 1 else 'are'} {_names(meant)}."
-        return s
-    names = [x.item.name.lower() for x in clean]
-    if len(names) > 3:
-        return f"Everything else matches order {po}."
-    names[0] = names[0][:1].upper() + names[0][1:]
-    return f"{_names(names)} {'matches' if len(names) == 1 else 'match'} order {po}."
+    else:
+        names = [x.item.name.lower() for x in clean]
+        if len(names) > 3:
+            s = f"Everything else matches order {po}."
+        else:
+            names[0] = names[0][:1].upper() + names[0][1:]
+            s = f"{_names(names)} {'matches' if len(names) == 1 else 'match'} order {po}."
+    return f"{s} {alias}".strip()

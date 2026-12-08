@@ -53,7 +53,7 @@ def test_register_round_trip(tmp_path):
     append_register(p, [dec("1", "2575"), dec("2", "0")], date(2026, 12, 8))
     rows = load_register(p)
     assert rows == [{"supplier": "Green Basket Vegetables", "number_norm": "682611",
-                     "amount_paid": "2575.00", "file_sha256": "sha1", "run_date": "2026-12-08"}]
+                     "amount_paid": "2575.00", "file_sha256": "sha1", "run_date": "2026-12-08", "kind": "invoice"}]
     append_register(p, [dec("3", "5.5")], date(2026, 12, 9))
     assert [r["file_sha256"] for r in load_register(p)] == ["sha1", "sha3"]
     assert len(list(csv.reader(p.open()))) == 3

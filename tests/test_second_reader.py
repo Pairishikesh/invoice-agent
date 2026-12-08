@@ -318,13 +318,34 @@ def test_tax_lines_count_disagreement_is_a_note_only(all_docs, m, dec):
     assert _money(by_file(decide([held], m, [], {}))["SGT-2026-118"]) == _money(dec["SGT-2026-118"])
 
 
-def test_subtotal_disagreement_is_a_note_but_the_gate_checks_haikus_value(all_docs, m):
+def test_wrong_haiku_subtotal_gives_way_to_a_local_value_the_arithmetic_proves(all_docs, m, dec):
     doc = all_docs["SGT-2026-118"]
     md = model_dict_from(doc)
     md["subtotal"] = "1.00"
+    merged = compare(doc, md)
+    assert merged.subtotal.value == doc.subtotal.value and "arithmetic" in merged.subtotal.validated_by
+    assert "subtotal" in merged.disagreements and "subtotal" not in merged.gate_failures  # a note, not a hold
+    assert _money(by_file(decide([merged], m, [], {}))["SGT-2026-118"]) == _money(dec["SGT-2026-118"])
+
+
+def test_wrong_haiku_tax_line_gives_way_to_a_local_value_the_arithmetic_proves(all_docs, m, dec):
+    doc = all_docs["SGT-2026-118"]
+    md = model_dict_from(doc)
+    md["tax_lines"][0]["amount"] = "1.00"
+    merged = compare(doc, md)
+    lab, f = merged.tax_lines[0]
+    assert f.value == doc.tax_lines[0][1].value and "arithmetic" in f.validated_by
+    assert f"tax:{lab}" not in merged.gate_failures and "tax_lines[0]" in merged.disagreements
+    assert _money(by_file(decide([merged], m, [], {}))["SGT-2026-118"]) == _money(dec["SGT-2026-118"])
+
+
+def test_haiku_subtotal_stays_when_the_local_value_does_not_add_up_either(all_docs, m):
+    doc = copy.deepcopy(all_docs["SGT-2026-118"])
+    doc.subtotal.value = D("2.00")
+    md = model_dict_from(all_docs["SGT-2026-118"])
+    md["subtotal"] = "1.00"
     held = compare(doc, md)
-    assert "subtotal" in held.disagreements and held.subtotal.value == D("1.00")
-    assert "subtotal" in held.gate_failures  # Haiku's value is the one in use, and it does not add up
+    assert held.subtotal.value == D("1.00") and "subtotal" in held.gate_failures
     d = by_file(decide([held], m, [], {}))["SGT-2026-118"]
     assert d.pay_now == D("0") and any(a["field"] == "totals" for a in d.owner_actions)
 
@@ -404,7 +425,7 @@ def test_descriptions_that_name_the_same_item_agree(all_docs, m):
     assert "second_reader" in d.lines[1].description.validated_by and d.disagreements == []
 
 
-def test_low_haiku_unit_and_gst_rate_are_asked_before_the_line_is_paid(all_docs, m):
+def test_low_haiku_unit_is_asked_before_the_line_is_paid_but_gst_rate_is_not(all_docs, m):
     doc = copy.deepcopy(all_docs["GB-2688_scan"])
     doc.lines[0].unit.value = None
     md = model_dict_from(all_docs["GB-2688_scan"])  # no rating given: medium, so a Haiku-only value is low
@@ -412,7 +433,8 @@ def test_low_haiku_unit_and_gst_rate_are_asked_before_the_line_is_paid(all_docs,
     d = compare(doc, md, master=m)
     got = by_file(decide([d], m, [], {}))["GB-2688_scan"]
     asked = {f.facts["field"] for f in got.findings if f.code == "NEEDS_PERSON"}
-    assert {"lines[0].unit", "lines[1].gst_pct"} <= asked
+    assert "lines[0].unit" in asked
+    assert "lines[1].gst_pct" not in asked  # pay uses the item list's GST rate, so a GST read changes no money
 
 
 def test_local_low_gst_score_still_needs_no_person_offline(all_docs, m, dec):

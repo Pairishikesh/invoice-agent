@@ -26,7 +26,7 @@ LINE_NAMES = ("description", "qty", "unit", "rate", "gst_pct", "amount")  # fiel
 ARITH = "qty, rate and amount"  # a line whose three figures were read but do not multiply out
 _WORDS = {"qty": "quantity", "gst_pct": "GST rate"}
 # a low Haiku read of these names the item or converts the quantity: a person checks it before the line is paid
-MODEL_LINE_FIELDS = ("description", "unit", "gst_pct")
+MODEL_LINE_FIELDS = ("description", "unit")  # not gst_pct: pay uses the item list's GST rate, which the brief says is correct
 
 
 @dataclass

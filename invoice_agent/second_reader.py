@@ -281,6 +281,32 @@ def _contradicted(doc: ExtractedDoc, path: str) -> bool:
     return {"subtotal": "subtotal", "grand_total": "grand_total_inconsistent"}.get(path) in fails
 
 
+def _prefer_proven_local(doc: ExtractedDoc, local: ExtractedDoc) -> None:
+    """The user's rule (2026-12-08): evidence beats the model. Where Haiku's subtotal or a tax line fails the
+    arithmetic and the local value passes it, the local value is used; the disagreement stays, as a review note."""
+    swaps = []
+    if "subtotal" in doc.gate_failures and doc.subtotal.source == "model" and local.subtotal.value is not None:
+        swaps.append(("subtotal", None))
+    if len(doc.tax_lines) == len(local.tax_lines):
+        swaps += [("tax", k) for k, (lab, f) in enumerate(doc.tax_lines)
+                  if f"tax:{lab}" in doc.gate_failures and f.source == "model" and local.tax_lines[k][1].value is not None]
+    for kind, k in swaps:
+        if kind == "subtotal":
+            code, old = "subtotal", doc.subtotal
+            doc.subtotal = Field(local.subtotal.value, local.subtotal.source, old.evidence)
+        else:
+            lab, old = doc.tax_lines[k]
+            code = f"tax:{lab}"
+            doc.tax_lines[k] = (lab, Field(local.tax_lines[k][1].value, local.tax_lines[k][1].source, old.evidence))
+        apply_gate(doc)
+        if code in doc.gate_failures:  # the local value is no better: put Haiku's back
+            if kind == "subtotal":
+                doc.subtotal = old
+            else:
+                doc.tax_lines[k] = (lab, old)
+            apply_gate(doc)
+
+
 def compare(local: ExtractedDoc, model: dict, master=None) -> ExtractedDoc:
     """The merged read: Haiku's value wherever it gave one, the local one elsewhere, checked against each other
     and then by the arithmetic gate. Never touches `local`. model is haiku_read's flat dict ("_conf" optional)."""
@@ -313,6 +339,7 @@ def compare(local: ExtractedDoc, model: dict, master=None) -> ExtractedDoc:
         doc.tax_lines = tl
     doc.disagreements = list(dict.fromkeys(doc.disagreements + bad))
     apply_gate(doc)
+    _prefer_proven_local(doc, local)
     low = []
     for path, f in _paths(doc):
         if f.source == "model" and f.value is None and f.evidence and path not in doc.disagreements:

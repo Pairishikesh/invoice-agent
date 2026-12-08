@@ -1,0 +1,55 @@
+{# One main amount per bill, never a bare negative for a credit that is not taken. #}
+{% macro money(b) -%}
+<div class="money">
+  {%- if b.credit_held %}<div class="pay num">{{ b.billed|inr_abs }}</div><div class="hold">credit not yet taken</div>
+  {%- elif b.pay_now|dec == 0 and b.hold|dec > 0 %}<div class="pay num">{{ b.hold|inr }}</div><div class="hold">on hold</div>
+  {%- else %}<div class="pay num">{{ b.pay_now|inr }}</div>{% if b.hold|dec > 0 %}<div class="hold num">{{ b.hold|inr }} held</div>{% endif %}
+  {%- endif %}
+</div>
+{%- endmacro %}
+
+{% macro who(b, link=true) -%}
+<div class="who">{% if link %}<a href="{{ b.url }}">{{ b.supplier }}</a>{% else %}{{ b.supplier }}{% endif %} <span class="num">{{ b.number or b.source_file }}</span></div>
+{%- endmacro %}
+
+{# Each answer is a plain form; app.js upgrades it to fetch. The first owner action is the dark one. #}
+{% macro answer(a, sha, page, first=false, value=none) -%}
+{% if a.id == 'correct_value' -%}
+<form class="fix" method="post" action="/answers" data-answer>
+  <input type="hidden" name="sha256" value="{{ sha }}"><input type="hidden" name="action_id" value="correct_value">
+  <input type="hidden" name="field" value="{{ a.field }}"><input type="hidden" name="page" value="{{ page }}">
+  {% set fid = 'fix-' ~ sha[:10] ~ '-' ~ (a.field|replace('[', '-')|replace(']', '')|replace('.', '-')) %}
+  <label class="sr" for="{{ fid }}">Correct value for the {{ a.field_label or a.field }}</label>
+  <input class="input" id="{{ fid }}" name="value" autocomplete="off" required placeholder="{{ value or 'What the bill says' }}">
+  <button class="btn">{{ a.label }}</button>
+</form>
+{%- else -%}
+<form method="post" action="/answers" data-answer>
+  <input type="hidden" name="sha256" value="{{ sha }}"><input type="hidden" name="action_id" value="{{ a.id }}">
+  {% if a.amount %}<input type="hidden" name="amount" value="{{ a.amount }}">{% endif %}
+  {% if a.line_no %}<input type="hidden" name="line_no" value="{{ a.line_no }}">{% endif %}
+  {% if a.field %}<input type="hidden" name="field" value="{{ a.field }}">{% endif %}
+  <input type="hidden" name="page" value="{{ page }}">
+  <button class="btn{{ ' dark' if first }}">{{ a.label }}</button>
+</form>
+{%- endif %}
+{%- endmacro %}
+
+{# The peach box for a bill that needs an answer: owner buttons here, store-manager checks in their list. #}
+{% macro needs_answer(b, page) -%}
+<div class="callout">
+  <div class="row" style="border:0;padding:0">
+    <div>
+      {{ who(b, page == 'run') }}
+      <div class="why">{{ b.reason }}</div>
+    </div>
+    {{ money(b) }}
+  </div>
+  {% set owner = b.owner_actions|selectattr('who', 'equalto', 'owner')|list %}
+  {% if owner %}
+  <div class="btns">{% for a in owner %}{{ answer(a, b.sha256, page, loop.first) }}{% endfor %}</div>
+  {% elif b.owner_actions %}
+  <p class="waiting">The store manager checks the reading first, in the list below.</p>
+  {% endif %}
+</div>
+{%- endmacro %}

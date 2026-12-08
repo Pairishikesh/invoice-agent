@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Check a new bill{% endblock %}
+{% block nav %}<a class="btn" href="/">Payment run</a>{% endblock %}
+{% block main %}
+<h1>Check a new bill</h1>
+
+{% if error %}<p class="flash error" role="alert">{{ error }}</p>{% endif %}
+
+<section class="card" aria-labelledby="h-upload">
+  <h2 id="h-upload" class="sr">Choose the bill</h2>
+  <form method="post" action="/upload" enctype="multipart/form-data" id="upload">
+    <label class="drop" id="drop">
+      <span class="big">Drop the bill here, or choose a file</span>
+      <span class="small">A PDF, or a scan or photo (.pdf, .png, .jpg, .jpeg, .webp, .tif, .tiff, .bmp)</span>
+      <input type="file" name="file" required accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff,.bmp,application/pdf,image/*" aria-describedby="what-happens">
+      <span class="chosen" id="chosen" aria-live="polite"></span>
+    </label>
+    <div class="upload-actions">
+      <button class="btn dark" id="send">Check this bill</button>
+    </div>
+  </form>
+</section>
+
+<section class="card" aria-labelledby="h-next">
+  <h2 id="h-next"><span class="dot" style="--c:var(--cobalt)" aria-hidden="true"></span>What happens next</h2>
+  <ol class="steps" id="what-happens">
+    <li>The file is saved into <span class="num">data/invoices/</span>. A file that is already there is not added twice.</li>
+    <li>Every bill is checked again. Only the new file is read; the others come from the cache.</li>
+    <li>You go to the new bill's page, with each field and what to pay.</li>
+  </ol>
+</section>
+{% endblock %}

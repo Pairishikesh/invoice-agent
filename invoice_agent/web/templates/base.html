@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Bill check{% endblock %} · Bean &amp; Leaf Café</title>
+<link rel="preload" href="/static/fonts/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/GeistMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap" id="page">
+  <p class="note sr-line sr-{{ sr }}" role="status">{{ banner }}</p>
+
+  <header class="bar">
+    <a class="brand" href="/"><i class="mark" aria-hidden="true"></i>Bill check<span>Bean &amp; Leaf Café · {{ friday }}</span></a>
+    <nav aria-label="Main">{% block nav %}<a class="btn dark" href="/upload">Check a new bill</a>{% endblock %}</nav>
+  </header>
+
+  {% if note %}<p class="flash {{ note[0] }}" role="{{ 'alert' if note[0] == 'error' else 'status' }}" tabindex="-1">{{ note[1] }}</p>{% endif %}
+
+  <main id="main" tabindex="-1">
+  {% block main %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

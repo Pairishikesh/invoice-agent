@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_parts.html" import money, who, needs_answer, answer %}
+{% block title %}Payment run{% endblock %}
+{% block main %}
+{% if missing %}<p class="flash error" role="alert">{{ missing }}</p>{% endif %}
+
+<h1>Pay <span class="num">{{ run.totals.pay_now|inr }}</span><br>this Friday</h1>
+
+<section class="card sum" aria-label="This week">
+  <div style="width:100%">
+    <div class="eyebrow">This week · {{ run.bill_count }} bill{{ 's' if run.bill_count != 1 }} checked</div>
+    <div class="sum">
+      <div class="chip p">Pay now <b class="num">{{ run.totals.pay_now|inr }}</b></div>
+      <div class="chip h">Held back <b class="num">{{ run.totals.hold|inr }}</b></div>
+      <div class="chip b">Billed <b class="num">{{ run.totals.billed|inr }}</b></div>
+      {% if run.needs_answer %}<div class="chip a"><b>{{ run.needs_answer }}</b> bill{{ 's need' if run.needs_answer != 1 else ' needs' }} your answer</div>{% endif %}
+    </div>
+  </div>
+</section>
+
+{% set dots = {'needs_answer': 'var(--amber)', 'part': 'var(--held)', 'full': 'var(--mint)', 'nothing': 'var(--grey)'} %}
+{% for g in ['needs_answer', 'part', 'full', 'nothing'] %}
+  {% set bills = run.bills|selectattr('group', 'equalto', g)|list %}
+  {% if bills %}
+  <section class="card" aria-labelledby="g-{{ g }}">
+    <h2 id="g-{{ g }}"><span class="dot" style="--c:{{ dots[g] }}" aria-hidden="true"></span>{{ groups[g] }} <small>{{ bills|length }} {{ ('item' if g == 'nothing' else 'bill') ~ ('s' if bills|length != 1) }}</small></h2>
+    {% for b in bills %}
+      {% if g == 'needs_answer' %}
+        {{ needs_answer(b, 'run') }}
+      {% else %}
+        <div class="row{{ ' muted' if g == 'nothing' }}"><div>{{ who(b) }}<div class="why">{{ b.reason }}</div></div>{{ money(b) }}</div>
+      {% endif %}
+    {% endfor %}
+  </section>
+  {% endif %}
+{% endfor %}
+
+{% if run.review %}
+<section class="card" id="review" aria-labelledby="g-review">
+  <h2 id="g-review"><span class="dot" style="--c:var(--cobalt)" aria-hidden="true"></span>For the store manager <small>{{ run.review|length }} reading{{ 's' if run.review|length != 1 }} to look at</small></h2>
+  {% for r in run.review %}
+  <div class="row">
+    <div>
+      <div class="who">{% if r.sha256 %}<a href="/bills/{{ r.sha256 }}">{{ r.supplier or r.document }}</a>{% else %}{{ r.supplier or r.document }}{% endif %} <span class="num">{{ r.number or r.document }}</span></div>
+      <div class="why">{% if r.field and r.kind in ('low_ocr_score', 'second_reader_disagreement') %}{{ r.field_label|capitalize }}: {% endif %}{{ r.detail }}</div>
+    </div>
+    <div class="money">
+      {% if r.info_only %}<span class="tag">Information only</span>
+      {% else %}<div class="pay num">{{ r.bill_hold|inr }}</div><div class="hold">held until checked</div>{% endif %}
+    </div>
+    {% if r.actions %}
+    <div class="acts">{% for a in r.actions %}{{ answer(a, r.sha256, 'run', false, r.value) }}{% endfor %}</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

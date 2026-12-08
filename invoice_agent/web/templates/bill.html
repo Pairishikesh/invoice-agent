@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_parts.html" import money, needs_answer, answer %}
+{% set b = bill.summary %}
+{% block title %}{{ b.supplier }} {{ b.number or b.source_file }}{% endblock %}
+{% block nav %}<a class="btn" href="/">Payment run</a><a class="btn dark" href="/upload">Check a new bill</a>{% endblock %}
+{% block main %}
+<div class="eyebrow">Bill <span class="num">{{ b.number or 'without a number' }}</span>{% if bill.date.value %} · {{ bill.date.value }}{% endif %}</div>
+<h1 class="bill-h">{{ b.supplier or 'Supplier not read' }}</h1>
+<p class="sub"><span class="num">{{ b.source_file }}</span> · {{ bill.doc_kind }}</p>
+
+<div class="cols">
+  <figure class="card scan" style="margin:0 0 16px">
+    <img src="{{ bill.image_url }}" alt="The bill as received: {{ b.supplier }} {{ b.number or b.source_file }}" loading="lazy">
+    <figcaption>{{ 'First page of the PDF' if b.source_file.lower().endswith('.pdf') else 'The picture as received' }}</figcaption>
+  </figure>
+
+  <section class="card" aria-labelledby="h-reads">
+    <h2 id="h-reads"><span class="dot" style="--c:var(--cobalt)" aria-hidden="true"></span>What each reader saw</h2>
+    <div class="table-scroll" role="region" aria-labelledby="h-reads" tabindex="0">
+      <table class="reads">
+        <caption class="sr">Each field as the local reader and the second reader read it</caption>
+        <thead><tr><th scope="col">Field</th><th scope="col">Local read</th><th scope="col">Second reader</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+        {% for f in bill.fields %}
+          <tr{% if f.status == 'differ' %} class="differ"{% endif %}>
+            <th scope="row">{{ f.field }}</th>
+            <td class="v{{ ' none' if not f.local }}" data-label="Local read">{{ f.local or '—' }}</td>
+            <td class="v{{ ' none' if not f.second }}" data-label="Second reader">{{ f.second or '—' }}</td>
+            <td><span class="st {{ {'agree': 'agree', 'differ': 'differ', 'checked by a person': 'person'}.get(f.status, 'one') }}">{{ f.status }}</span></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+{% if bill.findings_text %}
+<section class="card" aria-labelledby="h-found">
+  <h2 id="h-found"><span class="dot" style="--c:var(--amber)" aria-hidden="true"></span>What we found <small>{{ bill.findings_text|length }}</small></h2>
+  {% for f in bill.findings_text %}
+  <div class="row">
+    <div class="why">{{ f.text }}</div>
+    <div class="money">
+      {% if f.kind == 'note' %}<span class="tag">No money held</span>
+      {% else %}<div class="pay num">{{ f.amount|inr_abs }}</div><div class="kind {{ 'owed' if f.kind == 'never owed' else 'ok' }}">{{ f.kind }}</div>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% set dots = {'needs_answer': 'var(--amber)', 'part': 'var(--held)', 'full': 'var(--mint)', 'nothing': 'var(--grey)'} %}
+<section class="card" aria-labelledby="h-decision">
+  <h2 id="h-decision"><span class="dot" style="--c:{{ dots.get(b.group, 'var(--grey)') }}" aria-hidden="true"></span>{{ groups.get(b.group, 'Decision') }}</h2>
+  <div class="sum" style="margin-top:14px">
+    {% if b.credit_held %}
+    <div class="chip h">Credit not yet taken <b class="num">{{ b.billed|inr_abs }}</b></div>
+    {% else %}
+    <div class="chip p">Pay now <b class="num">{{ b.pay_now|inr }}</b></div>
+    <div class="chip h">Held back <b class="num">{{ b.hold|inr }}</b></div>
+    <div class="chip b">Billed <b class="num">{{ b.billed|inr }}</b></div>
+    {% endif %}
+  </div>
+  {% if b.group == 'needs_answer' %}
+    {{ needs_answer(b, 'bill') }}
+  {% else %}
+    <p class="reason">{{ b.reason }}</p>
+  {% endif %}
+</section>
+
+{% set person = bill.person_fields %}
+{% if person %}
+<section class="card" aria-labelledby="h-person">
+  <h2 id="h-person"><span class="dot" style="--c:var(--cobalt)" aria-hidden="true"></span>For the store manager</h2>
+  {% for path, p in person.items() %}
+  <div class="row">
+    <div><div class="who">The {{ p.actions[0].field_label }}</div><div class="why">Read as <span class="num">{{ p.value or 'nothing readable' }}</span>. Confirm it or type what the bill says.</div></div>
+    <div class="money"></div>
+    <div class="acts">{% for a in p.actions %}{{ answer(a, b.sha256, 'bill', false, p.value) }}{% endfor %}</div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

@@ -28,11 +28,19 @@ def main(argv=None) -> int:
     ap.add_argument("--gstin-check", choices=["official", "shape"], default="official")
     ap.add_argument("--port", type=int, default=8000)
     a = ap.parse_args(argv)
-    if a.ui:
-        print("The web app is not built yet", file=sys.stderr)
-        return 2
     config.GSTIN_MODE = a.gstin_check
     from invoice_agent.pipeline import DataError, run
+    if a.ui:
+        import uvicorn
+        from invoice_agent.web.app import create_app
+        try:  # one run first, so a bad data folder fails here and not on the first page load
+            run(a.data, a.out, not a.no_second_reader, False)
+        except DataError as ex:
+            print(f"Error: {ex}", file=sys.stderr)
+            return 2
+        _say(f"Bill check is at http://127.0.0.1:{a.port} (Ctrl+C stops it)")
+        uvicorn.run(create_app(a.data, a.out, not a.no_second_reader), host="127.0.0.1", port=a.port)
+        return 0
     try:
         res = run(a.data, a.out, not a.no_second_reader, a.commit_payments)
     except DataError as ex:

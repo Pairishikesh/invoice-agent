@@ -42,10 +42,15 @@ def test_summary_is_ascii_safe_on_a_cp1252_pipe(first, tmp_path):
     assert r.returncode == 0 and b"33,889.75" in r.stdout
 
 
-def test_ui_flag_not_built_yet(tmp_path):
-    r = subprocess.run([sys.executable, "-m", "invoice_agent", "data", "--out", str(tmp_path), "--ui"],
-                       capture_output=True, text=True, cwd=ROOT)
-    assert r.returncode == 2 and "web app is not built yet" in (r.stdout + r.stderr)
+def test_ui_flag_starts_the_app(first, tmp_path, monkeypatch):
+    import uvicorn
+    from fastapi import FastAPI
+    from invoice_agent.__main__ import main
+    shutil.copytree(first[1] / "out" / "cache", tmp_path / "cache")  # the start-up run reuses the cache
+    got = {}
+    monkeypatch.setattr(uvicorn, "run", lambda app, **kw: got.update(app=app, **kw))
+    assert main(["data", "--out", str(tmp_path), "--ui", "--port", "8123", "--no-second-reader"]) == 0
+    assert isinstance(got["app"], FastAPI) and got["port"] == 8123 and got["host"] == "127.0.0.1"
 
 
 def test_rerun_uses_cache_and_same_result(first, monkeypatch):

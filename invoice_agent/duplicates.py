@@ -17,8 +17,16 @@ def norm_number(n: str) -> str:
     return apply_confusion(re.sub(r"[^0-9A-Za-z]", "", n)).lstrip("0")
 
 
+def clean_supplier(s) -> str:
+    return " ".join(str(s or "").split())
+
+
+def supplier_key(s) -> str:
+    return clean_supplier(s).casefold()
+
+
 def _supplier(d: ExtractedDoc) -> str:
-    return " ".join(str(d.supplier.value or "").split()).casefold()
+    return supplier_key(d.supplier.value)
 
 
 def _num(d: ExtractedDoc) -> str | None:
@@ -74,9 +82,9 @@ def find_duplicates(docs: list[ExtractedDoc], register: list[dict]) -> dict[str,
             put(drop.file_sha256, kind, Path(keep.source_file).name)
 
     by_sha = {r["file_sha256"]: r["run_date"] for r in register}
-    by_key = {(r["supplier"].casefold(), r["number_norm"]): r["run_date"] for r in register}
+    by_key = {(supplier_key(r["supplier"]), r["number_norm"]): r["run_date"] for r in register}
     for d in docs:
-        n = _num(d)
+        n = None if _is_credit(d) else _num(d)  # register holds paid invoices only
         hit = by_sha.get(d.file_sha256) or (by_key.get((_supplier(d), n)) if n else None)
         if hit:
             put(d.file_sha256, "paid_earlier", hit)

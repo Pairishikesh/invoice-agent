@@ -57,3 +57,23 @@ def test_register_round_trip(tmp_path):
     append_register(p, [dec("3", "5.5")], date(2026, 12, 9))
     assert [r["file_sha256"] for r in load_register(p)] == ["sha1", "sha3"]
     assert len(list(csv.reader(p.open()))) == 3
+
+
+def test_register_supplier_whitespace_still_matches(all_docs):
+    reg = [{"supplier": "Green  Basket Vegetables ", "number_norm": norm_number("GB/2611"),
+            "amount_paid": "2575.00", "file_sha256": "old", "run_date": "2026-11-28"}]
+    assert find_duplicates([all_docs["GB-2611"]], reg)[all_docs["GB-2611"].file_sha256] == ("paid_earlier", "2026-11-28")
+
+
+def test_register_number_match_skips_credit_note(all_docs):
+    d = copy.deepcopy(all_docs["NDD-CN-212"]); d.number.value = "NDD-4471"; d.file_sha256 = "fresh"
+    reg = [{"supplier": "Nandi Dairy Distributors", "number_norm": norm_number("NDD-4471"),
+            "amount_paid": "10120.40", "file_sha256": "old", "run_date": "2026-11-28"}]
+    assert find_duplicates([d], reg) == {}
+
+
+def test_append_register_collapses_supplier_whitespace(tmp_path):
+    p = tmp_path / "r.csv"
+    d = Decision("a.pdf", "s", " Green  Basket ", "GB/1", Decimal("1"), Decimal("1"), Decimal("0"), "pay", "full", [], "", [])
+    append_register(p, [d], date(2026, 12, 8))
+    assert load_register(p)[0]["supplier"] == "Green Basket"

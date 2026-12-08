@@ -3,7 +3,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
-from invoice_agent.duplicates import norm_number
+from invoice_agent.duplicates import clean_supplier, norm_number
 from invoice_agent.models import Decision
 
 FIELDS = ["supplier", "number_norm", "amount_paid", "file_sha256", "run_date"]
@@ -28,5 +28,5 @@ def append_register(path, decisions: list[Decision], run_date: date) -> None:
         if new:
             w.writerow(FIELDS)
         for d in rows:
-            w.writerow([d.supplier, norm_number(d.number or ""), f"{d.pay_now.quantize(Decimal('0.01'))}",
+            w.writerow([clean_supplier(d.supplier), norm_number(d.number or ""), f"{d.pay_now.quantize(Decimal('0.01'))}",
                         d.file_sha256, run_date.isoformat()])

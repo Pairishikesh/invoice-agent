@@ -122,6 +122,11 @@ def decision_reason(d: Decision, matched: str = "", correct: Decimal | None = No
     else:
         parts = ([matched] if matched else []) + [reason_for(f) for f in notes]
     approved = next((f.facts.get("approved_rs") for f in fs if "approved_rs" in f.facts), None)
+    not_owed = next((f.facts.get("not_owed_rs") for f in fs if "not_owed_rs" in f.facts), None)
     if approved is not None:
-        parts.append(f"You approved {rs(approved)}; {rs(d.hold)} stays held." if d.hold else f"You approved {rs(approved)}.")
+        if not_owed:
+            parts.append(f"You approved {rs(approved)}; the other {rs(not_owed)} is not owed.")
+        else:
+            parts.append(f"You approved {rs(approved)}; {rs(d.hold)} stays held." if d.hold else f"You approved {rs(approved)}.")
+    parts += [f.facts["said"] for f in fs if "said" in f.facts]
     return " ".join(p for p in parts if p)

@@ -72,3 +72,14 @@ def dec_shape(m):
         finally:
             config.GSTIN_MODE = old
     return run
+
+
+def entry(action_id, amount=None, who="owner", value=None, line_no=None, field=None):
+    """One approvals.json entry, in the on-disk shape (parsed: amount as Decimal)."""
+    e = {"action_id": action_id, "amount": amount, "who": who, "value": value, "at": "2026-12-08T00:00:00+00:00",
+         "message_id": "test"}
+    if line_no is not None:
+        e["line_no"] = line_no
+    if field is not None:
+        e["field"] = field
+    return e

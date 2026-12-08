@@ -3,7 +3,7 @@ from datetime import date
 from decimal import Decimal as D
 from pathlib import Path
 
-from tests.conftest import by_file, finding
+from tests.conftest import by_file, entry, finding
 from invoice_agent.ledger import decide
 from invoice_agent.master import GrnRow
 from invoice_agent.parse import parse_rows
@@ -84,7 +84,7 @@ def test_unknown_unit_and_po_never_raise(m, all_docs):
 def test_approvals_move_hold_to_pay(m, all_docs):
     docs = list(all_docs.values())
     fcm, sgt = all_docs["FCM-0951"].file_sha256, all_docs["SGT-2026-118"].file_sha256
-    dec = by_file(decide(docs, m, [], {fcm: {"amount": "1200.00", "who": "owner"}, sgt: {"amount": "1260.00", "who": "owner"}}))
+    dec = by_file(decide(docs, m, [], {fcm: [entry("pay_last_agreed", D("1200.00"))], sgt: [entry("approve_line", D("1260.00"), line_no=5)]}))
     assert (dec["FCM-0951"].pay_now, dec["FCM-0951"].hold) == (D("1200.00"), D("50.00"))
     assert (dec["SGT-2026-118"].pay_now, dec["SGT-2026-118"].hold) == (D("10851.75"), D("157.50"))
     assert dec["SGT-2026-118"].group == "part"

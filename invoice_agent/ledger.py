@@ -1,6 +1,7 @@
 """Running ledger and checks: what to pay now and what to hold (spec §5.4)."""
 import re
 from collections import defaultdict
+import copy
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
@@ -11,7 +12,7 @@ from invoice_agent.duplicates import find_duplicates, supplier_key
 from invoice_agent.gstin import gstin_norm, gstin_valid
 from invoice_agent.mapping import map_item, to_base
 from invoice_agent.master import Item, Master, UnknownUnit, norm_text
-from invoice_agent.models import Decision, ExtractedDoc, Finding, Line
+from invoice_agent.models import Decision, ExtractedDoc, Field, Finding, Line
 from invoice_agent.money import r2
 from invoice_agent.reasons import OWNER_CALL, decision_reason, rs
 
@@ -315,7 +316,91 @@ def _group(status: str, pay: Decimal, hold: Decimal, pending: bool) -> str:
     return "nothing"
 
 
+RELEASE = ("pay_billed", "pay_last_agreed", "approve_line")  # answers that move held rupees to pay
+MONEY_FIELDS = ("grand_total", "subtotal", "qty", "rate", "amount", "gst_pct")
+
+
+def _entries(approvals: dict, sha: str) -> list[dict]:
+    e = (approvals or {}).get(sha)
+    return e if isinstance(e, list) else []
+
+
+def _entry_path(e: dict) -> str | None:
+    f = e.get("field")
+    if f and not f.startswith("lines[") and e.get("line_no"):
+        return f"lines[{e['line_no'] - 1}].{f}"
+    return f or None
+
+
+def _latest(entries: list[dict]) -> list[dict]:
+    """The last answer per (line, field): a later answer replaces an earlier one."""
+    last: dict[tuple, dict] = {}
+    for e in entries:
+        last[(e.get("line_no"), _entry_path(e))] = e
+    return list(last.values())
+
+
+def _matches(e: dict, a: dict) -> bool:
+    return (e.get("action_id") == a["id"] and a.get("line_no") in (None, e.get("line_no"))
+            and (not a.get("field") or _entry_path(e) in (None, a["field"])))
+
+
+def _pending(actions: list[dict], entries: list[dict]) -> bool:
+    """Pending until each question (a line or a field, else the bill) has one of its answers."""
+    asked: dict[tuple, bool] = {}
+    for a in actions:
+        k = (a.get("line_no"), a.get("field") or None)
+        asked[k] = asked.get(k, False) or any(_matches(e, a) for e in entries)
+    return not all(asked.values())
+
+
+def _parse(path: str, text, old):
+    name = path.rsplit(".", 1)[-1]
+    if text is None:
+        return old
+    if isinstance(old, Decimal) or (old is None and name in MONEY_FIELDS):
+        return Decimal(str(text).replace(",", "").strip())
+    if isinstance(old, date) or (old is None and name == "date"):
+        return date.fromisoformat(str(text).strip())
+    return str(text).strip()
+
+
+def _corrected(doc: ExtractedDoc, approvals: dict) -> ExtractedDoc:
+    """A copy of the doc with the person's corrections in place; the caller's doc is never touched."""
+    fixes = [e for e in _latest(_entries(approvals, doc.file_sha256))
+             if e.get("action_id") in ("correct_value", "confirm_value") and _entry_path(e)]
+    if not fixes:
+        return doc
+    d = copy.deepcopy(doc)
+    for e in fixes:
+        path = _entry_path(e)
+        old = _field_of(d, path)
+        if old is None:
+            continue
+        try:
+            value = old.value if e["action_id"] == "confirm_value" else _parse(path, e.get("value"), old.value)
+        except (ArithmeticError, ValueError):
+            continue
+        if value is None:
+            continue
+        new = Field(value, "person", validated_by=["person"])
+        if m := re.match(r"lines\[(\d+)\]\.(\w+)$", path):
+            setattr(d.lines[int(m[1])], m[2], new)
+        else:
+            setattr(d, path, new)
+        d.gate_failures = [g for g in d.gate_failures if not (
+            g.split(":", 1)[0] in ("missing", "low_ocr_score") and g.split(":", 1)[-1] == path)]
+        d.disagreements = [p for p in d.disagreements if p != path]
+        if path == "date" and d.date_flag == "ambiguous":
+            d.date_flag = ""
+    for ln in d.lines:  # a line failure that only said a number was missing is cleared once all three are present
+        if all(getattr(ln, n).value is not None for n in LINE_FIELDS):
+            d.gate_failures = [g for g in d.gate_failures if not g.startswith(f"line:{ln.no}:")]
+    return d
+
+
 def decide(docs: list[ExtractedDoc], master: Master, register: list[dict], approvals: dict) -> list[Decision]:
+    docs = [_corrected(d, approvals) for d in docs]
     dups = find_duplicates(docs, register)
     by_name = {Path(d.source_file).name: d for d in docs}
     skip = {sha for sha, (kind, _) in dups.items() if kind in ("duplicate", "paid_earlier")}
@@ -330,7 +415,7 @@ def decide(docs: list[ExtractedDoc], master: Master, register: list[dict], appro
 
 
 def _decision(doc, billed, pay, hold, status, findings, actions, approvals, matched="", correct=None) -> Decision:
-    pending = bool(actions) and doc.file_sha256 not in approvals
+    pending = bool(actions) and _pending(actions, _entries(approvals, doc.file_sha256))
     billed, pay, hold = r2(billed), r2(pay), r2(hold)
     d = Decision(doc.source_file, doc.file_sha256, _sup(doc), doc.number.value, billed, pay, hold, status,
                  _group(status, pay, hold, pending), findings, "", actions)
@@ -418,10 +503,8 @@ def _decide_one(doc, master, ledger, dups, by_name, gst_findings, approvals, don
         for x in lines:
             _static_line_findings(doc, x, master, as_note=True)
         pay, hold = ZERO, billed
-        pay, hold, appr = _apply_approval(doc, approvals, [first], pay, hold)
+        pay, hold = _apply_approval(doc, approvals, [first], pay, hold)
         fs = whole + notes + [f for x in lines for f in x.findings]
-        if appr:
-            first.facts["approved_rs"] = appr
         status = "part" if pay > 0 and hold > 0 else ("pay" if hold == 0 else ("ask" if actions else "hold"))
         return _decision(doc, billed, pay, hold, status, fs, actions, approvals)
 
@@ -466,21 +549,38 @@ def _decide_one(doc, master, ledger, dups, by_name, gst_findings, approvals, don
             f.facts["variant"] = "line_noamt"
 
     owner = [f for f in line_fs if f.code in OWNER_CALL]
-    pay, hold, appr = _apply_approval(doc, approvals, owner, pay, hold)
-    if appr and owner:
-        owner[0].facts["approved_rs"] = appr
+    pay, hold = _apply_approval(doc, approvals, owner, pay, hold)
     status = "part" if pay > 0 and hold > 0 else ("pay" if hold == 0 else "hold")
     return _decision(doc, billed, pay, hold, status, line_fs + total_fs + notes, actions, approvals,
                      _matched(lines, clean, line_fs, po, master, sup), correct)
 
 
 def _apply_approval(doc, approvals, owner_fs, pay, hold):
-    a = approvals.get(doc.file_sha256)
-    if not a or a.get("amount") in (None, ""):
-        return pay, hold, None
-    want = Decimal(str(a["amount"]))
-    move = max(ZERO, min(want, sum((f.amount for f in owner_fs if f.code in OWNER_CALL), ZERO), hold))
-    return pay + move, hold - move, (move if move > 0 else None)
+    """Moves approved rupees from hold to pay, never more than the rupees that wait for the owner's OK
+    (never-owed rupees stay held). Notes what was said on the finding, for the reason."""
+    owner = [f for f in owner_fs if f.code in OWNER_CALL]
+    whole = sum((f.amount for f in owner), ZERO)
+    move = not_owed = ZERO
+    for e in _latest(_entries(approvals, doc.file_sha256)):
+        aid, ln = e.get("action_id"), e.get("line_no")
+        mine = [f for f in owner if ln is None or f.line_no == ln]
+        cap = sum((f.amount for f in mine), ZERO)
+        if aid in RELEASE and mine:
+            want = e.get("amount")
+            want = cap if want in (None, "") else Decimal(str(want))
+            got = max(ZERO, min(want, cap))
+            move += got
+            not_owed += cap - got if want < cap else ZERO
+        elif aid == "reject_line" and mine:
+            mine[0].facts["said"] = f"You rejected the {mine[0].facts.get('item') or 'line'}; its {rs(cap)} stays held."
+        elif aid == "keep_holding" and (owner_fs):
+            (owner[0] if owner else owner_fs[0]).facts["said"] = "You chose to keep holding it."
+    move = max(ZERO, min(move, whole, hold))
+    if owner and move > 0:
+        owner[0].facts["approved_rs"] = move
+        if not_owed > 0:
+            owner[0].facts["not_owed_rs"] = not_owed
+    return pay + move, hold - move
 
 
 def _no_po(doc, lines, master, billed, actions) -> Finding:

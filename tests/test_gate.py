@@ -39,3 +39,22 @@ def test_passing_fields_get_arithmetic(all_docs):
     d = all_docs["NDD-4471"]
     assert "arithmetic" in d.lines[0].amount.validated_by and "arithmetic" in d.subtotal.validated_by
     assert all("arithmetic" in f.validated_by for _, f in d.tax_lines)
+
+
+def test_dropped_tax_rows_are_a_read_failure(all_docs):
+    d = copy.deepcopy(all_docs["SGT-2026-118"]); d.tax_lines = []; d.gate_failures = []
+    out = apply_gate(d).gate_failures
+    assert "tax:missing:5%" in out and "grand_total_inconsistent" not in out
+
+
+def test_rerun_clears_own_failures_keeps_low_ocr(all_docs):
+    d = copy.deepcopy(all_docs["scan_fcm_0932"])
+    assert any(f.startswith("low_ocr") for f in d.gate_failures)
+    good = d.lines[1].rate.value
+    d.lines[1].rate.value = D("999.00")
+    apply_gate(d); apply_gate(d)
+    assert d.gate_failures.count("line:2:qty_x_rate") == 1
+    d.lines[1].rate.value = good
+    apply_gate(d)
+    assert "line:2:qty_x_rate" not in d.gate_failures
+    assert any(f.startswith("low_ocr") for f in d.gate_failures)

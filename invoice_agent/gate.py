@@ -20,6 +20,9 @@ def _fail(doc: ExtractedDoc, code: str):
 
 
 def apply_gate(doc: ExtractedDoc) -> ExtractedDoc:
+    # a re-run drops the codes this gate produced earlier (keeps low_ocr_score:* and any others)
+    doc.gate_failures[:] = [c for c in doc.gate_failures
+                            if not (c.startswith(("missing:", "line:", "tax:")) or c in ("subtotal", "grand_total_inconsistent"))]
     # a re-run starts clean: a stale mark must not survive a changed value
     for f in [doc.subtotal, doc.grand_total] + [f for _, f in doc.tax_lines]             + [x for ln in doc.lines for x in (ln.qty, ln.rate, ln.amount)]:
         if "arithmetic" in f.validated_by:
@@ -61,6 +64,7 @@ def apply_gate(doc: ExtractedDoc) -> ExtractedDoc:
             _pass(doc.subtotal)
 
     taxes_ok = True
+    covered = set()
     for label, f in doc.tax_lines:
         # The printed base is not kept by the parser: derive it from the lines at the matching GST rate
         # (CGST/SGST print half the line rate, IGST the full rate).
@@ -69,11 +73,16 @@ def apply_gate(doc: ExtractedDoc) -> ExtractedDoc:
             _fail(doc, f"tax:{label}"); taxes_ok = False; continue
         pct = Decimal(pct[1])
         rate = pct if label.upper().startswith("IGST") else pct * 2
+        covered.add(rate)
         base = [ln.amount.value for ln in doc.lines if ln.gst_pct.value == rate and ln.amount.value is not None]
         if not base or abs(sum(base, Decimal(0)) * pct / 100 - f.value) > config.TAX_TOLERANCE:
             _fail(doc, f"tax:{label}"); taxes_ok = False
         else:
             _pass(f)
+
+    # a taxed line with no tax line at its rate means a row was not read, not that the bill is wrong
+    for rate in sorted({ln.gst_pct.value for ln in doc.lines if ln.gst_pct.value and ln.gst_pct.value > 0} - covered):
+        _fail(doc, f"tax:missing:{rate.normalize():f}%"); taxes_ok = False
 
     t = doc.grand_total.value
     base_total = sub if sub is not None else line_sum

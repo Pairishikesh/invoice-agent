@@ -17,18 +17,18 @@ html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{margin:0;font:400 8.9pt/1.42 "Geist",system-ui,sans-serif;color:var(--ink)}
 .page{break-after:page}
 .page:last-child{break-after:auto}
-h1{font-size:17pt;font-weight:700;letter-spacing:-.02em;margin:0}
+h1{font-size:16pt;font-weight:700;letter-spacing:-.02em;margin:0}
 h2{font-size:10.5pt;font-weight:700;margin:11pt 0 4pt;letter-spacing:-.01em}
 h2 .n{color:var(--cobalt);font-weight:600;margin-right:4pt}
 p{margin:0 0 5pt}
 code,.mono{font-family:"Geist Mono",monospace;font-size:8pt}
-.head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.5pt solid var(--ink);padding-bottom:5pt;margin-bottom:7pt}
-.head .who{text-align:right;color:var(--soft);font-size:8.2pt;line-height:1.35}
+.head{border-bottom:1.5pt solid var(--ink);padding-bottom:5pt;margin-bottom:7pt}
+.head .meta{display:flex;justify-content:space-between;color:var(--soft);font-size:8.4pt;margin-top:3pt}
 .lede{font-size:9.6pt}
-.run{background:var(--chip);border-radius:5pt;padding:5pt 8pt;margin:5pt 0 6pt;display:flex;gap:16pt;flex-wrap:wrap}
+.run{background:var(--chip);border-radius:5pt;padding:5pt 9pt;margin:5pt 0 6pt;display:grid;grid-template-columns:1fr 1fr;gap:3pt 16pt}
 .run b{font-weight:600}
 #diagram{height:70mm;display:flex;justify-content:center;align-items:center;margin:2pt 0 4pt}
-#diagram svg{height:100%;width:auto}
+#diagram img{height:100%;width:auto}
 table{border-collapse:collapse;width:100%;font-size:7.9pt;line-height:1.3}
 th{text-align:left;font-weight:600;color:var(--soft);border-bottom:1pt solid var(--edge);padding:2.5pt 4pt}
 td{border-bottom:.5pt solid var(--edge);padding:2.5pt 4pt;vertical-align:top}
@@ -51,11 +51,8 @@ li{margin-bottom:2pt}
 <!-- ================= PAGE 1 ================= -->
 <section class="page">
   <div class="head">
-    <div>
-      <h1>Invoice-to-procurement agent for Bean &amp; Leaf Café</h1>
-      <div class="muted">Assignment 2 · reads supplier bills, checks them against orders and deliveries, and says what to pay, what to hold and why</div>
-    </div>
-    <div class="who">Rishikesh B Pai<br>Cosmoplex AI · December 2026<br><span class="mono">github.com/Pairishikesh/invoice-agent</span></div>
+    <h1>Invoice-to-procurement agent for Bean &amp; Leaf Café</h1>
+    <div class="meta"><span>Assignment 2 · Rishikesh B Pai · Cosmoplex AI · December 2026</span><span class="mono">github.com/Pairishikesh/invoice-agent</span></div>
   </div>
 
   <p class="lede">A model reads; plain code checks and does the money. Every bill is read locally (the PDF text layer, or OCR for images), read again by Claude Haiku as a second opinion, then checked line by line against the purchase order, the goods received and the item master. Anything the system cannot be sure of goes to a person instead of being guessed.</p>
@@ -64,10 +61,10 @@ li{margin-bottom:2pt}
     <span><b>Run:</b> <code>python -m invoice_agent data</code></span>
     <span><b>Demo with approvals:</b> <code>python -m invoice_agent data --ui</code></span>
     <span><b>Tests:</b> 221 passing, about 90 s</span>
-    <span><b>Outputs:</b> <code>outputs/</code> (JSON per bill, payment run, review queue, WhatsApp drafts)</span>
+    <span><b>Outputs:</b> <code>outputs/</code>: JSON per bill, payment run, review queue, drafts</span>
   </div>
 
-  <div id="diagram"></div>
+  <div id="diagram"><img src="pipeline.svg" alt="Pipeline: bills are read locally, read again by Haiku, checked by plain code, and questions go to a person"></div>
 
   <h2><span class="n">Payment run</span>for Friday</h2>
   <table>
@@ -182,37 +179,5 @@ li{margin-bottom:2pt}
   </div>
 </section>
 
-<script type="module">
-import { convertToExcalidrawElements, exportToSvg } from "https://esm.sh/@excalidraw/excalidraw@0.18.0?bundle";
-const skeleton = [
-{"type":"rectangle","id":"b1","x":40,"y":150,"width":220,"height":100,"roundness":{"type":3},"backgroundColor":"#a5d8ff","fillStyle":"solid","strokeColor":"#4a9eed","label":{"text":"Supplier bills\n6 PDFs, 4 photos/scans\n(WhatsApp)","fontSize":18}},
-{"type":"arrow","id":"a1","x":260,"y":200,"width":70,"height":0,"points":[[0,0],[70,0]],"endArrowhead":"arrow"},
-{"type":"rectangle","id":"b2","x":330,"y":150,"width":220,"height":100,"roundness":{"type":3},"backgroundColor":"#c3fae8","fillStyle":"solid","strokeColor":"#0ca678","label":{"text":"Read\nPDF text layer, or\nlocal OCR for images","fontSize":18}},
-{"type":"arrow","id":"a2","x":550,"y":200,"width":70,"height":0,"points":[[0,0],[70,0]],"endArrowhead":"arrow"},
-{"type":"rectangle","id":"b3","x":620,"y":150,"width":220,"height":100,"roundness":{"type":3},"backgroundColor":"#d0bfff","fillStyle":"solid","strokeColor":"#8b5cf6","label":{"text":"Second reader\nHaiku reads again;\nfields compared","fontSize":18}},
-{"type":"arrow","id":"a3","x":840,"y":200,"width":70,"height":0,"points":[[0,0],[70,0]],"endArrowhead":"arrow"},
-{"type":"rectangle","id":"b4","x":910,"y":150,"width":220,"height":100,"roundness":{"type":3},"backgroundColor":"#c3fae8","fillStyle":"solid","strokeColor":"#0ca678","label":{"text":"Arithmetic gate\nlines, subtotal,\nGST, total add up?","fontSize":18}},
-{"type":"arrow","id":"a4","x":1020,"y":250,"width":0,"height":150,"points":[[0,0],[0,150]],"endArrowhead":"arrow"},
-{"type":"rectangle","id":"b5","x":910,"y":400,"width":220,"height":100,"roundness":{"type":3},"backgroundColor":"#c3fae8","fillStyle":"solid","strokeColor":"#0ca678","label":{"text":"Map items\naliases + close\nmatch to item codes","fontSize":18}},
-{"type":"arrow","id":"a5","x":910,"y":450,"width":-70,"height":0,"points":[[0,0],[-70,0]],"endArrowhead":"arrow"},
-{"type":"rectangle","id":"b6","x":620,"y":400,"width":220,"height":100,"roundness":{"type":3},"backgroundColor":"#c3fae8","fillStyle":"solid","strokeColor":"#0ca678","label":{"text":"Match\norder, delivery note,\nduplicates, paid list","fontSize":18}},
-{"type":"arrow","id":"a6","x":620,"y":450,"width":-70,"height":0,"points":[[0,0],[-70,0]],"endArrowhead":"arrow"},
-{"type":"rectangle","id":"b7","x":330,"y":400,"width":220,"height":100,"roundness":{"type":3},"backgroundColor":"#c3fae8","fillStyle":"solid","strokeColor":"#0ca678","label":{"text":"Decide\npay = min(correct,\nprinted); hold rest","fontSize":18}},
-{"type":"arrow","id":"a7","x":330,"y":450,"width":-70,"height":0,"points":[[0,0],[-70,0]],"endArrowhead":"arrow"},
-{"type":"rectangle","id":"b8","x":40,"y":400,"width":220,"height":100,"roundness":{"type":3},"backgroundColor":"#b2f2bb","fillStyle":"solid","strokeColor":"#22c55e","label":{"text":"Payment run\nreview queue,\nWhatsApp drafts, JSON","fontSize":18}},
-{"type":"arrow","id":"a8","x":400,"y":500,"width":0,"height":150,"points":[[0,0],[0,150]],"endArrowhead":"arrow","label":{"text":"questions","fontSize":16}},
-{"type":"rectangle","id":"b9","x":330,"y":650,"width":220,"height":100,"roundness":{"type":3},"backgroundColor":"#fff3bf","fillStyle":"solid","strokeColor":"#f59e0b","label":{"text":"A person answers\nowner: authority\nmanager: unclear reads","fontSize":18}},
-{"type":"arrow","id":"a9","x":480,"y":650,"width":0,"height":-150,"points":[[0,0],[0,-150]],"endArrowhead":"arrow","label":{"text":"answers","fontSize":16}},
-{"type":"rectangle","id":"l1","x":680,"y":640,"width":30,"height":24,"backgroundColor":"#d0bfff","fillStyle":"solid","strokeColor":"#8b5cf6"},
-{"type":"text","id":"l1t","x":725,"y":640,"text":"model (reads only)","fontSize":18},
-{"type":"rectangle","id":"l2","x":680,"y":680,"width":30,"height":24,"backgroundColor":"#c3fae8","fillStyle":"solid","strokeColor":"#0ca678"},
-{"type":"text","id":"l2t","x":725,"y":680,"text":"plain code (checks and money)","fontSize":18},
-{"type":"rectangle","id":"l3","x":680,"y":720,"width":30,"height":24,"backgroundColor":"#fff3bf","fillStyle":"solid","strokeColor":"#f59e0b"},
-{"type":"text","id":"l3t","x":725,"y":720,"text":"person (never guessed)","fontSize":18}
-];
-const elements = convertToExcalidrawElements(skeleton, { regenerateIds: false });
-const svg = await exportToSvg({ elements, appState: { exportBackground: false }, files: null, exportPadding: 8 });
-document.getElementById("diagram").appendChild(svg);
-</script>
 </body>
 </html>

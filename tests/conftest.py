@@ -36,3 +36,10 @@ def finding(decision, code):
 
 def by_file(decisions):
     return {Path(d.source_file).stem: d for d in decisions}
+
+
+@pytest.fixture(scope="session")
+def all_docs(m):
+    from invoice_agent.gate import apply_gate
+    from invoice_agent.read_image import read_document
+    return {p.stem: apply_gate(read_document(p, m)) for p in sorted(Path("data/invoices").iterdir())}

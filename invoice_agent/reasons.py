@@ -74,6 +74,8 @@ def qfmt(x: Decimal) -> str:
 
 def reason_for(f: Finding, doc: ExtractedDoc | None = None) -> str:
     key = f"{f.code}:{f.facts['variant']}" if f.facts.get("variant") else f.code
+    if key == "NEEDS_PERSON" and f.amount == 0:  # nothing held for it: the money is held (or settled) by another finding
+        key = "NEEDS_PERSON:note"
     ctx = {}
     for k, v in f.facts.items():
         if isinstance(v, Decimal):

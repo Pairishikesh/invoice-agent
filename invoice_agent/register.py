@@ -30,7 +30,8 @@ def append_register(path, decisions: list[Decision], run_date: date) -> None:
            for d in decisions if d.pay_now != 0]
     if not new:
         return
-    text = p.read_text(encoding="utf-8") if p.exists() else ""
+    p.parent.mkdir(parents=True, exist_ok=True)
+    text =p.read_text(encoding="utf-8") if p.exists() else ""
     header = next(csv.reader([text.splitlines()[0]])) if text.strip() else None
     if header is not None and header != FIELDS:
         old = [[r.get(k, "") for k in FIELDS] for r in load_register(p)]

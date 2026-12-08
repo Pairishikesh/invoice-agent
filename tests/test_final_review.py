@@ -273,3 +273,9 @@ def test_mapping_is_named_even_when_the_bill_has_findings(all_docs, m):
     d = by_file(decide([doc], m, [], {}))["GB-2611"]
     assert finding(d, "RATE_ABOVE_PO")
     assert '"Tamatar", "Aloo" and "Kothmir" are tomato, potato and coriander.' in d.reason
+
+
+def test_register_folder_is_created(tmp_path):
+    p = tmp_path / "new-state" / "paid_register.csv"
+    append_register(p, [_dec("a", "1")], date(2026, 12, 8))
+    assert [r["file_sha256"] for r in load_register(p)] == ["a"]

@@ -83,3 +83,21 @@ def entry(action_id, amount=None, who="owner", value=None, line_no=None, field=N
     if field is not None:
         e["field"] = field
     return e
+
+
+def model_dict_from(doc):
+    """The second reader's JSON shape (strings as printed, or None) for a doc: a model that read it perfectly."""
+    def s(f):
+        return None if f.value in (None, "") else str(f.value)
+
+    def dt(f):
+        return None if f.value is None else f.value.strftime("%d/%m/%Y")
+    return {
+        "supplier": s(doc.supplier), "supplier_gstin": s(doc.supplier_gstin), "number": s(doc.number),
+        "date": dt(doc.date), "po_ref": s(doc.po_ref), "against_invoice": s(doc.against_invoice),
+        "doc_type": s(doc.doc_type),
+        "lines": [{"description": s(ln.description), "qty": s(ln.qty), "unit": s(ln.unit), "rate": s(ln.rate),
+                   "gst_pct": s(ln.gst_pct), "amount": s(ln.amount)} for ln in doc.lines],
+        "tax_lines": [{"label": label, "amount": s(f)} for label, f in doc.tax_lines],
+        "subtotal": s(doc.subtotal), "grand_total": s(doc.grand_total),
+    }

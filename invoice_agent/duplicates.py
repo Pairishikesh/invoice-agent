@@ -45,7 +45,9 @@ def _is_credit(d: ExtractedDoc) -> bool:
 
 def _keep_key(d: ExtractedDoc):
     f = d.number if d.number.value else d.grand_total
-    return (_RANK.get(f.source, 0), -len(d.gate_failures))
+    # with the second reader on, every copy's value is Haiku's: rank by the file the local reader read instead
+    src = ("pdf_text" if d.doc_kind == "pdf" else "ocr") if f.source == "model" else f.source
+    return (_RANK.get(src, 0), -len(d.gate_failures))
 
 
 def _pair_kind(a: ExtractedDoc, b: ExtractedDoc) -> str | None:

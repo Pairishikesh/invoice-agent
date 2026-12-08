@@ -77,3 +77,15 @@ def test_append_register_collapses_supplier_whitespace(tmp_path):
     d = Decision("a.pdf", "s", " Green  Basket ", "GB/1", Decimal("1"), Decimal("1"), Decimal("0"), "pay", "full", [], "", [])
     append_register(p, [d], date(2026, 12, 8))
     assert load_register(p)[0]["supplier"] == "Green Basket"
+
+
+def test_pdf_copy_is_kept_when_haiku_read_both(all_docs):
+    from invoice_agent.second_reader import compare
+    from tests.conftest import model_dict_from
+    docs = [compare(d, model_dict_from(d)) for d in all_docs.values()]
+    photo = docs[list(all_docs).index("IMG-20261124-WA0007")]
+    pdf = docs[list(all_docs).index("GB-2611")]
+    for d in (photo, pdf):  # both copies' numbers now come from Haiku; the photo even passes the gate as well
+        assert d.number.source == "model"
+    rev = list(reversed(docs))  # the PDF must win on its kind, not on file order
+    assert find_duplicates(rev, [])[photo.file_sha256] == ("duplicate", "GB-2611.pdf")

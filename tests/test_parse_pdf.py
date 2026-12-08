@@ -56,3 +56,11 @@ def test_evidence_format(docs):
 def test_hint_fallback_supplier_grn(m):  # PO-9999 not in master: use supplier's GRN dates (23 Nov)
     d = _parse(["Green Basket Vegetables", "BILL OF SUPPLY No: GB/9", "Date: 10/11/2026", "PO-9999"], m)
     assert d.date.value == date(2026, 11, 10) and d.date_flag == ""
+
+
+def test_supplier_gstin_header_only(docs):
+    assert docs["GB-2611"].supplier_gstin.value is None
+    exp = {"FCM-0951": "29AAJFF0000L1Z0", "NDD-4471": "29AAKFN0000Q1Z0", "NDD-CN-212": "29AAKFN0000Q1Z0",
+           "PR-INV-556": "29AAGFP0000R1Z0", "SGT-2026-118": "29AAPFS0000M1Z0"}
+    for k, v in exp.items():
+        assert docs[k].supplier_gstin.value == v != "29AAHFB0000X1Z0"

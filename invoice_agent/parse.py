@@ -91,7 +91,7 @@ def parse_rows(rows: list[str], source: str, source_file: Path, master: Master) 
     number = fld(first(RE_NUMBER, src=hdr))
     po = fld(first(RE_PO, src=hdr), lambda v: v.upper())
     against = fld(first(RE_AGAINST))
-    gstin = fld(first(RE_GSTIN), lambda v: v.upper())
+    gstin = fld(first(RE_GSTIN, src=hdr), lambda v: v.upper())
     paid = any(RE_PAID.search(r) for r in plain)
 
     fmt_hit = first(RE_FMT)

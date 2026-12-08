@@ -12,7 +12,8 @@ from invoice_agent.models import ExtractedDoc, Field, Line
 from invoice_agent.money import parse_amount
 
 I = re.I
-RE_NUMBER = re.compile(r"\b(?:No|Invoice No|Bill No)\b\.?\s*[:#]?\s*([A-Z0-9][A-Z0-9/\-]+)", I)
+RE_NUMBER = re.compile(r"\b(?:Invoice No|Bill No)\b\.?\s*[:#]?\s*([A-Z0-9][A-Z0-9/\-]+)"
+                       r"|\bNo\b\s*[:#]\s*([A-Z0-9][A-Z0-9/\-]+)", I)
 RE_DATE = re.compile(r"Date:?\s*([0-9]{1,2}[/-][0-9A-Za-z]{1,3}(?:[/-][0-9]{2,4})?)", I)
 RE_PO = re.compile(r"\b(?:PO\s*R[ée]f|PO|Order)\s*:?\s*(PO-\d+)|\b(PO-\d+)\b", I)
 RE_AGAINST = re.compile(r"Against invoice\s+(\S+)", I)
@@ -50,8 +51,22 @@ def parse_rows(rows: list[str], source: str, source_file: Path, master: Master) 
                          else "\n".join(rows).encode()).hexdigest()
     plain = [_plain(r) for r in rows]
 
-    def first(rx, group=1):
-        for i, r in enumerate(plain):
+    # header text only: the bill-to block never supplies number, date or PO
+    hdr, in_block = [], False
+    for r in plain:
+        low = r.lower()
+        if re.search(r"Description.*Qty", r, I):
+            in_block = False
+            hdr.append(r)
+        elif in_block:
+            hdr.append("")
+        else:
+            cuts = [k for k in (low.find("bill to"), low.find("bean & leaf")) if k >= 0]
+            hdr.append(r[:min(cuts)] if cuts else r)
+            in_block = "bill to" in low
+
+    def first(rx, group=1, src=None):
+        for i, r in enumerate(src if src is not None else plain):
             if m := rx.search(r):
                 return i, next(g for g in m.groups() if g) if group == 1 else m, m.group(0)
         return None
@@ -73,8 +88,8 @@ def parse_rows(rows: list[str], source: str, source_file: Path, master: Master) 
     sup_name = (supplier_match(sup_raw, master) or sup_raw) if sup_raw else None
     supplier = _f(sup_name, source, sup_i, sup_raw) if sup_raw else Field(None, source)
 
-    number = fld(first(RE_NUMBER))
-    po = fld(first(RE_PO), lambda v: v.upper())
+    number = fld(first(RE_NUMBER, src=hdr))
+    po = fld(first(RE_PO, src=hdr), lambda v: v.upper())
     against = fld(first(RE_AGAINST))
     gstin = fld(first(RE_GSTIN), lambda v: v.upper())
     paid = any(RE_PAID.search(r) for r in plain)
@@ -84,7 +99,7 @@ def parse_rows(rows: list[str], source: str, source_file: Path, master: Master) 
     hints = _hints(po.value, sup_name, master)
     run_year = hints[0].year if hints else date.today().year
     date_f, flag = Field(None, source), ""
-    if dh := first(RE_DATE):
+    if dh := first(RE_DATE, src=hdr):
         d, flag = parse_date(dh[1], hints, run_year, stated)
         date_f = _f(d, source, dh[0], dh[1])
 

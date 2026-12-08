@@ -11,7 +11,7 @@ def test_fcm0951_glued_date(docs): assert docs["FCM-0951"].date.value == date(20
 def test_credit_note(docs):
     d = docs["NDD-CN-212"]; assert d.doc_type.value == "credit_note" and d.against_invoice.value == "NDD-4471" and d.lines[0].amount.value == D("-220.00")
 def test_bare_po_ref(docs): assert docs["PR-INV-556"].po_ref.value == "PO-1105"
-def test_all_six_pdfs_parse(docs): assert all(d.lines and d.grand_total.value is not None for d in docs.values())
+def test_all_six_pdfs_parse(docs): assert all(d.lines and d.grand_total.value is not None for d in docs.values() if d.doc_kind == "pdf")
 
 
 # --- fix round 1: synthetic-row coverage ---
@@ -32,7 +32,7 @@ def test_unreadable_number_does_not_pick_address(m):
     rows = [r for r in HDR if "No: GB/1" not in r and "TAX" not in r]
     assert _parse(rows, m).number.value is None
 def test_real_number_unchanged(docs):
-    assert [d.number.value for d in docs.values()] == ["FCM/0951", "GB/2611", "NDD-4471", "NDD-CN-212", "PR/INV/556", "SGT/2026/118"]
+    assert [d.number.value for d in docs.values() if d.doc_kind == "pdf"] == ["FCM/0951", "GB/2611", "NDD-4471", "NDD-CN-212", "PR/INV/556", "SGT/2026/118"]
 def test_ndd_number_row_stripped(m):
     rows = pdf_lines(Path("data/invoices/NDD-4471.pdf"))
     assert _parse([r for r in rows if "No: NDD-4471" not in r], m).number.value is None

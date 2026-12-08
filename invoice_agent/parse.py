@@ -18,19 +18,23 @@ RE_DATE = re.compile(r"Date:?\s*([0-9]{1,2}[/-][0-9A-Za-z]{1,3}(?:[/-][0-9]{2,4}
 RE_PO = re.compile(r"\b(?:PO\s*R[ée]f|PO|Order)\s*:?\s*(PO-\d+)|\b(PO-\d+)\b", I)
 RE_AGAINST = re.compile(r"Against invoice\s+(\S+)", I)
 RE_GSTIN = re.compile(r"GSTIN\s+([0-9A-Z]{15})", I)
-RE_PAID = re.compile(r"\bpaid\s+(?:in\s+)?cash\b", I)
+RE_PAID = re.compile(r"\bpa[i1l]?d\s+(?:in\s+)?cash\b", I)  # OCR may drop the "i" of "paid"
+RE_RIGHT = re.compile(r"\b(?:Date|PO|Order)\s*:\s*\S+", I)  # right-hand header cell sharing a row with the bill-to block
+RE_BARE_DATE = re.compile(r"^\s*(\d{1,2}[/-]\d{1,2})\s*$")
 RE_FMT = re.compile(r"Date format\s+(MM/DD/YYYY|DD/MM/YYYY)", I)
 RE_ROW = re.compile(r"^(?:\d+\s+)?(?P<desc>.+?)\s+(?P<qty>-?\d+(?:\.\d+)?)\s+(?P<unit>[A-Za-z]+)\s+"
                     r"(?P<rate>[\d,\.]+)\s+(?:(?P<gst>\S{1,3})\s+)?(?P<amount>-?[\d,\.]+)$")
 RE_CASH = re.compile(r"^(?P<desc>[A-Za-z][A-Za-z ]+?)\s+(?P<qty>\d+(?:\.\d+)?)\s*(?P<unit>[A-Za-z]+)\s*[x×]\s*"
                      r"(?P<rate>[\d.]+)\s*=\s*(?P<amount>[\d.]+)")
 RE_SUB = re.compile(r"sub-?\s*total\s*:?\s*(-?[\d,\.]+)$", I)
-RE_GRAND = re.compile(r"^(?:grand\s+)?total\s*:?\s*(-?[\d,\.]+)$", I)
+RE_GRAND = re.compile(r"^(?:grand\s+)?total\s*:?\s*(-?[\d,\.]+)(?:\s*/-)?$", I)  # cash bills write "Total 320/-"
 RE_TAX = re.compile(r"^([CSI]GST\b.*?)\s*(-?[\d,]+\.\d{2})$", I)
 RE_IGNORE = re.compile(r"Payment within|Synthetic document|Subject to|\bDescription\b.*\bQty\b", I)
 
 
 def _plain(s: str) -> str:
+    s = s.replace("×", "x")
+    s = re.sub(r"(?<=[A-Za-z])�(?=\s*\d)", "x", s)  # OCR turns a printed "x" between unit and rate into U+FFFD
     return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
 
 
@@ -59,10 +63,10 @@ def parse_rows(rows: list[str], source: str, source_file: Path, master: Master) 
             in_block = False
             hdr.append(r)
         elif in_block:
-            hdr.append("")
+            hdr.append(" ".join(RE_RIGHT.findall(r)))
         else:
             cuts = [k for k in (low.find("bill to"), low.find("bean & leaf")) if k >= 0]
-            hdr.append(r[:min(cuts)] if cuts else r)
+            hdr.append(r[:min(cuts)] + " " + " ".join(RE_RIGHT.findall(r[min(cuts):])) if cuts else r)
             in_block = "bill to" in low
 
     def first(rx, group=1, src=None):
@@ -99,7 +103,10 @@ def parse_rows(rows: list[str], source: str, source_file: Path, master: Master) 
     hints = _hints(po.value, sup_name, master)
     run_year = hints[0].year if hints else date.today().year
     date_f, flag = Field(None, source), ""
-    if dh := first(RE_DATE, src=hdr):
+    dh = first(RE_DATE, src=hdr)
+    if dh is None:  # handwritten bills carry a bare "28/11" with no label
+        dh = next(((i, m[1], m[0]) for i, r in enumerate(hdr) if (m := RE_BARE_DATE.match(r))), None)
+    if dh:
         d, flag = parse_date(dh[1], hints, run_year, stated)
         date_f = _f(d, source, dh[0], dh[1])
 

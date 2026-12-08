@@ -17,6 +17,16 @@ def docs(m):
     out = {}
     for p in sorted(Path("data/invoices").glob("*.pdf")):
         out[p.stem] = parse_rows(pdf_lines(p), "pdf_text", p, m)
+    from invoice_agent.read_image import read_document
+    for p in sorted(Path("data/invoices").glob("*.jpg")) + sorted(Path("data/invoices").glob("*.png")):
+        out[p.stem] = read_document(p, m)
+    return out
+
+
+def make_image_only_pdf(png, tmp_path):
+    from PIL import Image
+    out = Path(tmp_path) / (Path(png).stem + "_image_only.pdf")
+    Image.open(png).convert("RGB").save(out, "PDF")
     return out
 
 

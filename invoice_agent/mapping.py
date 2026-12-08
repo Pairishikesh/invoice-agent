@@ -33,6 +33,10 @@ def to_base(qty: Decimal, unit: str, rate: Decimal, description: str, item: Item
     return qty * size, rate / size
 
 
+def _digits(s: str) -> set[str]:
+    return {t for t in s.split() if any(c.isdigit() for c in t)}
+
+
 def map_item(description, supplier, qty, unit, rate, master: Master):
     n = norm_text(description)
     names = {norm_text(a): c for c, it in master.items.items() for a in [it.name, *it.aliases]}
@@ -44,9 +48,10 @@ def map_item(description, supplier, qty, unit, rate, master: Master):
                  and norm_unit(p.unit).lower() == norm_unit(unit).lower()}
         if len(codes) == 1:  # shortcut: counts distinct items, so a repeated PO line still maps
             return codes.pop(), 0.9, "po_match"
-    best = process.extractOne(n, names, scorer=fuzz.token_set_ratio, score_cutoff=90)
-    if best:
-        return best[2], 0.8, "fuzzy"
+    best = process.extractOne(n, list(names), scorer=fuzz.token_sort_ratio, score_cutoff=90)
+    # digit tokens must match exactly, so "box 250ml" never maps to "box 500ml"
+    if best and _digits(best[0]) == _digits(n):
+        return names[best[0]], 0.8, "fuzzy"
     return None, 0.0, "unmapped"
 
 

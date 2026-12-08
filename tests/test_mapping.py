@@ -28,3 +28,8 @@ def test_master_loading(m):
     assert any(g.po_id is None and g.item_code is None for g in m.grn_rows)
     assert any(g.qty == D("-1") for g in m.grn_rows)
     assert "Nandi Dairy Distributors" in m.suppliers
+def test_fuzzy_near_miss(m):
+    assert map_item("Sunflowr oil", "Shree Ganesh Traders", None, None, None, m) == ("DRY-OIL", 0.8, "fuzzy")
+def test_fuzzy_no_subset_or_digit_false_positives(m):
+    assert map_item("Peanut butter", "Nandi Dairy Distributors", None, None, None, m)[0] is None
+    assert map_item("Takeaway box 250ml", "PackRight Supplies", None, None, None, m)[0] is None

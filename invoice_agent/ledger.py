@@ -345,8 +345,15 @@ def _matches(e: dict, a: dict) -> bool:
             and (not a.get("field") or _entry_path(e) in (None, a["field"])))
 
 
+def _usable(actions: list[dict], entries: list[dict]) -> list[dict]:
+    """Only answers to an offered action count; pay_last_agreed needs an amount."""
+    return [e for e in entries if any(_matches(e, a) for a in actions)
+            and not (e.get("action_id") == "pay_last_agreed" and e.get("amount") is None)]
+
+
 def _pending(actions: list[dict], entries: list[dict]) -> bool:
     """Pending until each question (a line or a field, else the bill) has one of its answers."""
+    entries = _usable(actions, entries)
     asked: dict[tuple, bool] = {}
     for a in actions:
         k = (a.get("line_no"), a.get("field") or None)
@@ -468,6 +475,16 @@ def _decide_one(doc, master, ledger, dups, by_name, gst_findings, approvals, don
     if sup and not known_sup:
         notes.insert(0, Finding("NEW_SUPPLIER", ZERO, None, {"supplier": sup}))
 
+    if not doc.paid_marker and not _is_credit(doc):
+        said = _bill_answer(doc, approvals, whole)
+        if said == "same_bill":
+            o = by_name.get(dup[1])
+            label = f"{o.number.value} ({dup[1]})" if o is not None and o.number.value else dup[1]
+            f = Finding("DUPLICATE", ZERO, None, {"other": label, "as_kind": _as_kind(doc)})
+            return _decision(doc, billed, ZERO, ZERO, "duplicate", [f], [], approvals)
+        if said:  # different_bill / confirm_supplier: that hold is lifted and the normal checks run
+            whole.pop(0)
+
     # 2. the bill itself says paid
     if doc.paid_marker:
         for f in whole:
@@ -503,7 +520,7 @@ def _decide_one(doc, master, ledger, dups, by_name, gst_findings, approvals, don
         for x in lines:
             _static_line_findings(doc, x, master, as_note=True)
         pay, hold = ZERO, billed
-        pay, hold = _apply_approval(doc, approvals, [first], pay, hold)
+        pay, hold = _apply_approval(doc, approvals, [first], pay, hold, actions)
         fs = whole + notes + [f for x in lines for f in x.findings]
         status = "part" if pay > 0 and hold > 0 else ("pay" if hold == 0 else ("ask" if actions else "hold"))
         return _decision(doc, billed, pay, hold, status, fs, actions, approvals)
@@ -549,31 +566,45 @@ def _decide_one(doc, master, ledger, dups, by_name, gst_findings, approvals, don
             f.facts["variant"] = "line_noamt"
 
     owner = [f for f in line_fs if f.code in OWNER_CALL]
-    pay, hold = _apply_approval(doc, approvals, owner, pay, hold)
+    pay, hold = _apply_approval(doc, approvals, owner, pay, hold, actions)
     status = "part" if pay > 0 and hold > 0 else ("pay" if hold == 0 else "hold")
     return _decision(doc, billed, pay, hold, status, line_fs + total_fs + notes, actions, approvals,
                      _matched(lines, clean, line_fs, po, master, sup), correct)
 
 
-def _apply_approval(doc, approvals, owner_fs, pay, hold):
+def _bill_answer(doc, approvals, whole) -> str | None:
+    """The owner's latest answer to the first whole-bill hold, when that hold is one they were offered."""
+    first = whole[0].code if whole else ""
+    ids = {"SUSPECTED_DUPLICATE": ("same_bill", "different_bill"),
+           "SUPPLIER_GSTIN_MISMATCH": ("confirm_supplier", "keep_holding")}.get(first, ())
+    got = [e["action_id"] for e in _entries(approvals, doc.file_sha256) if e.get("action_id") in ids]
+    return got[-1] if got and got[-1] != "keep_holding" else None
+
+
+def _apply_approval(doc, approvals, owner_fs, pay, hold, actions):
     """Moves approved rupees from hold to pay, never more than the rupees that wait for the owner's OK
     (never-owed rupees stay held). Notes what was said on the finding, for the reason."""
     owner = [f for f in owner_fs if f.code in OWNER_CALL]
     whole = sum((f.amount for f in owner), ZERO)
     move = not_owed = ZERO
-    for e in _latest(_entries(approvals, doc.file_sha256)):
-        aid, ln = e.get("action_id"), e.get("line_no")
+    for e in _latest(_usable(actions, _entries(approvals, doc.file_sha256))):
+        aid = e.get("action_id")
+        off = next(a for a in actions if _matches(e, a))
+        ln = off.get("line_no")
         mine = [f for f in owner if ln is None or f.line_no == ln]
         cap = sum((f.amount for f in mine), ZERO)
         if aid in RELEASE and mine:
             want = e.get("amount")
-            want = cap if want in (None, "") else Decimal(str(want))
+            want = off.get("amount") if want is None else want
+            if off.get("amount") is not None:
+                want = min(want, off["amount"])
             got = max(ZERO, min(want, cap))
             move += got
-            not_owed += cap - got if want < cap else ZERO
+            if aid == "pay_last_agreed" and got < cap:
+                not_owed += cap - got
         elif aid == "reject_line" and mine:
             mine[0].facts["said"] = f"You rejected the {mine[0].facts.get('item') or 'line'}; its {rs(cap)} stays held."
-        elif aid == "keep_holding" and (owner_fs):
+        elif aid == "keep_holding" and owner_fs:
             (owner[0] if owner else owner_fs[0]).facts["said"] = "You chose to keep holding it."
     move = max(ZERO, min(move, whole, hold))
     if owner and move > 0:

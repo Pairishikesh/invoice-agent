@@ -28,7 +28,7 @@ code,.mono{font-family:"Geist Mono",monospace;font-size:8pt}
 .lede{font-size:9.6pt}
 .run{background:var(--chip);border-radius:5pt;padding:5pt 9pt;margin:5pt 0 6pt;display:grid;grid-template-columns:1fr 1fr;gap:3pt 16pt}
 .run b{font-weight:600}
-#diagram{height:70mm;display:flex;justify-content:center;align-items:center;margin:2pt 0 4pt}
+#diagram{height:62mm;display:flex;justify-content:center;align-items:center;margin:2pt 0 4pt}
 #diagram img{height:100%;width:auto}
 table{border-collapse:collapse;width:100%;font-size:7.9pt;line-height:1.3}
 th{text-align:left;font-weight:600;color:var(--soft);border-bottom:1pt solid var(--edge);padding:2.5pt 4pt}
@@ -38,7 +38,8 @@ tr.total td{font-weight:700;border-top:1pt solid var(--ink);border-bottom:none}
 .hold{color:var(--held);font-weight:600}
 .pay{color:var(--mint);font-weight:600}
 .muted{color:var(--soft)}
-.callout{border-left:3pt solid var(--mint);background:#EEF7F2;padding:4pt 8pt;margin:5pt 0;border-radius:0 4pt 4pt 0}
+
+.callout{break-inside:avoid;border-left:3pt solid var(--mint);background:#EEF7F2;padding:4pt 8pt;margin:5pt 0;border-radius:0 4pt 4pt 0}
 .callout.warn{border-color:var(--amber);background:var(--peach)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12pt}
 ul{margin:0 0 5pt;padding-left:13pt}
@@ -59,10 +60,9 @@ li{margin-bottom:2pt}
   <p class="lede">A model reads; plain code checks and does the money. Claude Haiku reads every bill and gives a confidence for each value; a free local read (the PDF text layer, or OCR for images) cross-checks it, so the confidence used comes from evidence, not from the model. Plain code then checks every line against the purchase order, the goods received and the item master. Anything the system cannot be sure of goes to a person instead of being guessed.</p>
 
   <div class="run">
-    <span><b>Run:</b> <code>python -m invoice_agent data --gstin-check shape</code></span>
+    <span style="grid-column:1/-1"><b>Run:</b> <code>python -m invoice_agent data --gstin-check shape</code> (the sample GSTINs fail the official checksum; money is the same either way)</span>
     <span><b>Demo:</b> the same command plus <code>--ui</code></span>
     <span><b>Outputs:</b> <code>outputs/</code>: JSON per bill, payment run, review queue, drafts</span>
-    <span><b>Why shape:</b> the sample GSTINs fail the official checksum; money is the same either way</span>
     <span style="grid-column:1/-1"><b>Tests:</b> <code>python -m pytest</code>, 257 pass in about 90 s, among them unit conversion <code>test_butter_pack_to_kg</code>, rate check <code>test_rate_check_oil</code>, duplicates <code>test_photo_is_duplicate_of_pdf</code></span>
   </div>
 

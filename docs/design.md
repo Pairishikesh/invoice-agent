@@ -97,11 +97,10 @@ The 2026-12-08 spike showed:
 - **Comparison, in plain code after normalising both reads.** It covers supplier, number, date, PO ref, the invoice a credit note refers to, the line count, each line's qty, unit, rate and amount, the subtotal, the tax lines and the grand total.
   - **Both agree:** the field gets `validated_by` += `second_reader`.
   - **They disagree on a money or key field:** the field becomes `needs_person`, and both values go into the review queue with their evidence.
-  - The local read stays the primary value; the model's value is only compared against it.
-  - **Local read failed the gate and the model read passes it:** the model value is used, with `source = model`. It is then held only if another rule says so.
+  - **Changed 2026-12-08 by the candidate after testing a new bill layout:** Haiku's value is the primary value (`source = model`) and the local read is the cross-check, kept in the evidence. Haiku returns a confidence (high/medium/low) for every value; guessing is allowed if the confidence says so. The confidence used comes from evidence: high when both readers agree or the arithmetic gate validates it, medium when only Haiku read it and rated it high, low otherwise. Haiku's own rating can only lower a field. A low value that is not already a disagreement goes to a person. The gate runs on the merged values, so money is paid only on lines that add up. See docs/decisions.md.
 - **No key, or the network fails:** the run behaves like approach A, and the payment run notes "second reader off".
 
-### 5.2 How confident we are in a read (computed, never self-reported)
+### 5.2 How confident we are in a read (computed from evidence; a model's own rating can only lower it)
 
 A document passes the read gate when all of these hold:
 - number, date and supplier are found;
@@ -113,7 +112,7 @@ A document passes the read gate when all of these hold:
 The arithmetic checks only test whether the read is consistent. A printed total that disagrees with correctly read lines is a bill error (§5.4), not a read failure.
 
 When the local read fails the gate:
-- if the second reader is on and its read passes the gate, its value is used (§5.1b);
+- if the second reader is on, its values are already the primary ones (§5.1b), and the gate checks them;
 - otherwise the failing fields are marked `needs_person`, and the bill or line is held under the rule order in §5.4, with the reason "could not read X clearly".
 
 Every JSON field carries:

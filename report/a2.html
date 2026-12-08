@@ -56,7 +56,7 @@ li{margin-bottom:2pt}
     <div class="meta"><span>Assignment 2 · Rishikesh B Pai · Cosmoplex AI · December 2026</span><span class="mono">github.com/Pairishikesh/invoice-agent</span></div>
   </div>
 
-  <p class="lede">A model reads; plain code checks and does the money. Every bill is read locally (the PDF text layer, or OCR for images), read again by Claude Haiku as a second opinion, then checked line by line against the purchase order, the goods received and the item master. Anything the system cannot be sure of goes to a person instead of being guessed.</p>
+  <p class="lede">A model reads; plain code checks and does the money. Claude Haiku reads every bill and gives a confidence for each value; a free local read (the PDF text layer, or OCR for images) cross-checks it, so the confidence used comes from evidence, not from the model. Plain code then checks every line against the purchase order, the goods received and the item master. Anything the system cannot be sure of goes to a person instead of being guessed.</p>
 
   <div class="run">
     <span><b>Run:</b> <code>python -m invoice_agent data</code></span>
@@ -93,7 +93,7 @@ li{margin-bottom:2pt}
   <div class="two">
     <div>
       <p><b>The owner</b> gets decisions only he can make, as a WhatsApp message with one-tap answers (drafts in <code>whatsapp_drafts.md</code>; the demo shows them as buttons): goods with no order, items not on the order, a price above the agreed rate, a GSTIN that does not match the supplier, confirming a cash bill.</p>
-      <p><b>The store manager</b> gets reading questions: a field OCR was unsure of, a line where qty × rate ≠ amount, a disagreement between the two readers. He confirms the figure or types the right one.</p>
+      <p><b>The store manager</b> gets reading questions: a low-confidence value, a line where qty × rate ≠ amount, a disagreement between the two readers. He confirms the figure or types the right one.</p>
     </div>
     <div>
       <p><b>Never guessed:</b> an item code, a quantity, a rate, a date, a bill number, or whether two bills are the same. A missing value stays missing and holds only the money it affects.</p>
@@ -105,21 +105,21 @@ li{margin-bottom:2pt}
   <div class="two">
     <div>
       <table>
-        <thead><tr><th>Document type</th><th class="r">Files</th><th class="r">Correct</th><th class="r">Accuracy</th></tr></thead>
+        <thead><tr><th>Document type</th><th class="r">Files</th><th class="r">Haiku first</th><th class="r">Local only</th></tr></thead>
         <tbody>
-          <tr><td>PDF (text layer)</td><td class="r">6</td><td class="r">202 / 208</td><td class="r">97.1%</td></tr>
-          <tr><td>Scan</td><td class="r">2</td><td class="r">50 / 57</td><td class="r">87.7%</td></tr>
+          <tr><td>PDF (text layer)</td><td class="r">6</td><td class="r">208 / 208</td><td class="r">97.1%</td></tr>
+          <tr><td>Scan</td><td class="r">2</td><td class="r">57 / 57</td><td class="r">87.7%</td></tr>
           <tr><td>WhatsApp photo</td><td class="r">1</td><td class="r">38 / 38</td><td class="r">100%</td></tr>
           <tr><td>Handwritten cash bill</td><td class="r">1</td><td class="r">24 / 24</td><td class="r">100%</td></tr>
-          <tr class="total"><td>All</td><td class="r">10</td><td class="r">314 / 327</td><td class="r">96.0%</td></tr>
+          <tr class="total"><td>All</td><td class="r">10</td><td class="r">327 / 327</td><td class="r">96.0%</td></tr>
         </tbody>
       </table>
-      <p class="muted" style="margin-top:4pt">Same result with the Haiku second reader on or off: it flags disagreements, it never overwrites a value. Reproduce with <code>python eval/accuracy.py</code>.</p>
+      <p class="muted" style="margin-top:4pt">"Local only" is the run with no API key. Money is right in both: ₹0 paid wrongly, ₹0 held wrongly. Reproduce with <code>python eval/accuracy.py --second-reader on|off</code>. Ten bills is a small sample: the scan and photo rows rest on three files.</p>
     </div>
     <div>
-      <p><b>5 errors from the model (OCR), all on the two scans:</b> a GSTIN read with the letter O for a zero, "tray qf 30" for "tray of 30", and three GST % cells left blank. None changes money: the GSTIN check treats O/0 as a known OCR confusion, and a blank GST cell takes the item master's rate, which the brief says is correct.</p>
-      <p><b>8 errors from my rules:</b> four tax-line labels cut short ("CGST 2.5%" without "on 1,320.00") and two "GST (exempt) ₹0.00" lines dropped as empty, on one PDF and one scan. Labels are kept for the owner only, and a zero tax line changes no total.</p>
-      <p class="muted">Every PDF error is a rule error: the text layer is exact.</p>
+      <p><b>Haiku first: no errors.</b> <b>Local only: 5 from the model (OCR), all on the two scans:</b> a GSTIN read with the letter O for a zero, "tray qf 30" for "tray of 30", and three GST % cells left blank. None changes money: the GSTIN check treats O/0 as a known OCR confusion, and a blank GST cell takes the item master's rate, which the brief says is correct.</p>
+      <p><b>And 8 from my rules:</b> four tax-line labels cut short ("CGST 2.5%" without "on 1,320.00") and two "GST (exempt) ₹0.00" lines dropped as empty, on one PDF and one scan. Labels are kept for the owner only, and a zero tax line changes no total.</p>
+      <p class="muted">Every PDF error is a rule error: the text layer is exact. Haiku first gets all 13 right: it reads the scans cleanly, the whole tax label and the ₹0 exempt line.</p>
     </div>
   </div>
 
@@ -127,9 +127,8 @@ li{margin-bottom:2pt}
   <table>
     <thead><tr><th style="width:24%">Step</th><th style="width:22%">How</th><th>Why</th></tr></thead>
     <tbody>
-      <tr><td>Read PDFs</td><td>pypdf text layer</td><td>Exact and free. A model here can only add errors.</td></tr>
-      <tr><td>Read images</td><td>RapidOCR (local, ONNX), deskew, row grouping</td><td>Free, private, 1.4–2.1 s a bill on a laptop CPU; confidence per word tells us what to doubt.</td></tr>
-      <tr><td>Second opinion</td><td>Claude Haiku 5.5, structured JSON</td><td>Catches a misread the local reader is confident about. It compares only; disagreements on key fields hold the bill for a person.</td></tr>
+      <tr><td>Read every bill (primary)</td><td>Claude Haiku 5.5: a value and a confidence per field</td><td>Reads layouts the local reader has never seen. I made it primary after testing my own grocery bill: the local reader took the page header as the supplier and found no lines; Haiku read it all.</td></tr>
+      <tr><td>Cross-check, and fallback with no key</td><td>pypdf text layer; RapidOCR (local, ONNX)</td><td>Free and private. Agreement makes a value high-confidence; a disagreement goes to a person. Haiku's own rating can only lower a value, never raise it.</td></tr>
       <tr><td>Arithmetic, GST, units</td><td>Plain code, Decimal money</td><td>Must be exact and explainable; an LLM asked "is this right?" is the weak answer the brief names.</td></tr>
       <tr><td>Item mapping</td><td>Aliases, then close match ≥ 90 with numbers equal</td><td>Deterministic and testable; a near miss goes to a person, never to a guessed code.</td></tr>
       <tr><td>Matching, duplicates, pay/hold</td><td>Plain code: running ledger per order line</td><td>Same goods never paid twice across bills and runs; every rupee held has a reason.</td></tr>

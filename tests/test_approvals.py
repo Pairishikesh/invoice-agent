@@ -187,3 +187,14 @@ def test_confirm_supplier_drops_gstin_hold(dec_shape, all_docs):
     assert d.pay_now + d.hold == d.billed
     d = dec_shape(docs, {"f" * 64: [entry("keep_holding")]})["NDD-4490"]
     assert d.pay_now == D("0") and d.group == "nothing"
+
+
+# --- fix round 2 ---
+def test_correction_of_unflagged_field_is_ignored(all_docs, m, dec):
+    pr, gb = all_docs["PR-INV-556"], all_docs["GB-2611"]
+    a = {pr.file_sha256: [entry("correct_value", value="99999", field="grand_total")],
+         gb.file_sha256: [entry("correct_value", value="1", field="rate", line_no=1),
+                          entry("confirm_value", field="lines[0].qty")]}
+    got = by_file(decide(list(all_docs.values()), m, [], a))
+    for k in ("PR-INV-556", "GB-2611"):
+        assert (got[k].billed, got[k].pay_now, got[k].hold, got[k].group) == (dec[k].billed, dec[k].pay_now, dec[k].hold, dec[k].group)

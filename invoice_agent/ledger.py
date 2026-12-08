@@ -372,10 +372,30 @@ def _parse(path: str, text, old):
     return str(text).strip()
 
 
-def _corrected(doc: ExtractedDoc, approvals: dict) -> ExtractedDoc:
-    """A copy of the doc with the person's corrections in place; the caller's doc is never touched."""
-    fixes = [e for e in _latest(_entries(approvals, doc.file_sha256))
-             if e.get("action_id") in ("correct_value", "confirm_value") and _entry_path(e)]
+def _offered_fields(doc: ExtractedDoc, master: Master) -> set[str]:
+    """Fields the bill asks a person to confirm or correct (the ones _person_actions would offer)."""
+    out = {p for p in _key_person(doc) if p in KEY_FIELDS}
+    for ln in doc.lines:
+        person = _line_person(doc, ln)
+        if person and person[0] in LINE_FIELDS:
+            out.add(f"lines[{ln.no - 1}].{person[0]}")
+    po = doc.po_ref.value
+    if po and not _is_credit(doc):
+        pls = [x for x in master.po_lines if x.po_id == po]
+        if not pls or supplier_key(pls[0].supplier) != supplier_key(_sup(doc)):
+            out.add("po_ref")
+    if _is_credit(doc) and (doc.grand_total.value is None or doc.grand_total.value >= 0):
+        out.add("grand_total")
+    return out
+
+
+def _corrected(doc: ExtractedDoc, approvals: dict, master: Master) -> ExtractedDoc:
+    """A copy of the doc with the person's corrections in place; the caller's doc is never touched.
+    Only a field the bill actually asked about can be corrected."""
+    es = [e for e in _latest(_entries(approvals, doc.file_sha256))
+          if e.get("action_id") in ("correct_value", "confirm_value") and _entry_path(e)]
+    offered = _offered_fields(doc, master) if es else set()
+    fixes = [e for e in es if _entry_path(e) in offered]
     if not fixes:
         return doc
     d = copy.deepcopy(doc)
@@ -407,7 +427,7 @@ def _corrected(doc: ExtractedDoc, approvals: dict) -> ExtractedDoc:
 
 
 def decide(docs: list[ExtractedDoc], master: Master, register: list[dict], approvals: dict) -> list[Decision]:
-    docs = [_corrected(d, approvals) for d in docs]
+    docs = [_corrected(d, approvals, master) for d in docs]
     dups = find_duplicates(docs, register)
     by_name = {Path(d.source_file).name: d for d in docs}
     skip = {sha for sha, (kind, _) in dups.items() if kind in ("duplicate", "paid_earlier")}

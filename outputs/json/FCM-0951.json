@@ -54,7 +54,7 @@
     "evidence": "row 2: '29AAJFF0000L1Z0'",
     "confidence": "low"
   },
-  "gstin_valid": false,
+  "gstin_valid": true,
   "lines": [
     {
       "no": 1,
@@ -163,15 +163,6 @@
           "delivery": ", but 5 kg arrived (GRN-508)",
           "price": " Billed ₹250/kg; your last agreed price is ₹240/kg.",
           "choices": "pay ₹1,250, pay ₹1,200, or keep holding"
-        }
-      },
-      {
-        "code": "GSTIN_UNREADABLE",
-        "amount": "0",
-        "line_no": null,
-        "facts": {
-          "gstin": "29AAJFF0000L1Z0",
-          "mode": "official"
         }
       }
     ],

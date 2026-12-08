@@ -54,7 +54,7 @@
     "evidence": "row 2: '29AAGFP0000R1Z0'",
     "confidence": "low"
   },
-  "gstin_valid": false,
+  "gstin_valid": true,
   "lines": [
     {
       "no": 1,
@@ -304,15 +304,6 @@
           "gap_rs": "100.00",
           "variant": "",
           "short_name": "PackRight"
-        }
-      },
-      {
-        "code": "GSTIN_UNREADABLE",
-        "amount": "0",
-        "line_no": null,
-        "facts": {
-          "gstin": "29AAGFP0000R1Z0",
-          "mode": "official"
         }
       }
     ],

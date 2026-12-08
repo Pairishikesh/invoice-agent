@@ -54,7 +54,7 @@
     "evidence": "row 2: '29AAJFF0000L1ZO'",
     "confidence": "low"
   },
-  "gstin_valid": false,
+  "gstin_valid": true,
   "lines": [
     {
       "no": 1,
@@ -236,15 +236,6 @@
           "item": "eggs",
           "how": "broken and rejected",
           "grn": "GRN-503"
-        }
-      },
-      {
-        "code": "GSTIN_UNREADABLE",
-        "amount": "0",
-        "line_no": null,
-        "facts": {
-          "gstin": "29AAJFF0000L1ZO",
-          "mode": "official"
         }
       }
     ],

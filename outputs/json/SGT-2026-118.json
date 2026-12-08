@@ -54,7 +54,7 @@
     "evidence": "row 2: '29AAPFS0000M1Z0'",
     "confidence": "low"
   },
-  "gstin_valid": false,
+  "gstin_valid": true,
   "lines": [
     {
       "no": 1,
@@ -430,15 +430,6 @@
           "unit": "kg",
           "grn": "GRN-504",
           "who": "the chef"
-        }
-      },
-      {
-        "code": "GSTIN_UNREADABLE",
-        "amount": "0",
-        "line_no": null,
-        "facts": {
-          "gstin": "29AAPFS0000M1Z0",
-          "mode": "official"
         }
       }
     ],

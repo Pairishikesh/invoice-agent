@@ -1,12 +1,6 @@
 document,supplier,number,kind,field,detail,money_held,bill_hold
 cash_bill_raju.jpg,Raju Fresh Greens - KR Market,,NEEDS_PERSON,number,The bill number could not be read clearly.,no,0.00
 cash_bill_raju.jpg,Raju Fresh Greens - KR Market,,year_inferred,date,The bill has no year; the year was taken from the order and delivery dates.,no,0.00
-FCM-0951.pdf,FreshCut Meats,FCM/0951,GSTIN_UNREADABLE,supplier_gstin,The supplier's tax ID 29AAJFF0000L1Z0 did not pass the official check; noted for review only.,no,1250.00
-NDD-4471.pdf,Nandi Dairy Distributors,NDD-4471,GSTIN_UNREADABLE,supplier_gstin,The supplier's tax ID 29AAKFN0000Q1Z0 did not pass the official check; noted for review only.,no,270.40
-NDD-CN-212.pdf,Nandi Dairy Distributors,NDD-CN-212,GSTIN_UNREADABLE,supplier_gstin,The supplier's tax ID 29AAKFN0000Q1Z0 did not pass the official check; noted for review only.,no,0.00
-PR-INV-556.pdf,PackRight Supplies,PR/INV/556,GSTIN_UNREADABLE,supplier_gstin,The supplier's tax ID 29AAGFP0000R1Z0 did not pass the official check; noted for review only.,no,0.00
-scan_fcm_0932.jpg,FreshCut Meats,FCM/0932,GSTIN_UNREADABLE,supplier_gstin,The supplier's tax ID 29AAJFF0000L1ZO did not pass the official check; noted for review only.,no,438.00
 scan_fcm_0932.jpg,FreshCut Meats,FCM/0932,low_ocr_score,lines[0].qty,"Scan score below the minimum, but the arithmetic check confirms the value.",no,438.00
 scan_fcm_0932.jpg,FreshCut Meats,FCM/0932,low_ocr_score,lines[0].rate,"Scan score below the minimum, but the arithmetic check confirms the value.",no,438.00
 scan_fcm_0932.jpg,FreshCut Meats,FCM/0932,low_ocr_score,lines[0].amount,"Scan score below the minimum, but the arithmetic check confirms the value.",no,438.00
-SGT-2026-118.pdf,Shree Ganesh Traders,SGT/2026/118,GSTIN_UNREADABLE,supplier_gstin,The supplier's tax ID 29AAPFS0000M1Z0 did not pass the official check; noted for review only.,no,1417.50

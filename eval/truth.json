@@ -1,0 +1,243 @@
+{
+  "checked_by": "built by Claude from the documents; to be hand-checked by the candidate",
+  "how_built": "Each PDF was read from its text layer (pypdf) and from a rendered page image; each image was read by eye. Values are as printed; only the format is normalised (ISO dates, plain decimal strings without thousands separators). doc_type uses the schema's words (invoice, credit_note, cash_bill); the printed title is kept in printed_title. Item codes come from data/item_master.csv by meaning; null means the item is not in the master.",
+  "documents": {
+    "FCM-0951.pdf": {
+      "doc_kind": "pdf",
+      "doc_type": "invoice",
+      "printed_title": "TAX INVOICE",
+      "supplier": "FreshCut Meats",
+      "supplier_gstin": "29AAJFF0000L1Z0",
+      "number": "FCM/0951",
+      "date": "2026-11-29",
+      "date_printed": "29/11/2026",
+      "po_ref": null,
+      "against_invoice": null,
+      "paid_marker": false,
+      "lines": [
+        {"description": "Chicken curry cut", "qty": "5", "unit": "kg", "rate": "250.00", "gst_pct": "0", "amount": "1250.00", "item_code": "MEA-CHK"}
+      ],
+      "subtotal": "1250.00",
+      "tax_lines": [
+        {"label": "GST (exempt items)", "amount": "0.00"}
+      ],
+      "grand_total": "1250.00",
+      "notes": "No PO reference printed; the bill says 'Urgent delivery as per chef phone call.'"
+    },
+    "GB-2611.pdf": {
+      "doc_kind": "pdf",
+      "doc_type": "invoice",
+      "printed_title": "BILL OF SUPPLY",
+      "supplier": "Green Basket Vegetables",
+      "supplier_gstin": null,
+      "number": "GB/2611",
+      "date": "2026-11-23",
+      "date_printed": "23/11/2026",
+      "po_ref": "PO-1101",
+      "against_invoice": null,
+      "paid_marker": false,
+      "lines": [
+        {"description": "Tamatar (hybrid)", "qty": "20", "unit": "kg", "rate": "40.00", "gst_pct": "0", "amount": "800.00", "item_code": "VEG-TOM"},
+        {"description": "Onion (Nashik)", "qty": "25", "unit": "kg", "rate": "35.00", "gst_pct": "0", "amount": "875.00", "item_code": "VEG-ONI"},
+        {"description": "Aloo", "qty": "20", "unit": "kg", "rate": "30.00", "gst_pct": "0", "amount": "600.00", "item_code": "VEG-POT"},
+        {"description": "Kothmir", "qty": "30", "unit": "bunch", "rate": "10.00", "gst_pct": "0", "amount": "300.00", "item_code": "VEG-COR"}
+      ],
+      "subtotal": "2575.00",
+      "tax_lines": [],
+      "grand_total": "2575.00",
+      "notes": "Supplier prints 'Unregistered (exempt goods)' instead of a GSTIN, so supplier_gstin is null."
+    },
+    "GB-2688_scan.png": {
+      "doc_kind": "scan",
+      "doc_type": "invoice",
+      "printed_title": "BILL OF SUPPLY",
+      "supplier": "Green Basket Vegetables",
+      "supplier_gstin": null,
+      "number": "GB/2688",
+      "date": "2026-11-27",
+      "date_printed": "27/11/2026",
+      "po_ref": "PO-1106",
+      "against_invoice": null,
+      "paid_marker": false,
+      "lines": [
+        {"description": "Tomato", "qty": "15", "unit": "kg", "rate": "48.00", "gst_pct": "0", "amount": "720.00", "item_code": "VEG-TOM"},
+        {"description": "Onion", "qty": "20", "unit": "kg", "rate": "35.00", "gst_pct": "0", "amount": "700.00", "item_code": "VEG-ONI"},
+        {"description": "Coriander leaves", "qty": "20", "unit": "bunch", "rate": "10.00", "gst_pct": "0", "amount": "200.00", "item_code": "VEG-COR"}
+      ],
+      "subtotal": "1620.00",
+      "tax_lines": [],
+      "grand_total": "1620.00",
+      "notes": "Skewed scan with noise; every value is readable, including the GST % cell '0' on all three lines (checked on a zoomed crop). 'Unregistered (exempt goods)', so no GSTIN."
+    },
+    "IMG-20261124-WA0007.jpg": {
+      "doc_kind": "photo",
+      "doc_type": "invoice",
+      "printed_title": "BILL OF SUPPLY",
+      "supplier": "Green Basket Vegetables",
+      "supplier_gstin": null,
+      "number": "GB/2611",
+      "date": "2026-11-23",
+      "date_printed": "23/11/2026",
+      "po_ref": "PO-1101",
+      "against_invoice": null,
+      "paid_marker": false,
+      "lines": [
+        {"description": "Tamatar (hybrid)", "qty": "20", "unit": "kg", "rate": "40.00", "gst_pct": "0", "amount": "800.00", "item_code": "VEG-TOM"},
+        {"description": "Onion (Nashik)", "qty": "25", "unit": "kg", "rate": "35.00", "gst_pct": "0", "amount": "875.00", "item_code": "VEG-ONI"},
+        {"description": "Aloo", "qty": "20", "unit": "kg", "rate": "30.00", "gst_pct": "0", "amount": "600.00", "item_code": "VEG-POT"},
+        {"description": "Kothmir", "qty": "30", "unit": "bunch", "rate": "10.00", "gst_pct": "0", "amount": "300.00", "item_code": "VEG-COR"}
+      ],
+      "subtotal": "2575.00",
+      "tax_lines": [],
+      "grand_total": "2575.00",
+      "notes": "WhatsApp photo of GB/2611. The numeric columns sit about one row lower than the descriptions in the photo; matched by order (20 kg x 40 = 800 etc.), which the arithmetic confirms."
+    },
+    "NDD-4471.pdf": {
+      "doc_kind": "pdf",
+      "doc_type": "invoice",
+      "printed_title": "TAX INVOICE",
+      "supplier": "Nandi Dairy Distributors",
+      "supplier_gstin": "29AAKFN0000Q1Z0",
+      "number": "NDD-4471",
+      "date": "2026-11-23",
+      "date_printed": "23-11-2026",
+      "po_ref": "PO-1102",
+      "against_invoice": null,
+      "paid_marker": false,
+      "lines": [
+        {"description": "Toned milk", "qty": "60", "unit": "L", "rate": "54.00", "gst_pct": "0", "amount": "3240.00", "item_code": "DAI-MLK"},
+        {"description": "Paneer (fresh)", "qty": "8", "unit": "kg", "rate": "380.00", "gst_pct": "0", "amount": "3040.00", "item_code": "DAI-PNR"},
+        {"description": "Butter 500g pack", "qty": "8", "unit": "pack", "rate": "260.00", "gst_pct": "18", "amount": "2080.00", "item_code": "DAI-BTR"},
+        {"description": "Fresh cream", "qty": "6", "unit": "L", "rate": "220.00", "gst_pct": "5", "amount": "1320.00", "item_code": "DAI-CRM"}
+      ],
+      "subtotal": "9680.00",
+      "tax_lines": [
+        {"label": "CGST 2.5% on 1,320.00", "amount": "33.00"},
+        {"label": "SGST 2.5% on 1,320.00", "amount": "33.00"},
+        {"label": "CGST 9% on 2,080.00", "amount": "187.20"},
+        {"label": "SGST 9% on 2,080.00", "amount": "187.20"}
+      ],
+      "grand_total": "10120.40",
+      "notes": "Butter is printed at 18% GST; the item master says 5%. That is a checks finding, not a read error: the truth records what is printed."
+    },
+    "NDD-CN-212.pdf": {
+      "doc_kind": "pdf",
+      "doc_type": "credit_note",
+      "printed_title": "CREDIT NOTE",
+      "supplier": "Nandi Dairy Distributors",
+      "supplier_gstin": "29AAKFN0000Q1Z0",
+      "number": "NDD-CN-212",
+      "date": "2026-11-28",
+      "date_printed": "28-11-2026",
+      "po_ref": null,
+      "against_invoice": "NDD-4471",
+      "paid_marker": false,
+      "lines": [
+        {"description": "Fresh cream (returned, spoiled)", "qty": "-1", "unit": "L", "rate": "220.00", "gst_pct": "5", "amount": "-220.00", "item_code": "DAI-CRM"}
+      ],
+      "subtotal": "-220.00",
+      "tax_lines": [
+        {"label": "CGST 2.5%", "amount": "-5.50"},
+        {"label": "SGST 2.5%", "amount": "-5.50"}
+      ],
+      "grand_total": "-231.00",
+      "notes": ""
+    },
+    "PR-INV-556.pdf": {
+      "doc_kind": "pdf",
+      "doc_type": "invoice",
+      "printed_title": "TAX INVOICE",
+      "supplier": "PackRight Supplies",
+      "supplier_gstin": "29AAGFP0000R1Z0",
+      "number": "PR/INV/556",
+      "date": "2026-11-25",
+      "date_printed": "25-Nov-2026",
+      "po_ref": "PO-1105",
+      "against_invoice": null,
+      "paid_marker": false,
+      "lines": [
+        {"description": "Takeaway box 500ml", "qty": "500", "unit": "pcs", "rate": "6.00", "gst_pct": "18", "amount": "3000.00", "item_code": "PKG-BOX"},
+        {"description": "Paper cup 250ml", "qty": "1000", "unit": "pcs", "rate": "1.80", "gst_pct": "18", "amount": "1800.00", "item_code": "PKG-CUP"},
+        {"description": "Dish wash liquid", "qty": "5", "unit": "L", "rate": "120.00", "gst_pct": "18", "amount": "600.00", "item_code": "CLN-DET"}
+      ],
+      "subtotal": "5400.00",
+      "tax_lines": [
+        {"label": "CGST 9%", "amount": "486.00"},
+        {"label": "SGST 9%", "amount": "486.00"}
+      ],
+      "grand_total": "6272.00",
+      "notes": "The PO number is printed bare ('PO-1105'), with no label. The printed grand total 6,272.00 is 100 below 5,400 + 486 + 486 = 6,372; recorded as printed."
+    },
+    "SGT-2026-118.pdf": {
+      "doc_kind": "pdf",
+      "doc_type": "invoice",
+      "printed_title": "TAX INVOICE",
+      "supplier": "Shree Ganesh Traders",
+      "supplier_gstin": "29AAPFS0000M1Z0",
+      "number": "SGT/2026/118",
+      "date": "2026-11-25",
+      "date_printed": "11/25/2026",
+      "po_ref": "PO-1104",
+      "against_invoice": null,
+      "paid_marker": false,
+      "lines": [
+        {"description": "Basmati rice (Classic)", "qty": "25", "unit": "kg", "rate": "110.00", "gst_pct": "5", "amount": "2750.00", "item_code": "DRY-RIC"},
+        {"description": "Sunflower oil (refined)", "qty": "15", "unit": "L", "rate": "165.00", "gst_pct": "5", "amount": "2475.00", "item_code": "DRY-OIL"},
+        {"description": "Sugar", "qty": "10", "unit": "kg", "rate": "46.00", "gst_pct": "5", "amount": "460.00", "item_code": "DRY-SUG"},
+        {"description": "Coffee beans (Arabica)", "qty": "4", "unit": "kg", "rate": "900.00", "gst_pct": "5", "amount": "3600.00", "item_code": "DRY-COF"},
+        {"description": "Cardamom (green)", "qty": "0.5", "unit": "kg", "rate": "2400.00", "gst_pct": "5", "amount": "1200.00", "item_code": null}
+      ],
+      "subtotal": "10485.00",
+      "tax_lines": [
+        {"label": "CGST 2.5%", "amount": "262.12"},
+        {"label": "SGST 2.5%", "amount": "262.12"}
+      ],
+      "grand_total": "11009.25",
+      "notes": "Date printed MM/DD/YYYY; the bill itself says 'Date format MM/DD/YYYY (billing software default)'. Cardamom is not in the item master, so its item_code is null. The printed tax lines add to 11,009.24; the printed grand total is 11,009.25 (a rounding difference on the bill)."
+    },
+    "cash_bill_raju.jpg": {
+      "doc_kind": "handwritten",
+      "doc_type": "cash_bill",
+      "printed_title": null,
+      "supplier": "Raju Fresh Greens - KR Market",
+      "supplier_gstin": null,
+      "number": null,
+      "date": "2026-11-28",
+      "date_printed": "28/11",
+      "po_ref": null,
+      "against_invoice": null,
+      "paid_marker": true,
+      "lines": [
+        {"description": "Lemon", "qty": "2", "unit": "kg", "rate": "120", "gst_pct": null, "amount": "240", "item_code": "VEG-LEM"},
+        {"description": "Pudina", "qty": "10", "unit": "kattu", "rate": "8", "gst_pct": null, "amount": "80", "item_code": null}
+      ],
+      "subtotal": null,
+      "tax_lines": [],
+      "grand_total": "320",
+      "notes": "Handwritten, no title, number, GSTIN, GST or sub-total. The header line reads 'Raju Fresh Greens - KR Market' (recorded whole). The date is written '28/11' with no year; 2026 comes from the brief's document window (23 to 29 November 2026), not from the bill. 'Pudina' (mint) in 'kattu' (bunches) is not in the item master, so item_code is null. Marked 'paid cash', signed '- Raju'."
+    },
+    "scan_fcm_0932.jpg": {
+      "doc_kind": "scan",
+      "doc_type": "invoice",
+      "printed_title": "TAX INVOICE",
+      "supplier": "FreshCut Meats",
+      "supplier_gstin": "29AAJFF0000L1Z0",
+      "number": "FCM/0932",
+      "date": "2026-11-24",
+      "date_printed": "24/11/2026",
+      "po_ref": "PO-1103",
+      "against_invoice": null,
+      "paid_marker": false,
+      "lines": [
+        {"description": "Chicken curry cut", "qty": "15", "unit": "kg", "rate": "240.00", "gst_pct": "0", "amount": "3600.00", "item_code": "MEA-CHK"},
+        {"description": "Eggs (tray of 30)", "qty": "6", "unit": "tray", "rate": "195.00", "gst_pct": "0", "amount": "1170.00", "item_code": "EGG-EGG"}
+      ],
+      "subtotal": "4770.00",
+      "tax_lines": [
+        {"label": "GST (exempt items)", "amount": "0.00"}
+      ],
+      "grand_total": "4770.00",
+      "notes": "Rotated scan; the numeric columns sit about one row above the descriptions. Matched by order (15 kg x 240 = 3,600; 6 trays x 195 = 1,170), which the arithmetic confirms. Line 1's GST cell is a noisy glyph that can look like 'D'; read as 0 (same glyph shape as the zeros in the GSTIN, the bill shows 'GST (exempt items) 0.00', and 15 x 240 = 3,600 with no tax). The GSTIN's last character is the same zero glyph, matching FreshCut's PDF bill FCM/0951."
+    }
+  }
+}

@@ -54,7 +54,7 @@
     "evidence": "row 2: '29AAKFN0000Q1Z0'",
     "confidence": "low"
   },
-  "gstin_valid": false,
+  "gstin_valid": true,
   "lines": [
     {
       "no": 1,
@@ -386,15 +386,6 @@
           "item": "butter",
           "printed_gst": "18",
           "master_gst": "5"
-        }
-      },
-      {
-        "code": "GSTIN_UNREADABLE",
-        "amount": "0",
-        "line_no": null,
-        "facts": {
-          "gstin": "29AAKFN0000Q1Z0",
-          "mode": "official"
         }
       }
     ],

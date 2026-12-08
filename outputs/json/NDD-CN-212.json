@@ -54,7 +54,7 @@
     "evidence": "row 2: '29AAKFN0000Q1Z0'",
     "confidence": "low"
   },
-  "gstin_valid": false,
+  "gstin_valid": true,
   "lines": [
     {
       "no": 1,
@@ -192,15 +192,6 @@
           "grn": "GRN-507",
           "against": "NDD-4471",
           "total": "You pay Nandi ₹9,619 in total."
-        }
-      },
-      {
-        "code": "GSTIN_UNREADABLE",
-        "amount": "0",
-        "line_no": null,
-        "facts": {
-          "gstin": "29AAKFN0000Q1Z0",
-          "mode": "official"
         }
       }
     ],

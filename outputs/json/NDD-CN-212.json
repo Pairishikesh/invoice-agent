@@ -7,28 +7,28 @@
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "row 3: 'CREDIT NOTE No: NDD-CN-212'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "supplier": {
     "value": "Nandi Dairy Distributors",
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "row 0: 'Nandi Dairy Distributors'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "number": {
     "value": "NDD-CN-212",
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "row 3: 'NDD-CN-212'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "date": {
     "value": "2026-11-28",
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "row 4: '28-11-2026'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "date_flag": "",
   "po_ref": {
@@ -36,14 +36,14 @@
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "",
-    "confidence": 0.0
+    "confidence": "low"
   },
   "against_invoice": {
     "value": "NDD-4471",
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "row 5: 'NDD-4471'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "currency": "INR",
   "paid_marker": false,
@@ -52,7 +52,7 @@
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "row 2: '29AAKFN0000Q1Z0'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "gstin_valid": false,
   "lines": [
@@ -63,7 +63,7 @@
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 10: 'Fresh cream (returned, spoiled)'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "item_code": "DAI-CRM",
       "map_confidence": 1.0,
@@ -75,14 +75,14 @@
           "arithmetic"
         ],
         "evidence": "row 10: '-1'",
-        "confidence": 0.9
+        "confidence": "high"
       },
       "unit": {
         "value": "L",
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 10: 'L'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "qty_base": "-1",
       "rate": {
@@ -92,7 +92,7 @@
           "arithmetic"
         ],
         "evidence": "row 10: '220.00'",
-        "confidence": 0.9
+        "confidence": "high"
       },
       "rate_base": "220.00",
       "gst_pct_printed": {
@@ -100,7 +100,7 @@
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 10: '5'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "amount_printed": {
         "value": "-220.00",
@@ -109,7 +109,7 @@
           "arithmetic"
         ],
         "evidence": "row 10: '-220.00'",
-        "confidence": 0.9
+        "confidence": "high"
       }
     }
   ],
@@ -123,7 +123,7 @@
           "arithmetic"
         ],
         "evidence": "row 12: '-5.50'",
-        "confidence": 0.9
+        "confidence": "high"
       }
     },
     {
@@ -135,7 +135,7 @@
           "arithmetic"
         ],
         "evidence": "row 13: '-5.50'",
-        "confidence": 0.9
+        "confidence": "high"
       }
     }
   ],
@@ -146,7 +146,7 @@
       "arithmetic"
     ],
     "evidence": "row 11: '-220.00'",
-    "confidence": 0.9
+    "confidence": "high"
   },
   "grand_total_printed": {
     "value": "-231.00",
@@ -155,7 +155,7 @@
       "arithmetic"
     ],
     "evidence": "row 14: '-231.00'",
-    "confidence": 0.9
+    "confidence": "high"
   },
   "grand_total_computed": "-231.00",
   "read_gate": {

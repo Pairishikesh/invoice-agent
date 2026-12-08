@@ -12,33 +12,29 @@ from invoice_agent.models import Decision, ExtractedDoc, Field, Finding
 from invoice_agent.money import fmt_inr, r2
 from invoice_agent.reasons import NEVER_OWED, reason_for, rs
 
-# Confidence is computed from the checks a field passed, never self-reported by a reader.
+# Confidence (high / medium / low) is computed from the checks a field passed, never self-reported (spec §5.2).
 CONFIDENCE_MAPPING = [
-    ("no value read", 0.0),
-    ("corrected or confirmed by a person (source 'person')", 1.0),
-    ("second reader disagreed", 0.2),
-    ("arithmetic check and second reader both agree", 1.0),
-    ("arithmetic check or second reader agrees", 0.9),
-    ("unchecked, OCR score below the minimum", 0.3),
-    ("unchecked", 0.5),
+    ("high", "corrected or confirmed by a person; or arithmetic plus second_reader; or arithmetic on a pdf_text read"),
+    ("medium", "at least one check (arithmetic, second_reader, pdf_text, item_master, po_match, gstin_checksum), "
+               "for example OCR with arithmetic"),
+    ("low", "no check passed, the second reader disagreed, or no value was read"),
 ]
+CHECKS = {"arithmetic", "second_reader", "pdf_text", "item_master", "po_match", "gstin_checksum"}
 STATUS_TEXT = {"pay": "pay", "part": "pay part, hold rest", "hold": "hold", "ask": "held, waiting for an answer",
                "duplicate": "duplicate, not paid", "paid": "paid in cash, nothing to pay", "credit": "credit taken"}
 
 
-def confidence(f: Field, path: str, low: set[str], bad: set[str]) -> float:
+def confidence(f: Field, path: str, low: set[str], bad: set[str]) -> str:
     if f.value in (None, ""):
-        return 0.0
+        return "low"
     vb = set(f.validated_by)
     if f.source == "person" or "person" in vb:
-        return 1.0
+        return "high"
     if path in bad:
-        return 0.2
-    if {"arithmetic", "second_reader"} <= vb:
-        return 1.0
-    if vb & {"arithmetic", "second_reader"}:
-        return 0.9
-    return 0.3 if path in low else 0.5
+        return "low"
+    if {"arithmetic", "second_reader"} <= vb or ("arithmetic" in vb and f.source == "pdf_text"):
+        return "high"
+    return "medium" if vb & CHECKS else "low"
 
 
 def _plain(v):

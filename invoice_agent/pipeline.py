@@ -22,6 +22,13 @@ SUFFIXES = {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".bmp"}
 _TYPES = {"Field": Field, "Line": Line, "ExtractedDoc": ExtractedDoc}
 
 
+class DataError(Exception):
+    """The data folder cannot be used (a master file is missing); the message names the file."""
+
+
+MASTER_FILES = ("item_master.csv", "purchase_orders.csv", "goods_received.csv", "tolerances.csv")
+
+
 @dataclass
 class RunResult:
     docs: list[ExtractedDoc]  # as reported: person corrections applied, lines mapped
@@ -125,11 +132,16 @@ def run(data_dir: Path, out_dir: Path, second_reader: bool, commit: bool, *,
     from invoice_agent.report import write_reports  # report imports nothing from here at load time
 
     data_dir, out_dir, state_dir = Path(data_dir), Path(out_dir), Path(state_dir)
+    missing = [n for n in MASTER_FILES if not (data_dir / n).is_file()]
+    if missing:
+        raise DataError(f"missing {', '.join(missing)} in {data_dir}")
     master = load_master(data_dir)
     fp = _master_fingerprint(data_dir)
     use_model = bool(second_reader and os.environ.get("ANTHROPIC_API_KEY"))
     docs, unreadable = [], []
-    for p in sorted((data_dir / "invoices").iterdir()):
+    inv = data_dir / "invoices"  # a missing folder is an empty run
+    files = sorted(inv.iterdir(), key=lambda p: (p.name.lower(), p.name)) if inv.is_dir() else []
+    for p in files:
         if p.is_file() and p.suffix.lower() in SUFFIXES:
             try:
                 docs.append(_read(p, master, fp, out_dir / "cache", use_model))

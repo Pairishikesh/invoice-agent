@@ -7,28 +7,28 @@
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "row 3: 'TAX INVOICE No: SGT/2026/118'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "supplier": {
     "value": "Shree Ganesh Traders",
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "row 0: 'Shree Ganesh Traders'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "number": {
     "value": "SGT/2026/118",
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "row 3: 'SGT/2026/118'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "date": {
     "value": "2026-11-25",
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "row 4: '11/25/2026'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "date_flag": "",
   "po_ref": {
@@ -36,14 +36,14 @@
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "row 5: 'PO-1104'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "against_invoice": {
     "value": null,
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "",
-    "confidence": 0.0
+    "confidence": "low"
   },
   "currency": "INR",
   "paid_marker": false,
@@ -52,7 +52,7 @@
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "row 2: '29AAPFS0000M1Z0'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "gstin_valid": false,
   "lines": [
@@ -63,7 +63,7 @@
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 10: 'Basmati rice (Classic)'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "item_code": "DRY-RIC",
       "map_confidence": 1.0,
@@ -75,14 +75,14 @@
           "arithmetic"
         ],
         "evidence": "row 10: '25'",
-        "confidence": 0.9
+        "confidence": "high"
       },
       "unit": {
         "value": "kg",
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 10: 'kg'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "qty_base": "25",
       "rate": {
@@ -92,7 +92,7 @@
           "arithmetic"
         ],
         "evidence": "row 10: '110.00'",
-        "confidence": 0.9
+        "confidence": "high"
       },
       "rate_base": "110.00",
       "gst_pct_printed": {
@@ -100,7 +100,7 @@
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 10: '5'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "amount_printed": {
         "value": "2750.00",
@@ -109,7 +109,7 @@
           "arithmetic"
         ],
         "evidence": "row 10: '2,750.00'",
-        "confidence": 0.9
+        "confidence": "high"
       }
     },
     {
@@ -119,7 +119,7 @@
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 11: 'Sunflower oil (refined)'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "item_code": "DRY-OIL",
       "map_confidence": 1.0,
@@ -131,14 +131,14 @@
           "arithmetic"
         ],
         "evidence": "row 11: '15'",
-        "confidence": 0.9
+        "confidence": "high"
       },
       "unit": {
         "value": "L",
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 11: 'L'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "qty_base": "15",
       "rate": {
@@ -148,7 +148,7 @@
           "arithmetic"
         ],
         "evidence": "row 11: '165.00'",
-        "confidence": 0.9
+        "confidence": "high"
       },
       "rate_base": "165.00",
       "gst_pct_printed": {
@@ -156,7 +156,7 @@
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 11: '5'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "amount_printed": {
         "value": "2475.00",
@@ -165,7 +165,7 @@
           "arithmetic"
         ],
         "evidence": "row 11: '2,475.00'",
-        "confidence": 0.9
+        "confidence": "high"
       }
     },
     {
@@ -175,7 +175,7 @@
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 12: 'Sugar'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "item_code": "DRY-SUG",
       "map_confidence": 1.0,
@@ -187,14 +187,14 @@
           "arithmetic"
         ],
         "evidence": "row 12: '10'",
-        "confidence": 0.9
+        "confidence": "high"
       },
       "unit": {
         "value": "kg",
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 12: 'kg'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "qty_base": "10",
       "rate": {
@@ -204,7 +204,7 @@
           "arithmetic"
         ],
         "evidence": "row 12: '46.00'",
-        "confidence": 0.9
+        "confidence": "high"
       },
       "rate_base": "46.00",
       "gst_pct_printed": {
@@ -212,7 +212,7 @@
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 12: '5'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "amount_printed": {
         "value": "460.00",
@@ -221,7 +221,7 @@
           "arithmetic"
         ],
         "evidence": "row 12: '460.00'",
-        "confidence": 0.9
+        "confidence": "high"
       }
     },
     {
@@ -231,7 +231,7 @@
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 13: 'Coffee beans (Arabica)'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "item_code": "DRY-COF",
       "map_confidence": 1.0,
@@ -243,14 +243,14 @@
           "arithmetic"
         ],
         "evidence": "row 13: '4'",
-        "confidence": 0.9
+        "confidence": "high"
       },
       "unit": {
         "value": "kg",
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 13: 'kg'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "qty_base": "4",
       "rate": {
@@ -260,7 +260,7 @@
           "arithmetic"
         ],
         "evidence": "row 13: '900.00'",
-        "confidence": 0.9
+        "confidence": "high"
       },
       "rate_base": "900.00",
       "gst_pct_printed": {
@@ -268,7 +268,7 @@
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 13: '5'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "amount_printed": {
         "value": "3600.00",
@@ -277,7 +277,7 @@
           "arithmetic"
         ],
         "evidence": "row 13: '3,600.00'",
-        "confidence": 0.9
+        "confidence": "high"
       }
     },
     {
@@ -287,7 +287,7 @@
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 14: 'Cardamom (green)'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "item_code": null,
       "map_confidence": 0.0,
@@ -299,14 +299,14 @@
           "arithmetic"
         ],
         "evidence": "row 14: '0.5'",
-        "confidence": 0.9
+        "confidence": "high"
       },
       "unit": {
         "value": "kg",
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 14: 'kg'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "qty_base": null,
       "rate": {
@@ -316,7 +316,7 @@
           "arithmetic"
         ],
         "evidence": "row 14: '2,400.00'",
-        "confidence": 0.9
+        "confidence": "high"
       },
       "rate_base": null,
       "gst_pct_printed": {
@@ -324,7 +324,7 @@
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 14: '5'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "amount_printed": {
         "value": "1200.00",
@@ -333,7 +333,7 @@
           "arithmetic"
         ],
         "evidence": "row 14: '1,200.00'",
-        "confidence": 0.9
+        "confidence": "high"
       }
     }
   ],
@@ -347,7 +347,7 @@
           "arithmetic"
         ],
         "evidence": "row 16: '262.12'",
-        "confidence": 0.9
+        "confidence": "high"
       }
     },
     {
@@ -359,7 +359,7 @@
           "arithmetic"
         ],
         "evidence": "row 17: '262.12'",
-        "confidence": 0.9
+        "confidence": "high"
       }
     }
   ],
@@ -370,7 +370,7 @@
       "arithmetic"
     ],
     "evidence": "row 15: '10,485.00'",
-    "confidence": 0.9
+    "confidence": "high"
   },
   "grand_total_printed": {
     "value": "11009.25",
@@ -379,7 +379,7 @@
       "arithmetic"
     ],
     "evidence": "row 18: '11,009.25'",
-    "confidence": 0.9
+    "confidence": "high"
   },
   "grand_total_computed": "11009.24",
   "read_gate": {

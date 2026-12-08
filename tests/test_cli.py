@@ -140,8 +140,8 @@ def test_json_schema_per_bill(first):
     assert j["decision"]["pay_now"] == "9850.00" and j["decision"]["hold"] == "270.40"
     assert j["decision"]["findings"] and j["decision"]["reason"]
     assert j["second_reader"]["status"] == "off"
-    # confidence comes from checks: a line that passed the arithmetic check is higher than an unchecked field
-    assert ln["amount_printed"]["confidence"] == 0.9 and "arithmetic" in ln["amount_printed"]["validated_by"]
+    assert ln["amount_printed"]["confidence"] == "high" and "arithmetic" in ln["amount_printed"]["validated_by"]
+    assert ln["amount_printed"]["source"] == "pdf_text"
 
 
 def test_review_queue_and_whatsapp(first):
@@ -182,4 +182,110 @@ def test_person_correction_shows_in_json_as_person(tmp_path):
     assert fixed.number.value == "CB-7" and fixed.number.source == "person"
     d = res.decisions[res.docs.index(doc)]
     j = doc_json(fixed, d)
-    assert j["number"]["value"] == "CB-7" and j["number"]["source"] == "person" and j["number"]["confidence"] == 1.0
+    assert j["number"]["value"] == "CB-7" and j["number"]["source"] == "person" and j["number"]["confidence"] == "high"
+
+
+def test_confidence_mapping():
+    from invoice_agent.models import Field
+    from invoice_agent.report import confidence as c
+    no = set()
+    assert c(Field(None, "ocr", validated_by=["arithmetic"]), "x", no, no) == "low"
+    assert c(Field("a", "person", validated_by=["person"]), "x", no, no) == "high"
+    assert c(Field(1, "ocr", validated_by=["arithmetic", "second_reader"]), "x", no, no) == "high"
+    assert c(Field(1, "pdf_text", validated_by=["arithmetic"]), "x", no, no) == "high"
+    assert c(Field(1, "ocr", validated_by=["arithmetic"]), "x", no, no) == "medium"
+    assert c(Field(1, "ocr", validated_by=["item_master"]), "x", no, no) == "medium"
+    assert c(Field(1, "ocr"), "x", no, no) == "low"
+    assert c(Field(1, "ocr", validated_by=["second_reader"]), "x", no, {"x"}) == "low"
+
+
+# ---- second reader and cache ---------------------------------------------------------------------------
+
+def _data_with(tmp_path, names):
+    """A data folder (master files copied) holding only the named bills."""
+    d = tmp_path / "data"
+    shutil.copytree(ROOT / "data", d, ignore=shutil.ignore_patterns("invoices"))
+    (d / "invoices").mkdir()
+    for n in names:
+        shutil.copy(ROOT / "data" / "invoices" / n, d / "invoices" / n)
+    return d
+
+
+def test_second_reader_on_cached_run_calls_only_the_model(first, tmp_path, monkeypatch):
+    _, base = first
+    shutil.copytree(base / "out" / "cache", tmp_path / "out" / "cache")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    calls = []
+
+    def fake(doc, path, pdf_text=None, client=None, master=None):
+        import copy
+        calls.append(Path(path).name)
+        c = copy.deepcopy(doc)
+        c.second_reader = "on"
+        return c
+
+    def boom(*a, **k):
+        raise AssertionError("local read repeated")
+    monkeypatch.setattr(pipeline, "apply_second_reader", fake)
+    monkeypatch.setattr(pipeline, "read_document", boom)
+    res = pipeline.run(Path("data"), tmp_path / "out", True, False, state_dir=base / "state")
+    assert len(calls) == 10 and res.second_reader == "on"
+    calls.clear()  # compared entries are now cached: no model call at all
+    res = pipeline.run(Path("data"), tmp_path / "out", True, False, state_dir=base / "state")
+    assert calls == [] and res.second_reader == "on"
+    # --no-second-reader after a compared run returns the local doc
+    res = pipeline.run(Path("data"), tmp_path / "out", False, False, state_dir=base / "state")
+    assert res.second_reader == "off" and all(d.second_reader == "off" for d in res.docs)
+
+
+def test_failed_second_reader_call_is_not_cached(first, tmp_path, monkeypatch):
+    _, base = first
+    shutil.copytree(base / "out" / "cache", tmp_path / "out" / "cache")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    mode = {"ok": False}
+
+    def fake(doc, path, pdf_text=None, client=None, master=None):
+        import copy
+        c = copy.deepcopy(doc)
+        c.second_reader = "on" if mode["ok"] else "failed"
+        return c
+    monkeypatch.setattr(pipeline, "apply_second_reader", fake)
+    res = pipeline.run(Path("data"), tmp_path / "out", True, False, state_dir=base / "state")
+    assert res.second_reader == "failed"
+    assert all(json.loads(f.read_text(encoding="utf-8"))["compared"] is None
+               for f in (tmp_path / "out" / "cache").glob("*.json"))
+    mode["ok"] = True  # the next run tries again
+    assert pipeline.run(Path("data"), tmp_path / "out", True, False, state_dir=base / "state").second_reader == "on"
+
+
+# ---- unexpected input must not crash -------------------------------------------------------------------
+
+def test_bad_files_are_reported_not_fatal(tmp_path):
+    d = _data_with(tmp_path, ["GB-2611.pdf"])
+    (d / "invoices" / "broken.pdf").write_bytes(b"not a pdf")
+    (d / "invoices" / "broken.png").write_bytes(b"not an image")
+    (d / "invoices" / "notes.txt").write_text("hello")
+    res = pipeline.run(d, tmp_path / "out", False, False, state_dir=tmp_path / "state")
+    assert [x.source_file for x in res.decisions] == ["GB-2611.pdf"]
+    assert sorted(n for n, _ in res.unreadable) == ["broken.pdf", "broken.png"]
+    rq = (tmp_path / "out" / "review_queue.csv").read_text(encoding="utf-8")
+    assert "FILE_NOT_READ" in rq and "broken.png" in rq and "notes.txt" not in rq
+
+
+@pytest.mark.parametrize("make", [True, False])
+def test_empty_or_missing_invoices_folder(tmp_path, make):
+    d = _data_with(tmp_path, [])
+    if not make:
+        (d / "invoices").rmdir()
+    res = pipeline.run(d, tmp_path / "out", False, False, state_dir=tmp_path / "state")
+    assert res.decisions == [] and res.totals["pay_now"] == 0
+    assert list((tmp_path / "out" / "json").glob("*.json")) == []
+
+
+def test_missing_master_files_give_one_line_error(tmp_path):
+    (tmp_path / "data").mkdir()
+    r = subprocess.run([sys.executable, "-m", "invoice_agent", str(tmp_path / "data"), "--out", str(tmp_path / "o")],
+                       capture_output=True, text=True, cwd=ROOT)
+    assert r.returncode == 2 and "Traceback" not in r.stderr
+    assert "item_master.csv" in r.stderr and len(r.stderr.strip().splitlines()) == 1
+

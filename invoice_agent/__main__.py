@@ -32,8 +32,12 @@ def main(argv=None) -> int:
         print("The web app is not built yet", file=sys.stderr)
         return 2
     config.GSTIN_MODE = a.gstin_check
-    from invoice_agent.pipeline import run
-    res = run(a.data, a.out, not a.no_second_reader, a.commit_payments)
+    from invoice_agent.pipeline import DataError, run
+    try:
+        res = run(a.data, a.out, not a.no_second_reader, a.commit_payments)
+    except DataError as ex:
+        print(f"Error: {ex}", file=sys.stderr)
+        return 2
     t = res.totals
     need = sum(1 for d in res.decisions if d.group == "needs_answer")
     why = {"off": " (--no-second-reader)" if a.no_second_reader else

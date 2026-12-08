@@ -7,28 +7,28 @@
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "row 3: 'TAX INVOICE No: NDD-4471'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "supplier": {
     "value": "Nandi Dairy Distributors",
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "row 0: 'Nandi Dairy Distributors'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "number": {
     "value": "NDD-4471",
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "row 3: 'NDD-4471'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "date": {
     "value": "2026-11-23",
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "row 4: '23-11-2026'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "date_flag": "",
   "po_ref": {
@@ -36,14 +36,14 @@
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "row 5: 'PO-1102'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "against_invoice": {
     "value": null,
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "",
-    "confidence": 0.0
+    "confidence": "low"
   },
   "currency": "INR",
   "paid_marker": false,
@@ -52,7 +52,7 @@
     "source": "pdf_text",
     "validated_by": [],
     "evidence": "row 2: '29AAKFN0000Q1Z0'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "gstin_valid": false,
   "lines": [
@@ -63,7 +63,7 @@
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 10: 'Toned milk'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "item_code": "DAI-MLK",
       "map_confidence": 1.0,
@@ -75,14 +75,14 @@
           "arithmetic"
         ],
         "evidence": "row 10: '60'",
-        "confidence": 0.9
+        "confidence": "high"
       },
       "unit": {
         "value": "L",
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 10: 'L'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "qty_base": "60",
       "rate": {
@@ -92,7 +92,7 @@
           "arithmetic"
         ],
         "evidence": "row 10: '54.00'",
-        "confidence": 0.9
+        "confidence": "high"
       },
       "rate_base": "54.00",
       "gst_pct_printed": {
@@ -100,7 +100,7 @@
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 10: '0'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "amount_printed": {
         "value": "3240.00",
@@ -109,7 +109,7 @@
           "arithmetic"
         ],
         "evidence": "row 10: '3,240.00'",
-        "confidence": 0.9
+        "confidence": "high"
       }
     },
     {
@@ -119,7 +119,7 @@
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 11: 'Paneer (fresh)'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "item_code": "DAI-PNR",
       "map_confidence": 1.0,
@@ -131,14 +131,14 @@
           "arithmetic"
         ],
         "evidence": "row 11: '8'",
-        "confidence": 0.9
+        "confidence": "high"
       },
       "unit": {
         "value": "kg",
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 11: 'kg'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "qty_base": "8",
       "rate": {
@@ -148,7 +148,7 @@
           "arithmetic"
         ],
         "evidence": "row 11: '380.00'",
-        "confidence": 0.9
+        "confidence": "high"
       },
       "rate_base": "380.00",
       "gst_pct_printed": {
@@ -156,7 +156,7 @@
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 11: '0'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "amount_printed": {
         "value": "3040.00",
@@ -165,7 +165,7 @@
           "arithmetic"
         ],
         "evidence": "row 11: '3,040.00'",
-        "confidence": 0.9
+        "confidence": "high"
       }
     },
     {
@@ -175,7 +175,7 @@
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 12: 'Butter 500g pack'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "item_code": "DAI-BTR",
       "map_confidence": 1.0,
@@ -187,14 +187,14 @@
           "arithmetic"
         ],
         "evidence": "row 12: '8'",
-        "confidence": 0.9
+        "confidence": "high"
       },
       "unit": {
         "value": "pack",
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 12: 'pack'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "qty_base": "4.0",
       "rate": {
@@ -204,7 +204,7 @@
           "arithmetic"
         ],
         "evidence": "row 12: '260.00'",
-        "confidence": 0.9
+        "confidence": "high"
       },
       "rate_base": "520.0",
       "gst_pct_printed": {
@@ -212,7 +212,7 @@
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 12: '18'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "amount_printed": {
         "value": "2080.00",
@@ -221,7 +221,7 @@
           "arithmetic"
         ],
         "evidence": "row 12: '2,080.00'",
-        "confidence": 0.9
+        "confidence": "high"
       }
     },
     {
@@ -231,7 +231,7 @@
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 13: 'Fresh cream'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "item_code": "DAI-CRM",
       "map_confidence": 1.0,
@@ -243,14 +243,14 @@
           "arithmetic"
         ],
         "evidence": "row 13: '6'",
-        "confidence": 0.9
+        "confidence": "high"
       },
       "unit": {
         "value": "L",
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 13: 'L'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "qty_base": "6",
       "rate": {
@@ -260,7 +260,7 @@
           "arithmetic"
         ],
         "evidence": "row 13: '220.00'",
-        "confidence": 0.9
+        "confidence": "high"
       },
       "rate_base": "220.00",
       "gst_pct_printed": {
@@ -268,7 +268,7 @@
         "source": "pdf_text",
         "validated_by": [],
         "evidence": "row 13: '5'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "amount_printed": {
         "value": "1320.00",
@@ -277,7 +277,7 @@
           "arithmetic"
         ],
         "evidence": "row 13: '1,320.00'",
-        "confidence": 0.9
+        "confidence": "high"
       }
     }
   ],
@@ -291,7 +291,7 @@
           "arithmetic"
         ],
         "evidence": "row 15: '33.00'",
-        "confidence": 0.9
+        "confidence": "high"
       }
     },
     {
@@ -303,7 +303,7 @@
           "arithmetic"
         ],
         "evidence": "row 16: '33.00'",
-        "confidence": 0.9
+        "confidence": "high"
       }
     },
     {
@@ -315,7 +315,7 @@
           "arithmetic"
         ],
         "evidence": "row 17: '187.20'",
-        "confidence": 0.9
+        "confidence": "high"
       }
     },
     {
@@ -327,7 +327,7 @@
           "arithmetic"
         ],
         "evidence": "row 18: '187.20'",
-        "confidence": 0.9
+        "confidence": "high"
       }
     }
   ],
@@ -338,7 +338,7 @@
       "arithmetic"
     ],
     "evidence": "row 14: '9,680.00'",
-    "confidence": 0.9
+    "confidence": "high"
   },
   "grand_total_printed": {
     "value": "10120.40",
@@ -347,7 +347,7 @@
       "arithmetic"
     ],
     "evidence": "row 19: '10,120.40'",
-    "confidence": 0.9
+    "confidence": "high"
   },
   "grand_total_computed": "10120.40",
   "read_gate": {

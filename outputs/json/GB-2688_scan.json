@@ -7,28 +7,28 @@
     "source": "ocr",
     "validated_by": [],
     "evidence": "row 3: 'BILL OF SUPPLY No: GB/2688'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "supplier": {
     "value": "Green Basket Vegetables",
     "source": "ocr",
     "validated_by": [],
     "evidence": "row 0: 'GreenBasket Vegetables'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "number": {
     "value": "GB/2688",
     "source": "ocr",
     "validated_by": [],
     "evidence": "row 3: 'GB/2688'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "date": {
     "value": "2026-11-27",
     "source": "ocr",
     "validated_by": [],
     "evidence": "row 4: '27/11/2026'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "date_flag": "",
   "po_ref": {
@@ -36,14 +36,14 @@
     "source": "ocr",
     "validated_by": [],
     "evidence": "row 5: 'PO-1106'",
-    "confidence": 0.5
+    "confidence": "low"
   },
   "against_invoice": {
     "value": null,
     "source": "ocr",
     "validated_by": [],
     "evidence": "",
-    "confidence": 0.0
+    "confidence": "low"
   },
   "currency": "INR",
   "paid_marker": false,
@@ -52,7 +52,7 @@
     "source": "ocr",
     "validated_by": [],
     "evidence": "",
-    "confidence": 0.0
+    "confidence": "low"
   },
   "gstin_valid": null,
   "lines": [
@@ -63,7 +63,7 @@
         "source": "ocr",
         "validated_by": [],
         "evidence": "row 8: 'Tomato'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "item_code": "VEG-TOM",
       "map_confidence": 1.0,
@@ -75,14 +75,14 @@
           "arithmetic"
         ],
         "evidence": "row 8: '15'",
-        "confidence": 0.9
+        "confidence": "medium"
       },
       "unit": {
         "value": "kg",
         "source": "ocr",
         "validated_by": [],
         "evidence": "row 8: 'kg'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "qty_base": "15",
       "rate": {
@@ -92,7 +92,7 @@
           "arithmetic"
         ],
         "evidence": "row 8: '48.00'",
-        "confidence": 0.9
+        "confidence": "medium"
       },
       "rate_base": "48.00",
       "gst_pct_printed": {
@@ -100,7 +100,7 @@
         "source": "ocr",
         "validated_by": [],
         "evidence": "row 8: '0'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "amount_printed": {
         "value": "720.00",
@@ -109,7 +109,7 @@
           "arithmetic"
         ],
         "evidence": "row 8: '720.00'",
-        "confidence": 0.9
+        "confidence": "medium"
       }
     },
     {
@@ -119,7 +119,7 @@
         "source": "ocr",
         "validated_by": [],
         "evidence": "row 9: 'Onion'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "item_code": "VEG-ONI",
       "map_confidence": 1.0,
@@ -131,14 +131,14 @@
           "arithmetic"
         ],
         "evidence": "row 9: '20'",
-        "confidence": 0.9
+        "confidence": "medium"
       },
       "unit": {
         "value": "kg",
         "source": "ocr",
         "validated_by": [],
         "evidence": "row 9: 'kg'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "qty_base": "20",
       "rate": {
@@ -148,7 +148,7 @@
           "arithmetic"
         ],
         "evidence": "row 9: '35.00'",
-        "confidence": 0.9
+        "confidence": "medium"
       },
       "rate_base": "35.00",
       "gst_pct_printed": {
@@ -156,7 +156,7 @@
         "source": "ocr",
         "validated_by": [],
         "evidence": "",
-        "confidence": 0.0
+        "confidence": "low"
       },
       "amount_printed": {
         "value": "700.00",
@@ -165,7 +165,7 @@
           "arithmetic"
         ],
         "evidence": "row 9: '700.00'",
-        "confidence": 0.9
+        "confidence": "medium"
       }
     },
     {
@@ -175,7 +175,7 @@
         "source": "ocr",
         "validated_by": [],
         "evidence": "row 10: 'Coriander leaves'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "item_code": "VEG-COR",
       "map_confidence": 1.0,
@@ -187,14 +187,14 @@
           "arithmetic"
         ],
         "evidence": "row 10: '20'",
-        "confidence": 0.9
+        "confidence": "medium"
       },
       "unit": {
         "value": "bunch",
         "source": "ocr",
         "validated_by": [],
         "evidence": "row 10: 'bunch'",
-        "confidence": 0.5
+        "confidence": "low"
       },
       "qty_base": "20",
       "rate": {
@@ -204,7 +204,7 @@
           "arithmetic"
         ],
         "evidence": "row 10: '10.00'",
-        "confidence": 0.9
+        "confidence": "medium"
       },
       "rate_base": "10.00",
       "gst_pct_printed": {
@@ -212,7 +212,7 @@
         "source": "ocr",
         "validated_by": [],
         "evidence": "",
-        "confidence": 0.0
+        "confidence": "low"
       },
       "amount_printed": {
         "value": "200.00",
@@ -221,7 +221,7 @@
           "arithmetic"
         ],
         "evidence": "row 10: '200.00'",
-        "confidence": 0.9
+        "confidence": "medium"
       }
     }
   ],
@@ -233,7 +233,7 @@
       "arithmetic"
     ],
     "evidence": "row 11: '1,620.00'",
-    "confidence": 0.9
+    "confidence": "medium"
   },
   "grand_total_printed": {
     "value": "1620.00",
@@ -242,7 +242,7 @@
       "arithmetic"
     ],
     "evidence": "row 12: '1,620.00'",
-    "confidence": 0.9
+    "confidence": "medium"
   },
   "grand_total_computed": "1620.00",
   "read_gate": {

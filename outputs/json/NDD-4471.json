@@ -1,0 +1,403 @@
+{
+  "source_file": "NDD-4471.pdf",
+  "file_sha256": "48fb2e9c047db6df6eba6269b7b38c87cd299d34a75b0d42625a38ad2f5a1b69",
+  "doc_kind": "pdf",
+  "doc_type": {
+    "value": "invoice",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 3: 'TAX INVOICE No: NDD-4471'",
+    "confidence": 0.5
+  },
+  "supplier": {
+    "value": "Nandi Dairy Distributors",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 0: 'Nandi Dairy Distributors'",
+    "confidence": 0.5
+  },
+  "number": {
+    "value": "NDD-4471",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 3: 'NDD-4471'",
+    "confidence": 0.5
+  },
+  "date": {
+    "value": "2026-11-23",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 4: '23-11-2026'",
+    "confidence": 0.5
+  },
+  "date_flag": "",
+  "po_ref": {
+    "value": "PO-1102",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 5: 'PO-1102'",
+    "confidence": 0.5
+  },
+  "against_invoice": {
+    "value": null,
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "",
+    "confidence": 0.0
+  },
+  "currency": "INR",
+  "paid_marker": false,
+  "supplier_gstin": {
+    "value": "29AAKFN0000Q1Z0",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 2: '29AAKFN0000Q1Z0'",
+    "confidence": 0.5
+  },
+  "gstin_valid": false,
+  "lines": [
+    {
+      "no": 1,
+      "description": {
+        "value": "Toned milk",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 10: 'Toned milk'",
+        "confidence": 0.5
+      },
+      "item_code": "DAI-MLK",
+      "map_confidence": 1.0,
+      "map_method": "alias",
+      "qty": {
+        "value": "60",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 10: '60'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "L",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 10: 'L'",
+        "confidence": 0.5
+      },
+      "qty_base": "60",
+      "rate": {
+        "value": "54.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 10: '54.00'",
+        "confidence": 0.9
+      },
+      "rate_base": "54.00",
+      "gst_pct_printed": {
+        "value": "0",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 10: '0'",
+        "confidence": 0.5
+      },
+      "amount_printed": {
+        "value": "3240.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 10: '3,240.00'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "no": 2,
+      "description": {
+        "value": "Paneer (fresh)",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 11: 'Paneer (fresh)'",
+        "confidence": 0.5
+      },
+      "item_code": "DAI-PNR",
+      "map_confidence": 1.0,
+      "map_method": "alias",
+      "qty": {
+        "value": "8",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 11: '8'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "kg",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 11: 'kg'",
+        "confidence": 0.5
+      },
+      "qty_base": "8",
+      "rate": {
+        "value": "380.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 11: '380.00'",
+        "confidence": 0.9
+      },
+      "rate_base": "380.00",
+      "gst_pct_printed": {
+        "value": "0",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 11: '0'",
+        "confidence": 0.5
+      },
+      "amount_printed": {
+        "value": "3040.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 11: '3,040.00'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "no": 3,
+      "description": {
+        "value": "Butter 500g pack",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 12: 'Butter 500g pack'",
+        "confidence": 0.5
+      },
+      "item_code": "DAI-BTR",
+      "map_confidence": 1.0,
+      "map_method": "alias",
+      "qty": {
+        "value": "8",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 12: '8'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "pack",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 12: 'pack'",
+        "confidence": 0.5
+      },
+      "qty_base": "4.0",
+      "rate": {
+        "value": "260.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 12: '260.00'",
+        "confidence": 0.9
+      },
+      "rate_base": "520.0",
+      "gst_pct_printed": {
+        "value": "18",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 12: '18'",
+        "confidence": 0.5
+      },
+      "amount_printed": {
+        "value": "2080.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 12: '2,080.00'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "no": 4,
+      "description": {
+        "value": "Fresh cream",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 13: 'Fresh cream'",
+        "confidence": 0.5
+      },
+      "item_code": "DAI-CRM",
+      "map_confidence": 1.0,
+      "map_method": "alias",
+      "qty": {
+        "value": "6",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 13: '6'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "L",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 13: 'L'",
+        "confidence": 0.5
+      },
+      "qty_base": "6",
+      "rate": {
+        "value": "220.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 13: '220.00'",
+        "confidence": 0.9
+      },
+      "rate_base": "220.00",
+      "gst_pct_printed": {
+        "value": "5",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 13: '5'",
+        "confidence": 0.5
+      },
+      "amount_printed": {
+        "value": "1320.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 13: '1,320.00'",
+        "confidence": 0.9
+      }
+    }
+  ],
+  "tax_lines": [
+    {
+      "label": "CGST 2.5%",
+      "amount": {
+        "value": "33.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 15: '33.00'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "label": "SGST 2.5%",
+      "amount": {
+        "value": "33.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 16: '33.00'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "label": "CGST 9%",
+      "amount": {
+        "value": "187.20",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 17: '187.20'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "label": "SGST 9%",
+      "amount": {
+        "value": "187.20",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 18: '187.20'",
+        "confidence": 0.9
+      }
+    }
+  ],
+  "subtotal": {
+    "value": "9680.00",
+    "source": "pdf_text",
+    "validated_by": [
+      "arithmetic"
+    ],
+    "evidence": "row 14: '9,680.00'",
+    "confidence": 0.9
+  },
+  "grand_total_printed": {
+    "value": "10120.40",
+    "source": "pdf_text",
+    "validated_by": [
+      "arithmetic"
+    ],
+    "evidence": "row 19: '10,120.40'",
+    "confidence": 0.9
+  },
+  "grand_total_computed": "10120.40",
+  "read_gate": {
+    "passed": true,
+    "failed": [],
+    "passed_checks": [
+      "line:1:qty_x_rate",
+      "line:2:qty_x_rate",
+      "line:3:qty_x_rate",
+      "line:4:qty_x_rate",
+      "tax:CGST 2.5%",
+      "tax:SGST 2.5%",
+      "tax:CGST 9%",
+      "tax:SGST 9%",
+      "subtotal",
+      "grand_total"
+    ]
+  },
+  "second_reader": {
+    "status": "off",
+    "disagreements": []
+  },
+  "decision": {
+    "billed": "10120.40",
+    "pay_now": "9850.00",
+    "hold": "270.40",
+    "status": "part",
+    "group": "part",
+    "reason": "Butter charged 18% GST, but the item list says 5%: ₹270.40 extra, never owed. Milk (toned), paneer and fresh cream match order PO-1102.",
+    "findings": [
+      {
+        "code": "GST_WRONG",
+        "amount": "270.40",
+        "line_no": 3,
+        "facts": {
+          "item": "butter",
+          "printed_gst": "18",
+          "master_gst": "5"
+        }
+      },
+      {
+        "code": "GSTIN_UNREADABLE",
+        "amount": "0",
+        "line_no": null,
+        "facts": {
+          "gstin": "29AAKFN0000Q1Z0",
+          "mode": "official"
+        }
+      }
+    ],
+    "owner_actions": []
+  }
+}

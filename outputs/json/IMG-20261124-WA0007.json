@@ -1,0 +1,340 @@
+{
+  "source_file": "IMG-20261124-WA0007.jpg",
+  "file_sha256": "77817dd1b6d1e6334ba97512478297e811e0b5d7774300a0a662d84e5c7e3dd4",
+  "doc_kind": "photo",
+  "doc_type": {
+    "value": "invoice",
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "row 3: 'BILL OF SUPPLY No: GB/2611'",
+    "confidence": 0.5
+  },
+  "supplier": {
+    "value": "Green Basket Vegetables",
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "row 0: 'Green Basket Vegetables'",
+    "confidence": 0.5
+  },
+  "number": {
+    "value": "GB/2611",
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "row 3: 'GB/2611'",
+    "confidence": 0.5
+  },
+  "date": {
+    "value": "2026-11-23",
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "row 4: '23/11/2026'",
+    "confidence": 0.5
+  },
+  "date_flag": "",
+  "po_ref": {
+    "value": "PO-1101",
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "row 5: 'PO-1101'",
+    "confidence": 0.5
+  },
+  "against_invoice": {
+    "value": null,
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "",
+    "confidence": 0.0
+  },
+  "currency": "INR",
+  "paid_marker": false,
+  "supplier_gstin": {
+    "value": null,
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "",
+    "confidence": 0.0
+  },
+  "gstin_valid": null,
+  "lines": [
+    {
+      "no": 1,
+      "description": {
+        "value": "Tamatar (hybrid)",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 8: 'Tamatar (hybrid)'",
+        "confidence": 0.5
+      },
+      "item_code": "VEG-TOM",
+      "map_confidence": 0.9,
+      "map_method": "po_match",
+      "qty": {
+        "value": "20",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 8: '20'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "kg",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 8: 'kg'",
+        "confidence": 0.5
+      },
+      "qty_base": "20",
+      "rate": {
+        "value": "40.00",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 8: '40.00'",
+        "confidence": 0.9
+      },
+      "rate_base": "40.00",
+      "gst_pct_printed": {
+        "value": "0",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 8: '0'",
+        "confidence": 0.5
+      },
+      "amount_printed": {
+        "value": "800.00",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 8: '800.00'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "no": 2,
+      "description": {
+        "value": "Onion (Nashik)",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 9: 'Onion (Nashik)'",
+        "confidence": 0.5
+      },
+      "item_code": "VEG-ONI",
+      "map_confidence": 1.0,
+      "map_method": "alias",
+      "qty": {
+        "value": "25",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 9: '25'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "kg",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 9: 'kg'",
+        "confidence": 0.5
+      },
+      "qty_base": "25",
+      "rate": {
+        "value": "35.00",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 9: '35.00'",
+        "confidence": 0.9
+      },
+      "rate_base": "35.00",
+      "gst_pct_printed": {
+        "value": "0",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 9: '0'",
+        "confidence": 0.5
+      },
+      "amount_printed": {
+        "value": "875.00",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 9: '875.00'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "no": 3,
+      "description": {
+        "value": "Aloo",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 10: 'Aloo'",
+        "confidence": 0.5
+      },
+      "item_code": "VEG-POT",
+      "map_confidence": 0.9,
+      "map_method": "po_match",
+      "qty": {
+        "value": "20",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 10: '20'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "kg",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 10: 'kg'",
+        "confidence": 0.5
+      },
+      "qty_base": "20",
+      "rate": {
+        "value": "30.00",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 10: '30.00'",
+        "confidence": 0.9
+      },
+      "rate_base": "30.00",
+      "gst_pct_printed": {
+        "value": "0",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 10: '0'",
+        "confidence": 0.5
+      },
+      "amount_printed": {
+        "value": "600.00",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 10: '600.00'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "no": 4,
+      "description": {
+        "value": "Kothmir",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 11: 'Kothmir'",
+        "confidence": 0.5
+      },
+      "item_code": "VEG-COR",
+      "map_confidence": 0.9,
+      "map_method": "po_match",
+      "qty": {
+        "value": "30",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 11: '30'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "bunch",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 11: 'bunch'",
+        "confidence": 0.5
+      },
+      "qty_base": "30",
+      "rate": {
+        "value": "10.00",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 11: '10.00'",
+        "confidence": 0.9
+      },
+      "rate_base": "10.00",
+      "gst_pct_printed": {
+        "value": "0",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 11: '0'",
+        "confidence": 0.5
+      },
+      "amount_printed": {
+        "value": "300.00",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 11: '300.00'",
+        "confidence": 0.9
+      }
+    }
+  ],
+  "tax_lines": [],
+  "subtotal": {
+    "value": "2575.00",
+    "source": "ocr",
+    "validated_by": [
+      "arithmetic"
+    ],
+    "evidence": "row 12: '2,575.00'",
+    "confidence": 0.9
+  },
+  "grand_total_printed": {
+    "value": "2575.00",
+    "source": "ocr",
+    "validated_by": [
+      "arithmetic"
+    ],
+    "evidence": "row 13: '2,575.00'",
+    "confidence": 0.9
+  },
+  "grand_total_computed": "2575.00",
+  "read_gate": {
+    "passed": true,
+    "failed": [],
+    "passed_checks": [
+      "line:1:qty_x_rate",
+      "line:2:qty_x_rate",
+      "line:3:qty_x_rate",
+      "line:4:qty_x_rate",
+      "subtotal",
+      "grand_total"
+    ]
+  },
+  "second_reader": {
+    "status": "off",
+    "disagreements": []
+  },
+  "decision": {
+    "billed": "2575.00",
+    "pay_now": "0.00",
+    "hold": "0.00",
+    "status": "duplicate",
+    "group": "nothing",
+    "reason": "Same bill as GB/2611 (GB-2611.pdf), sent again as a WhatsApp photo. Pay once.",
+    "findings": [
+      {
+        "code": "DUPLICATE",
+        "amount": "0",
+        "line_no": null,
+        "facts": {
+          "other": "GB/2611 (GB-2611.pdf)",
+          "as_kind": "a WhatsApp photo"
+        }
+      }
+    ],
+    "owner_actions": []
+  }
+}

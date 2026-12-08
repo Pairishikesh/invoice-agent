@@ -1,0 +1,209 @@
+{
+  "source_file": "NDD-CN-212.pdf",
+  "file_sha256": "8433ebc44a083ff4f25ef41b11e46eb1913e27d43932e146a8be2a4e73d60c40",
+  "doc_kind": "pdf",
+  "doc_type": {
+    "value": "credit_note",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 3: 'CREDIT NOTE No: NDD-CN-212'",
+    "confidence": 0.5
+  },
+  "supplier": {
+    "value": "Nandi Dairy Distributors",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 0: 'Nandi Dairy Distributors'",
+    "confidence": 0.5
+  },
+  "number": {
+    "value": "NDD-CN-212",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 3: 'NDD-CN-212'",
+    "confidence": 0.5
+  },
+  "date": {
+    "value": "2026-11-28",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 4: '28-11-2026'",
+    "confidence": 0.5
+  },
+  "date_flag": "",
+  "po_ref": {
+    "value": null,
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "",
+    "confidence": 0.0
+  },
+  "against_invoice": {
+    "value": "NDD-4471",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 5: 'NDD-4471'",
+    "confidence": 0.5
+  },
+  "currency": "INR",
+  "paid_marker": false,
+  "supplier_gstin": {
+    "value": "29AAKFN0000Q1Z0",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 2: '29AAKFN0000Q1Z0'",
+    "confidence": 0.5
+  },
+  "gstin_valid": false,
+  "lines": [
+    {
+      "no": 1,
+      "description": {
+        "value": "Fresh cream (returned, spoiled)",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 10: 'Fresh cream (returned, spoiled)'",
+        "confidence": 0.5
+      },
+      "item_code": "DAI-CRM",
+      "map_confidence": 1.0,
+      "map_method": "alias",
+      "qty": {
+        "value": "-1",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 10: '-1'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "L",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 10: 'L'",
+        "confidence": 0.5
+      },
+      "qty_base": "-1",
+      "rate": {
+        "value": "220.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 10: '220.00'",
+        "confidence": 0.9
+      },
+      "rate_base": "220.00",
+      "gst_pct_printed": {
+        "value": "5",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 10: '5'",
+        "confidence": 0.5
+      },
+      "amount_printed": {
+        "value": "-220.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 10: '-220.00'",
+        "confidence": 0.9
+      }
+    }
+  ],
+  "tax_lines": [
+    {
+      "label": "CGST 2.5%",
+      "amount": {
+        "value": "-5.50",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 12: '-5.50'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "label": "SGST 2.5%",
+      "amount": {
+        "value": "-5.50",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 13: '-5.50'",
+        "confidence": 0.9
+      }
+    }
+  ],
+  "subtotal": {
+    "value": "-220.00",
+    "source": "pdf_text",
+    "validated_by": [
+      "arithmetic"
+    ],
+    "evidence": "row 11: '-220.00'",
+    "confidence": 0.9
+  },
+  "grand_total_printed": {
+    "value": "-231.00",
+    "source": "pdf_text",
+    "validated_by": [
+      "arithmetic"
+    ],
+    "evidence": "row 14: '-231.00'",
+    "confidence": 0.9
+  },
+  "grand_total_computed": "-231.00",
+  "read_gate": {
+    "passed": true,
+    "failed": [],
+    "passed_checks": [
+      "line:1:qty_x_rate",
+      "tax:CGST 2.5%",
+      "tax:SGST 2.5%",
+      "subtotal",
+      "grand_total"
+    ]
+  },
+  "second_reader": {
+    "status": "off",
+    "disagreements": []
+  },
+  "decision": {
+    "billed": "-231.00",
+    "pay_now": "-231.00",
+    "hold": "0.00",
+    "status": "credit",
+    "group": "nothing",
+    "reason": "Credit for 1 L of spoiled fresh cream returned (GRN-507), taken off NDD-4471. You pay Nandi ₹9,619 in total.",
+    "findings": [
+      {
+        "code": "CREDIT_APPLIED",
+        "amount": "-231.00",
+        "line_no": null,
+        "facts": {
+          "qty": "1",
+          "unit": "L",
+          "item": "spoiled fresh cream",
+          "grn": "GRN-507",
+          "against": "NDD-4471",
+          "total": "You pay Nandi ₹9,619 in total."
+        }
+      },
+      {
+        "code": "GSTIN_UNREADABLE",
+        "amount": "0",
+        "line_no": null,
+        "facts": {
+          "gstin": "29AAKFN0000Q1Z0",
+          "mode": "official"
+        }
+      }
+    ],
+    "owner_actions": []
+  }
+}

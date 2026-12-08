@@ -1,0 +1,459 @@
+{
+  "source_file": "SGT-2026-118.pdf",
+  "file_sha256": "43b2c499ea90084989ac5414aa5aabcfe815c9f5578bc69f378853401c23f835",
+  "doc_kind": "pdf",
+  "doc_type": {
+    "value": "invoice",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 3: 'TAX INVOICE No: SGT/2026/118'",
+    "confidence": 0.5
+  },
+  "supplier": {
+    "value": "Shree Ganesh Traders",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 0: 'Shree Ganesh Traders'",
+    "confidence": 0.5
+  },
+  "number": {
+    "value": "SGT/2026/118",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 3: 'SGT/2026/118'",
+    "confidence": 0.5
+  },
+  "date": {
+    "value": "2026-11-25",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 4: '11/25/2026'",
+    "confidence": 0.5
+  },
+  "date_flag": "",
+  "po_ref": {
+    "value": "PO-1104",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 5: 'PO-1104'",
+    "confidence": 0.5
+  },
+  "against_invoice": {
+    "value": null,
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "",
+    "confidence": 0.0
+  },
+  "currency": "INR",
+  "paid_marker": false,
+  "supplier_gstin": {
+    "value": "29AAPFS0000M1Z0",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 2: '29AAPFS0000M1Z0'",
+    "confidence": 0.5
+  },
+  "gstin_valid": false,
+  "lines": [
+    {
+      "no": 1,
+      "description": {
+        "value": "Basmati rice (Classic)",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 10: 'Basmati rice (Classic)'",
+        "confidence": 0.5
+      },
+      "item_code": "DRY-RIC",
+      "map_confidence": 1.0,
+      "map_method": "alias",
+      "qty": {
+        "value": "25",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 10: '25'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "kg",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 10: 'kg'",
+        "confidence": 0.5
+      },
+      "qty_base": "25",
+      "rate": {
+        "value": "110.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 10: '110.00'",
+        "confidence": 0.9
+      },
+      "rate_base": "110.00",
+      "gst_pct_printed": {
+        "value": "5",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 10: '5'",
+        "confidence": 0.5
+      },
+      "amount_printed": {
+        "value": "2750.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 10: '2,750.00'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "no": 2,
+      "description": {
+        "value": "Sunflower oil (refined)",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 11: 'Sunflower oil (refined)'",
+        "confidence": 0.5
+      },
+      "item_code": "DRY-OIL",
+      "map_confidence": 1.0,
+      "map_method": "alias",
+      "qty": {
+        "value": "15",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 11: '15'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "L",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 11: 'L'",
+        "confidence": 0.5
+      },
+      "qty_base": "15",
+      "rate": {
+        "value": "165.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 11: '165.00'",
+        "confidence": 0.9
+      },
+      "rate_base": "165.00",
+      "gst_pct_printed": {
+        "value": "5",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 11: '5'",
+        "confidence": 0.5
+      },
+      "amount_printed": {
+        "value": "2475.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 11: '2,475.00'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "no": 3,
+      "description": {
+        "value": "Sugar",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 12: 'Sugar'",
+        "confidence": 0.5
+      },
+      "item_code": "DRY-SUG",
+      "map_confidence": 1.0,
+      "map_method": "alias",
+      "qty": {
+        "value": "10",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 12: '10'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "kg",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 12: 'kg'",
+        "confidence": 0.5
+      },
+      "qty_base": "10",
+      "rate": {
+        "value": "46.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 12: '46.00'",
+        "confidence": 0.9
+      },
+      "rate_base": "46.00",
+      "gst_pct_printed": {
+        "value": "5",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 12: '5'",
+        "confidence": 0.5
+      },
+      "amount_printed": {
+        "value": "460.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 12: '460.00'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "no": 4,
+      "description": {
+        "value": "Coffee beans (Arabica)",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 13: 'Coffee beans (Arabica)'",
+        "confidence": 0.5
+      },
+      "item_code": "DRY-COF",
+      "map_confidence": 1.0,
+      "map_method": "alias",
+      "qty": {
+        "value": "4",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 13: '4'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "kg",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 13: 'kg'",
+        "confidence": 0.5
+      },
+      "qty_base": "4",
+      "rate": {
+        "value": "900.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 13: '900.00'",
+        "confidence": 0.9
+      },
+      "rate_base": "900.00",
+      "gst_pct_printed": {
+        "value": "5",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 13: '5'",
+        "confidence": 0.5
+      },
+      "amount_printed": {
+        "value": "3600.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 13: '3,600.00'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "no": 5,
+      "description": {
+        "value": "Cardamom (green)",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 14: 'Cardamom (green)'",
+        "confidence": 0.5
+      },
+      "item_code": null,
+      "map_confidence": 0.0,
+      "map_method": "unmapped",
+      "qty": {
+        "value": "0.5",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 14: '0.5'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "kg",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 14: 'kg'",
+        "confidence": 0.5
+      },
+      "qty_base": null,
+      "rate": {
+        "value": "2400.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 14: '2,400.00'",
+        "confidence": 0.9
+      },
+      "rate_base": null,
+      "gst_pct_printed": {
+        "value": "5",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 14: '5'",
+        "confidence": 0.5
+      },
+      "amount_printed": {
+        "value": "1200.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 14: '1,200.00'",
+        "confidence": 0.9
+      }
+    }
+  ],
+  "tax_lines": [
+    {
+      "label": "CGST 2.5%",
+      "amount": {
+        "value": "262.12",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 16: '262.12'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "label": "SGST 2.5%",
+      "amount": {
+        "value": "262.12",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 17: '262.12'",
+        "confidence": 0.9
+      }
+    }
+  ],
+  "subtotal": {
+    "value": "10485.00",
+    "source": "pdf_text",
+    "validated_by": [
+      "arithmetic"
+    ],
+    "evidence": "row 15: '10,485.00'",
+    "confidence": 0.9
+  },
+  "grand_total_printed": {
+    "value": "11009.25",
+    "source": "pdf_text",
+    "validated_by": [
+      "arithmetic"
+    ],
+    "evidence": "row 18: '11,009.25'",
+    "confidence": 0.9
+  },
+  "grand_total_computed": "11009.24",
+  "read_gate": {
+    "passed": true,
+    "failed": [],
+    "passed_checks": [
+      "line:1:qty_x_rate",
+      "line:2:qty_x_rate",
+      "line:3:qty_x_rate",
+      "line:4:qty_x_rate",
+      "line:5:qty_x_rate",
+      "tax:CGST 2.5%",
+      "tax:SGST 2.5%",
+      "subtotal",
+      "grand_total"
+    ]
+  },
+  "second_reader": {
+    "status": "off",
+    "disagreements": []
+  },
+  "decision": {
+    "billed": "11009.25",
+    "pay_now": "9591.75",
+    "hold": "1417.50",
+    "status": "part",
+    "group": "needs_answer",
+    "reason": "Sunflower oil billed at ₹165/L against an agreed ₹155/L: ₹157.50 extra, never owed. Cardamom 0.5 kg (₹1,260) was not on the order; the chef accepted it (GRN-504), so it waits for your OK. Basmati rice, sugar and coffee beans match order PO-1104.",
+    "findings": [
+      {
+        "code": "RATE_ABOVE_PO",
+        "amount": "157.50",
+        "line_no": 2,
+        "facts": {
+          "item": "sunflower oil",
+          "rate_rs": "165.00",
+          "agreed_rs": "155",
+          "unit": "L"
+        }
+      },
+      {
+        "code": "NOT_ON_PO",
+        "amount": "1260.00",
+        "line_no": 5,
+        "facts": {
+          "item": "Cardamom",
+          "qty": "0.5",
+          "unit": "kg",
+          "grn": "GRN-504",
+          "who": "the chef"
+        }
+      },
+      {
+        "code": "GSTIN_UNREADABLE",
+        "amount": "0",
+        "line_no": null,
+        "facts": {
+          "gstin": "29AAPFS0000M1Z0",
+          "mode": "official"
+        }
+      }
+    ],
+    "owner_actions": [
+      {
+        "id": "approve_line",
+        "label": "Approve Cardamom ₹1,260",
+        "amount": "1260.00",
+        "line_no": 5
+      },
+      {
+        "id": "reject_line",
+        "label": "Reject Cardamom",
+        "line_no": 5
+      }
+    ]
+  }
+}

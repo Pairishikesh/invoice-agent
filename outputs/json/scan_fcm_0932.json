@@ -1,0 +1,253 @@
+{
+  "source_file": "scan_fcm_0932.jpg",
+  "file_sha256": "0e5d1fc12c2d830cd829c428d31a5691533fae26af44fd59cf5935a9b42624bf",
+  "doc_kind": "scan",
+  "doc_type": {
+    "value": "invoice",
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "row 3: 'TAX INVOICE No: FCM/0932'",
+    "confidence": 0.5
+  },
+  "supplier": {
+    "value": "FreshCut Meats",
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "row 0: 'FreshCut Meats'",
+    "confidence": 0.5
+  },
+  "number": {
+    "value": "FCM/0932",
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "row 3: 'FCM/0932'",
+    "confidence": 0.5
+  },
+  "date": {
+    "value": "2026-11-24",
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "row 4: '24/11/2026'",
+    "confidence": 0.5
+  },
+  "date_flag": "",
+  "po_ref": {
+    "value": "PO-1103",
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "row 5: 'PO-1103'",
+    "confidence": 0.5
+  },
+  "against_invoice": {
+    "value": null,
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "",
+    "confidence": 0.0
+  },
+  "currency": "INR",
+  "paid_marker": false,
+  "supplier_gstin": {
+    "value": "29AAJFF0000L1ZO",
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "row 2: '29AAJFF0000L1ZO'",
+    "confidence": 0.5
+  },
+  "gstin_valid": false,
+  "lines": [
+    {
+      "no": 1,
+      "description": {
+        "value": "Chicken curry cut",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 8: 'Chicken curry cut'",
+        "confidence": 0.5
+      },
+      "item_code": "MEA-CHK",
+      "map_confidence": 1.0,
+      "map_method": "alias",
+      "qty": {
+        "value": "15",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 8: '15' (score 0.64)",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "kg",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 8: 'kg'",
+        "confidence": 0.5
+      },
+      "qty_base": "15",
+      "rate": {
+        "value": "240.00",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 8: '240.00' (score 0.64)",
+        "confidence": 0.9
+      },
+      "rate_base": "240.00",
+      "gst_pct_printed": {
+        "value": null,
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 8: 'D'",
+        "confidence": 0.0
+      },
+      "amount_printed": {
+        "value": "3600.00",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 8: '3,600.00' (score 0.64)",
+        "confidence": 0.9
+      }
+    },
+    {
+      "no": 2,
+      "description": {
+        "value": "Eggs (tray qf 30)",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 9: 'Eggs (tray qf 30)'",
+        "confidence": 0.5
+      },
+      "item_code": "EGG-EGG",
+      "map_confidence": 1.0,
+      "map_method": "alias",
+      "qty": {
+        "value": "6",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 9: '6'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "tray",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 9: 'tray'",
+        "confidence": 0.5
+      },
+      "qty_base": "180",
+      "rate": {
+        "value": "195.00",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 9: '195.00'",
+        "confidence": 0.9
+      },
+      "rate_base": "6.50",
+      "gst_pct_printed": {
+        "value": "0",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 9: '0'",
+        "confidence": 0.5
+      },
+      "amount_printed": {
+        "value": "1170.00",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 9: '1.170.00'",
+        "confidence": 0.9
+      }
+    }
+  ],
+  "tax_lines": [],
+  "subtotal": {
+    "value": "4770.00",
+    "source": "ocr",
+    "validated_by": [
+      "arithmetic"
+    ],
+    "evidence": "row 10: '4.770.00'",
+    "confidence": 0.9
+  },
+  "grand_total_printed": {
+    "value": "4770.00",
+    "source": "ocr",
+    "validated_by": [
+      "arithmetic"
+    ],
+    "evidence": "row 12: '4,770.00'",
+    "confidence": 0.9
+  },
+  "grand_total_computed": "4770.00",
+  "read_gate": {
+    "passed": false,
+    "failed": [
+      "low_ocr_score:lines[0].qty",
+      "low_ocr_score:lines[0].rate",
+      "low_ocr_score:lines[0].amount"
+    ],
+    "passed_checks": [
+      "line:1:qty_x_rate",
+      "line:2:qty_x_rate",
+      "subtotal",
+      "grand_total"
+    ]
+  },
+  "second_reader": {
+    "status": "off",
+    "disagreements": []
+  },
+  "decision": {
+    "billed": "4770.00",
+    "pay_now": "4332.00",
+    "hold": "438.00",
+    "status": "part",
+    "group": "part",
+    "reason": "Chicken (curry cut) billed 15 kg, but the store weighed 13.5 kg: ₹360, never owed. 12 eggs broken and rejected at the door were still billed: ₹78, never owed.",
+    "findings": [
+      {
+        "code": "QTY_SHORT",
+        "amount": "360.00",
+        "line_no": 1,
+        "facts": {
+          "item": "chicken (curry cut)",
+          "qty": "15",
+          "unit": "kg",
+          "received": "13.5",
+          "verb": "weighed"
+        }
+      },
+      {
+        "code": "QTY_REJECTED",
+        "amount": "78.00",
+        "line_no": 2,
+        "facts": {
+          "short": "12",
+          "item": "eggs",
+          "how": "broken and rejected",
+          "grn": "GRN-503"
+        }
+      },
+      {
+        "code": "GSTIN_UNREADABLE",
+        "amount": "0",
+        "line_no": null,
+        "facts": {
+          "gstin": "29AAJFF0000L1ZO",
+          "mode": "official"
+        }
+      }
+    ],
+    "owner_actions": []
+  }
+}

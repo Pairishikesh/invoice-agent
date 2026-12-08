@@ -1,0 +1,285 @@
+{
+  "source_file": "GB-2688_scan.png",
+  "file_sha256": "7e44f65c86e58ebe8b735b34aa51ee91f021889c7e8491bbe7f1bf81d1bf394e",
+  "doc_kind": "scan",
+  "doc_type": {
+    "value": "invoice",
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "row 3: 'BILL OF SUPPLY No: GB/2688'",
+    "confidence": 0.5
+  },
+  "supplier": {
+    "value": "Green Basket Vegetables",
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "row 0: 'GreenBasket Vegetables'",
+    "confidence": 0.5
+  },
+  "number": {
+    "value": "GB/2688",
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "row 3: 'GB/2688'",
+    "confidence": 0.5
+  },
+  "date": {
+    "value": "2026-11-27",
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "row 4: '27/11/2026'",
+    "confidence": 0.5
+  },
+  "date_flag": "",
+  "po_ref": {
+    "value": "PO-1106",
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "row 5: 'PO-1106'",
+    "confidence": 0.5
+  },
+  "against_invoice": {
+    "value": null,
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "",
+    "confidence": 0.0
+  },
+  "currency": "INR",
+  "paid_marker": false,
+  "supplier_gstin": {
+    "value": null,
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "",
+    "confidence": 0.0
+  },
+  "gstin_valid": null,
+  "lines": [
+    {
+      "no": 1,
+      "description": {
+        "value": "Tomato",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 8: 'Tomato'",
+        "confidence": 0.5
+      },
+      "item_code": "VEG-TOM",
+      "map_confidence": 1.0,
+      "map_method": "alias",
+      "qty": {
+        "value": "15",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 8: '15'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "kg",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 8: 'kg'",
+        "confidence": 0.5
+      },
+      "qty_base": "15",
+      "rate": {
+        "value": "48.00",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 8: '48.00'",
+        "confidence": 0.9
+      },
+      "rate_base": "48.00",
+      "gst_pct_printed": {
+        "value": "0",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 8: '0'",
+        "confidence": 0.5
+      },
+      "amount_printed": {
+        "value": "720.00",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 8: '720.00'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "no": 2,
+      "description": {
+        "value": "Onion",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 9: 'Onion'",
+        "confidence": 0.5
+      },
+      "item_code": "VEG-ONI",
+      "map_confidence": 1.0,
+      "map_method": "alias",
+      "qty": {
+        "value": "20",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 9: '20'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "kg",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 9: 'kg'",
+        "confidence": 0.5
+      },
+      "qty_base": "20",
+      "rate": {
+        "value": "35.00",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 9: '35.00'",
+        "confidence": 0.9
+      },
+      "rate_base": "35.00",
+      "gst_pct_printed": {
+        "value": null,
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "",
+        "confidence": 0.0
+      },
+      "amount_printed": {
+        "value": "700.00",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 9: '700.00'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "no": 3,
+      "description": {
+        "value": "Coriander leaves",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 10: 'Coriander leaves'",
+        "confidence": 0.5
+      },
+      "item_code": "VEG-COR",
+      "map_confidence": 1.0,
+      "map_method": "alias",
+      "qty": {
+        "value": "20",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 10: '20'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "bunch",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 10: 'bunch'",
+        "confidence": 0.5
+      },
+      "qty_base": "20",
+      "rate": {
+        "value": "10.00",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 10: '10.00'",
+        "confidence": 0.9
+      },
+      "rate_base": "10.00",
+      "gst_pct_printed": {
+        "value": null,
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "",
+        "confidence": 0.0
+      },
+      "amount_printed": {
+        "value": "200.00",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 10: '200.00'",
+        "confidence": 0.9
+      }
+    }
+  ],
+  "tax_lines": [],
+  "subtotal": {
+    "value": "1620.00",
+    "source": "ocr",
+    "validated_by": [
+      "arithmetic"
+    ],
+    "evidence": "row 11: '1,620.00'",
+    "confidence": 0.9
+  },
+  "grand_total_printed": {
+    "value": "1620.00",
+    "source": "ocr",
+    "validated_by": [
+      "arithmetic"
+    ],
+    "evidence": "row 12: '1,620.00'",
+    "confidence": 0.9
+  },
+  "grand_total_computed": "1620.00",
+  "read_gate": {
+    "passed": true,
+    "failed": [],
+    "passed_checks": [
+      "line:1:qty_x_rate",
+      "line:2:qty_x_rate",
+      "line:3:qty_x_rate",
+      "subtotal",
+      "grand_total"
+    ]
+  },
+  "second_reader": {
+    "status": "off",
+    "disagreements": []
+  },
+  "decision": {
+    "billed": "1620.00",
+    "pay_now": "1500.00",
+    "hold": "120.00",
+    "status": "part",
+    "group": "part",
+    "reason": "Tomato billed at ₹48/kg against an agreed ₹40/kg: ₹120 extra, never owed. Onion and coriander match order PO-1106.",
+    "findings": [
+      {
+        "code": "RATE_ABOVE_PO",
+        "amount": "120.00",
+        "line_no": 1,
+        "facts": {
+          "item": "tomato",
+          "rate_rs": "48.00",
+          "agreed_rs": "40",
+          "unit": "kg"
+        }
+      }
+    ],
+    "owner_actions": []
+  }
+}

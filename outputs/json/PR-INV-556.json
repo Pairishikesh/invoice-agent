@@ -1,0 +1,321 @@
+{
+  "source_file": "PR-INV-556.pdf",
+  "file_sha256": "5dd6579d759ffcd55ae2d943d35607b783a8055b45866063911c9b4f7e630027",
+  "doc_kind": "pdf",
+  "doc_type": {
+    "value": "invoice",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 3: 'TAX INVOICE No: PR/INV/556'",
+    "confidence": 0.5
+  },
+  "supplier": {
+    "value": "PackRight Supplies",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 0: 'PackRight Supplies'",
+    "confidence": 0.5
+  },
+  "number": {
+    "value": "PR/INV/556",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 3: 'PR/INV/556'",
+    "confidence": 0.5
+  },
+  "date": {
+    "value": "2026-11-25",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 4: '25-Nov-2026'",
+    "confidence": 0.5
+  },
+  "date_flag": "",
+  "po_ref": {
+    "value": "PO-1105",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 5: 'PO-1105'",
+    "confidence": 0.5
+  },
+  "against_invoice": {
+    "value": null,
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "",
+    "confidence": 0.0
+  },
+  "currency": "INR",
+  "paid_marker": false,
+  "supplier_gstin": {
+    "value": "29AAGFP0000R1Z0",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 2: '29AAGFP0000R1Z0'",
+    "confidence": 0.5
+  },
+  "gstin_valid": false,
+  "lines": [
+    {
+      "no": 1,
+      "description": {
+        "value": "Takeaway box 500ml",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 10: 'Takeaway box 500ml'",
+        "confidence": 0.5
+      },
+      "item_code": "PKG-BOX",
+      "map_confidence": 1.0,
+      "map_method": "alias",
+      "qty": {
+        "value": "500",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 10: '500'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "pcs",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 10: 'pcs'",
+        "confidence": 0.5
+      },
+      "qty_base": "500",
+      "rate": {
+        "value": "6.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 10: '6.00'",
+        "confidence": 0.9
+      },
+      "rate_base": "6.00",
+      "gst_pct_printed": {
+        "value": "18",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 10: '18'",
+        "confidence": 0.5
+      },
+      "amount_printed": {
+        "value": "3000.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 10: '3,000.00'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "no": 2,
+      "description": {
+        "value": "Paper cup 250ml",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 11: 'Paper cup 250ml'",
+        "confidence": 0.5
+      },
+      "item_code": "PKG-CUP",
+      "map_confidence": 1.0,
+      "map_method": "alias",
+      "qty": {
+        "value": "1000",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 11: '1000'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "pcs",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 11: 'pcs'",
+        "confidence": 0.5
+      },
+      "qty_base": "1000",
+      "rate": {
+        "value": "1.80",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 11: '1.80'",
+        "confidence": 0.9
+      },
+      "rate_base": "1.80",
+      "gst_pct_printed": {
+        "value": "18",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 11: '18'",
+        "confidence": 0.5
+      },
+      "amount_printed": {
+        "value": "1800.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 11: '1,800.00'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "no": 3,
+      "description": {
+        "value": "Dish wash liquid",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 12: 'Dish wash liquid'",
+        "confidence": 0.5
+      },
+      "item_code": "CLN-DET",
+      "map_confidence": 1.0,
+      "map_method": "alias",
+      "qty": {
+        "value": "5",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 12: '5'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "L",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 12: 'L'",
+        "confidence": 0.5
+      },
+      "qty_base": "5",
+      "rate": {
+        "value": "120.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 12: '120.00'",
+        "confidence": 0.9
+      },
+      "rate_base": "120.00",
+      "gst_pct_printed": {
+        "value": "18",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 12: '18'",
+        "confidence": 0.5
+      },
+      "amount_printed": {
+        "value": "600.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 12: '600.00'",
+        "confidence": 0.9
+      }
+    }
+  ],
+  "tax_lines": [
+    {
+      "label": "CGST 9%",
+      "amount": {
+        "value": "486.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 14: '486.00'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "label": "SGST 9%",
+      "amount": {
+        "value": "486.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 15: '486.00'",
+        "confidence": 0.9
+      }
+    }
+  ],
+  "subtotal": {
+    "value": "5400.00",
+    "source": "pdf_text",
+    "validated_by": [
+      "arithmetic"
+    ],
+    "evidence": "row 13: '5,400.00'",
+    "confidence": 0.9
+  },
+  "grand_total_printed": {
+    "value": "6272.00",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 16: '6,272.00'",
+    "confidence": 0.5
+  },
+  "grand_total_computed": "6372.00",
+  "read_gate": {
+    "passed": false,
+    "failed": [
+      "grand_total_inconsistent"
+    ],
+    "passed_checks": [
+      "line:1:qty_x_rate",
+      "line:2:qty_x_rate",
+      "line:3:qty_x_rate",
+      "tax:CGST 9%",
+      "tax:SGST 9%",
+      "subtotal"
+    ]
+  },
+  "second_reader": {
+    "status": "off",
+    "disagreements": []
+  },
+  "decision": {
+    "billed": "6272.00",
+    "pay_now": "6272.00",
+    "hold": "0.00",
+    "status": "pay",
+    "group": "full",
+    "reason": "All 3 items match order PO-1105 and what arrived (GRN-505). The bill adds up to ₹6,372 but asks for only ₹6,272, so we pay ₹6,272; PackRight may come back for ₹100.",
+    "findings": [
+      {
+        "code": "TOTAL_UNDER",
+        "amount": "0",
+        "line_no": null,
+        "facts": {
+          "printed_rs": "6272.00",
+          "computed_rs": "6372.00",
+          "gap_rs": "100.00",
+          "variant": "",
+          "short_name": "PackRight"
+        }
+      },
+      {
+        "code": "GSTIN_UNREADABLE",
+        "amount": "0",
+        "line_no": null,
+        "facts": {
+          "gstin": "29AAGFP0000R1Z0",
+          "mode": "official"
+        }
+      }
+    ],
+    "owner_actions": []
+  }
+}

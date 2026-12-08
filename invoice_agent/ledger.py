@@ -254,6 +254,11 @@ def _prepare(doc: ExtractedDoc, master: Master) -> list[_Line]:
     return out
 
 
+def prepare_lines(doc: ExtractedDoc, master: Master) -> None:
+    """Fills item_code, map_method, map_confidence and the base-unit quantities on the doc's lines (idempotent)."""
+    _prepare(doc, master)
+
+
 def _static_line_findings(doc: ExtractedDoc, x: _Line, master: Master, as_note: bool) -> bool:
     """Findings a line gets without the ledger. Returns True when the line is held (or noted) by them."""
     ln = x.ln
@@ -392,9 +397,9 @@ def _offered_fields(doc: ExtractedDoc, master: Master) -> set[str]:
     return out
 
 
-def _corrected(doc: ExtractedDoc, approvals: dict, master: Master) -> ExtractedDoc:
-    """A copy of the doc with the person's corrections in place; the caller's doc is never touched.
-    Only a field the bill actually asked about can be corrected."""
+def apply_corrections(doc: ExtractedDoc, approvals: dict, master: Master) -> ExtractedDoc:
+    """A copy of the doc with the person's corrections in place (source "person"); the caller's doc is never touched.
+    Only a field the bill actually asked about can be corrected. Without corrections the same doc comes back."""
     es = [e for e in _latest(_entries(approvals, doc.file_sha256))
           if e.get("action_id") in ("correct_value", "confirm_value") and _entry_path(e)]
     offered = _offered_fields(doc, master) if es else set()
@@ -434,7 +439,7 @@ def _corrected(doc: ExtractedDoc, approvals: dict, master: Master) -> ExtractedD
 
 
 def decide(docs: list[ExtractedDoc], master: Master, register: list[dict], approvals: dict) -> list[Decision]:
-    docs = [_corrected(d, approvals, master) for d in docs]
+    docs = [apply_corrections(d, approvals, master) for d in docs]
     dups = find_duplicates(docs, register)
     by_name = {Path(d.source_file).name: d for d in docs}
     skip = {sha for sha, (kind, _) in dups.items() if kind in ("duplicate", "paid_earlier")}

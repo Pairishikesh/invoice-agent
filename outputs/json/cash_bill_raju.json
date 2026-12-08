@@ -1,0 +1,276 @@
+{
+  "source_file": "cash_bill_raju.jpg",
+  "file_sha256": "40d3b427a391ae0929ab68819a4b532208a5d8996e604d744e57a08c3c7c6a92",
+  "doc_kind": "handwritten",
+  "doc_type": {
+    "value": "cash_bill",
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "",
+    "confidence": 0.5
+  },
+  "supplier": {
+    "value": "Raju Fresh Greens - KR Market",
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "row 0: 'Raju Fresh Greens - KR Market'",
+    "confidence": 0.5
+  },
+  "number": {
+    "value": null,
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "",
+    "confidence": 0.0
+  },
+  "date": {
+    "value": "2026-11-28",
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "row 1: '28/11'",
+    "confidence": 0.5
+  },
+  "date_flag": "year_inferred",
+  "po_ref": {
+    "value": null,
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "",
+    "confidence": 0.0
+  },
+  "against_invoice": {
+    "value": null,
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "",
+    "confidence": 0.0
+  },
+  "currency": "INR",
+  "paid_marker": true,
+  "supplier_gstin": {
+    "value": null,
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "",
+    "confidence": 0.0
+  },
+  "gstin_valid": null,
+  "lines": [
+    {
+      "no": 1,
+      "description": {
+        "value": "Lemon",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 2: 'Lemon'",
+        "confidence": 0.5
+      },
+      "item_code": "VEG-LEM",
+      "map_confidence": 1.0,
+      "map_method": "alias",
+      "qty": {
+        "value": "2",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 2: '2'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "kg",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 2: 'kg'",
+        "confidence": 0.5
+      },
+      "qty_base": "2",
+      "rate": {
+        "value": "120",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 2: '120'",
+        "confidence": 0.9
+      },
+      "rate_base": "120",
+      "gst_pct_printed": {
+        "value": null,
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "",
+        "confidence": 0.0
+      },
+      "amount_printed": {
+        "value": "240",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 2: '240'",
+        "confidence": 0.9
+      }
+    },
+    {
+      "no": 2,
+      "description": {
+        "value": "Pudina",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 3: 'Pudina'",
+        "confidence": 0.5
+      },
+      "item_code": null,
+      "map_confidence": 0.0,
+      "map_method": "unmapped",
+      "qty": {
+        "value": "10",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 3: '10'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "kattu",
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "row 3: 'kattu'",
+        "confidence": 0.5
+      },
+      "qty_base": null,
+      "rate": {
+        "value": "8",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 3: '8'",
+        "confidence": 0.9
+      },
+      "rate_base": null,
+      "gst_pct_printed": {
+        "value": null,
+        "source": "ocr",
+        "validated_by": [],
+        "evidence": "",
+        "confidence": 0.0
+      },
+      "amount_printed": {
+        "value": "80",
+        "source": "ocr",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 3: '80'",
+        "confidence": 0.9
+      }
+    }
+  ],
+  "tax_lines": [],
+  "subtotal": {
+    "value": null,
+    "source": "ocr",
+    "validated_by": [],
+    "evidence": "",
+    "confidence": 0.0
+  },
+  "grand_total_printed": {
+    "value": "320",
+    "source": "ocr",
+    "validated_by": [
+      "arithmetic"
+    ],
+    "evidence": "row 4: '320'",
+    "confidence": 0.9
+  },
+  "grand_total_computed": "320.00",
+  "read_gate": {
+    "passed": false,
+    "failed": [
+      "missing:number"
+    ],
+    "passed_checks": [
+      "line:1:qty_x_rate",
+      "line:2:qty_x_rate",
+      "grand_total"
+    ]
+  },
+  "second_reader": {
+    "status": "off",
+    "disagreements": []
+  },
+  "decision": {
+    "billed": "320.00",
+    "pay_now": "0.00",
+    "hold": "0.00",
+    "status": "paid",
+    "group": "needs_answer",
+    "reason": "Already paid in cash, so there is nothing to pay. There is no order or delivery record for it; please confirm it for your books.",
+    "findings": [
+      {
+        "code": "ALREADY_PAID",
+        "amount": "0",
+        "line_no": null,
+        "facts": {
+          "how": "in cash"
+        }
+      },
+      {
+        "code": "NEEDS_PERSON",
+        "amount": "0",
+        "line_no": null,
+        "facts": {
+          "variant": "",
+          "what": "bill number",
+          "evidence": "",
+          "field": "number"
+        }
+      },
+      {
+        "code": "NO_PO",
+        "amount": "0",
+        "line_no": null,
+        "facts": {
+          "grns": "[]",
+          "delivery": ", and no delivery of it is recorded",
+          "price": "",
+          "choices": "pay ₹320, or keep holding",
+          "variant": "note"
+        }
+      },
+      {
+        "code": "NEW_SUPPLIER",
+        "amount": "0",
+        "line_no": null,
+        "facts": {
+          "supplier": "Raju Fresh Greens - KR Market"
+        }
+      },
+      {
+        "code": "UNMAPPED_ITEM",
+        "amount": "0",
+        "line_no": 2,
+        "facts": {
+          "desc": "Pudina"
+        }
+      },
+      {
+        "code": "UNKNOWN_GST",
+        "amount": "0",
+        "line_no": 2,
+        "facts": {
+          "desc": "Pudina"
+        }
+      }
+    ],
+    "owner_actions": [
+      {
+        "id": "confirm_paid",
+        "label": "Confirm it was paid in cash"
+      }
+    ]
+  }
+}

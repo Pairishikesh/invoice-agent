@@ -1,0 +1,195 @@
+{
+  "source_file": "FCM-0951.pdf",
+  "file_sha256": "9e0e1faee5203c4c802a849e813d16e89e0fdeb212c9873b30a95c5977bc87d4",
+  "doc_kind": "pdf",
+  "doc_type": {
+    "value": "invoice",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 3: 'TAX INVOICE No: FCM/0951'",
+    "confidence": 0.5
+  },
+  "supplier": {
+    "value": "FreshCut Meats",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 0: 'FreshCut Meats'",
+    "confidence": 0.5
+  },
+  "number": {
+    "value": "FCM/0951",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 3: 'FCM/0951'",
+    "confidence": 0.5
+  },
+  "date": {
+    "value": "2026-11-29",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 4: '29/11/2026'",
+    "confidence": 0.5
+  },
+  "date_flag": "",
+  "po_ref": {
+    "value": null,
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "",
+    "confidence": 0.0
+  },
+  "against_invoice": {
+    "value": null,
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "",
+    "confidence": 0.0
+  },
+  "currency": "INR",
+  "paid_marker": false,
+  "supplier_gstin": {
+    "value": "29AAJFF0000L1Z0",
+    "source": "pdf_text",
+    "validated_by": [],
+    "evidence": "row 2: '29AAJFF0000L1Z0'",
+    "confidence": 0.5
+  },
+  "gstin_valid": false,
+  "lines": [
+    {
+      "no": 1,
+      "description": {
+        "value": "Chicken curry cut",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 8: 'Chicken curry cut'",
+        "confidence": 0.5
+      },
+      "item_code": "MEA-CHK",
+      "map_confidence": 1.0,
+      "map_method": "alias",
+      "qty": {
+        "value": "5",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 8: '5'",
+        "confidence": 0.9
+      },
+      "unit": {
+        "value": "kg",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 8: 'kg'",
+        "confidence": 0.5
+      },
+      "qty_base": "5",
+      "rate": {
+        "value": "250.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 8: '250.00'",
+        "confidence": 0.9
+      },
+      "rate_base": "250.00",
+      "gst_pct_printed": {
+        "value": "0",
+        "source": "pdf_text",
+        "validated_by": [],
+        "evidence": "row 8: '0'",
+        "confidence": 0.5
+      },
+      "amount_printed": {
+        "value": "1250.00",
+        "source": "pdf_text",
+        "validated_by": [
+          "arithmetic"
+        ],
+        "evidence": "row 8: '1,250.00'",
+        "confidence": 0.9
+      }
+    }
+  ],
+  "tax_lines": [],
+  "subtotal": {
+    "value": "1250.00",
+    "source": "pdf_text",
+    "validated_by": [
+      "arithmetic"
+    ],
+    "evidence": "row 9: '1,250.00'",
+    "confidence": 0.9
+  },
+  "grand_total_printed": {
+    "value": "1250.00",
+    "source": "pdf_text",
+    "validated_by": [
+      "arithmetic"
+    ],
+    "evidence": "row 11: '1,250.00'",
+    "confidence": 0.9
+  },
+  "grand_total_computed": "1250.00",
+  "read_gate": {
+    "passed": true,
+    "failed": [],
+    "passed_checks": [
+      "line:1:qty_x_rate",
+      "subtotal",
+      "grand_total"
+    ]
+  },
+  "second_reader": {
+    "status": "off",
+    "disagreements": []
+  },
+  "decision": {
+    "billed": "1250.00",
+    "pay_now": "0.00",
+    "hold": "1250.00",
+    "status": "ask",
+    "group": "needs_answer",
+    "reason": "No order was raised, but 5 kg arrived (GRN-508). Billed ₹250/kg; your last agreed price is ₹240/kg. Your call: pay ₹1,250, pay ₹1,200, or keep holding.",
+    "findings": [
+      {
+        "code": "NO_PO",
+        "amount": "1250.00",
+        "line_no": null,
+        "facts": {
+          "grns": "['GRN-508']",
+          "delivery": ", but 5 kg arrived (GRN-508)",
+          "price": " Billed ₹250/kg; your last agreed price is ₹240/kg.",
+          "choices": "pay ₹1,250, pay ₹1,200, or keep holding"
+        }
+      },
+      {
+        "code": "GSTIN_UNREADABLE",
+        "amount": "0",
+        "line_no": null,
+        "facts": {
+          "gstin": "29AAJFF0000L1Z0",
+          "mode": "official"
+        }
+      }
+    ],
+    "owner_actions": [
+      {
+        "id": "pay_billed",
+        "label": "Pay ₹1,250",
+        "amount": "1250.00"
+      },
+      {
+        "id": "pay_last_agreed",
+        "label": "Pay ₹1,200",
+        "amount": "1200.00"
+      },
+      {
+        "id": "keep_holding",
+        "label": "Keep holding"
+      }
+    ]
+  }
+}

@@ -59,10 +59,11 @@ li{margin-bottom:2pt}
   <p class="lede">A model reads; plain code checks and does the money. Claude Haiku reads every bill and gives a confidence for each value; a free local read (the PDF text layer, or OCR for images) cross-checks it, so the confidence used comes from evidence, not from the model. Plain code then checks every line against the purchase order, the goods received and the item master. Anything the system cannot be sure of goes to a person instead of being guessed.</p>
 
   <div class="run">
-    <span><b>Run:</b> <code>python -m invoice_agent data</code></span>
-    <span><b>Demo:</b> <code>python -m invoice_agent data --ui</code></span>
-    <span><b>Tests:</b> 257 passing, about 90 s</span>
+    <span><b>Run:</b> <code>python -m invoice_agent data --gstin-check shape</code></span>
+    <span><b>Demo:</b> the same command plus <code>--ui</code></span>
     <span><b>Outputs:</b> <code>outputs/</code>: JSON per bill, payment run, review queue, drafts</span>
+    <span><b>Why shape:</b> the sample GSTINs fail the official checksum; money is the same either way</span>
+    <span style="grid-column:1/-1"><b>Tests:</b> <code>python -m pytest</code>, 257 pass in about 90 s, among them unit conversion <code>test_butter_pack_to_kg</code>, rate check <code>test_rate_check_oil</code>, duplicates <code>test_photo_is_duplicate_of_pdf</code></span>
   </div>
 
   <div id="diagram"><img src="pipeline.svg" alt="Pipeline: bills are read locally, read again by Haiku, checked by plain code, and questions go to a person"></div>

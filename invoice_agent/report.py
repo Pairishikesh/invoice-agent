@@ -140,10 +140,12 @@ def review_rows(docs: list[ExtractedDoc], decisions: list[Decision], unreadable=
             if path not in covered:
                 covered.add(path)
                 ev = _evidence_of(doc, path)
-                add("second_reader_disagreement", path, f"The two reads differ{ev}; noted for review.", False)
+                add("reader_disagreement", path, f"The two reads differ{ev}; noted for review.", False)
         for f in d.findings:
             if f.code == "GSTIN_UNREADABLE":
                 add("GSTIN_UNREADABLE", "supplier_gstin", reason_for(f), False)
+            elif f.code == "TOTAL_UNDER":  # nothing held, but the owner should know the bill does not add up
+                add("TOTAL_UNDER", "grand_total", reason_for(f), False)
         if doc.date_flag in ("year_inferred", "ambiguous"):
             add(doc.date_flag, "date", {
                 "year_inferred": "The bill has no year; the year was taken from the order and delivery dates.",
@@ -156,7 +158,7 @@ def review_rows(docs: list[ExtractedDoc], decisions: list[Decision], unreadable=
                     continue
                 fobj = field_at(doc, path)
                 if fobj is not None and fobj.source == "model":  # the code is reused for the second reader's doubt
-                    add("low_ocr_score", path, "The second reader was not sure of this value, and nothing confirms it.",
+                    add("low_ocr_score", path, "Haiku was not sure of this value, and nothing confirms it.",
                         False)
                     continue
                 ok = fobj is not None and "arithmetic" in fobj.validated_by
@@ -180,7 +182,7 @@ def field_at(doc: ExtractedDoc, path: str):
 def _evidence_of(doc: ExtractedDoc, path: str) -> str:
     f = field_at(doc, path)
     e = split_evidence(f.evidence) if isinstance(f, Field) else None
-    return f": local read '{e[0]}', second reader '{e[2]}'" if e else ""
+    return f": local read '{e[0]}', Haiku '{e[2]}'" if e else ""
 
 
 def write_review_queue(res, out_dir: Path) -> int:

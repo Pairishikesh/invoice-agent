@@ -315,14 +315,14 @@ def create_app(data_dir: Path, out_dir: Path, second_reader: bool, *, state_dir:
 
     def banner(status: str) -> str:
         if status == "on":
-            return ("Second reader on: Claude Haiku reads every bill first, and the local read checks each value; "
+            return ("Haiku on: Claude Haiku reads every bill first, and the local read checks each value; "
                     "values they disagree on go to a person.")
         if status == "failed":
-            return ("Second reader failed: the model call did not work, so only the local reads are used. "
+            return ("Haiku failed: the model call did not work, so only the local reads are used. "
                     "It is tried again on the next run.")
         if second_reader is False and os.environ.get("ANTHROPIC_API_KEY"):
-            return "Second reader off: the app was started with --no-second-reader"
-        return "Second reader off: set ANTHROPIC_API_KEY to turn it on"
+            return "Haiku off: the app was started with --no-haiku"
+        return "Haiku off: set ANTHROPIC_API_KEY to turn it on"
 
     def render(request: Request, name: str, res: pipeline.RunResult, status_code: int = 200, **ctx):
         note = notes.pop(request.query_params.get("note", ""), None)

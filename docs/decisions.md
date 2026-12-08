@@ -40,3 +40,5 @@ Who decided what while this was built. Rishikesh B Pai made the design decisions
 | Confirming an unknown order number clears the question but keeps the bill held. | One answer that changes nothing on that bill. |
 | The scanned-PDF test helper pins Pillow. | One extra pinned line. |
 | A line's GST rate is not held when Haiku reads it differently: pay uses the item list's rate, which the brief says is correct. | A misread rate on the bill is not raised; it never changes the amount paid. |
+| A bill that asks for less than its lines add up to is paid at the lower figure and listed in the review queue, with no money held (reviewer feedback, 2026-12-08). | One extra review row per such bill. |
+| Haiku is called "Haiku" everywhere a person reads it: `--no-haiku` and `eval --haiku`, with the old `second-reader` flags kept as aliases. Internal names and the JSON key stay `second_reader`. | None. |

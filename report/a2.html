@@ -63,7 +63,7 @@ li{margin-bottom:2pt}
     <span style="grid-column:1/-1"><b>Run:</b> <code>python -m invoice_agent data --gstin-check shape</code> (the sample GSTINs fail the official checksum; money is the same either way)</span>
     <span><b>Demo:</b> the same command plus <code>--ui</code></span>
     <span><b>Outputs:</b> <code>outputs/</code>: JSON per bill, payment run, review queue, drafts</span>
-    <span style="grid-column:1/-1"><b>Tests:</b> <code>python -m pytest</code>, 257 pass in about 90 s, among them unit conversion <code>test_butter_pack_to_kg</code>, rate check <code>test_rate_check_oil</code>, duplicates <code>test_photo_is_duplicate_of_pdf</code></span>
+    <span style="grid-column:1/-1"><b>Tests:</b> <code>python -m pytest</code>, 258 pass in about 90 s, among them unit conversion <code>test_butter_pack_to_kg</code>, rate check <code>test_rate_check_oil</code>, duplicates <code>test_photo_is_duplicate_of_pdf</code></span>
   </div>
 
   <div id="diagram"><img src="pipeline.svg" alt="Pipeline: bills are read locally, read again by Haiku, checked by plain code, and questions go to a person"></div>
@@ -77,7 +77,7 @@ li{margin-bottom:2pt}
       <tr><td>GB/2688 scan</td><td>Green Basket</td><td class="r">1,620.00</td><td class="r pay">1,500.00</td><td class="r hold">120.00</td><td>Tomato billed at ₹48/kg against an agreed ₹40/kg: ₹120 extra, never owed.</td></tr>
       <tr><td>NDD-4471</td><td>Nandi Dairy</td><td class="r">10,120.40</td><td class="r pay">9,850.00</td><td class="r hold">270.40</td><td>Butter charged 18% GST; the item list says 5%: ₹270.40 extra, never owed.</td></tr>
       <tr><td>NDD-CN-212</td><td>Nandi Dairy</td><td class="r">−231.00</td><td class="r pay">−231.00</td><td class="r">0.00</td><td>Credit for 1 L spoiled cream (GRN-507), taken off NDD-4471. Taken once, even on re-runs.</td></tr>
-      <tr><td>PR/INV/556</td><td>PackRight</td><td class="r">6,272.00</td><td class="r pay">6,272.00</td><td class="r">0.00</td><td>Lines add up to ₹6,372 but the bill asks ₹6,272: we pay the lower figure.</td></tr>
+      <tr><td>PR/INV/556</td><td>PackRight</td><td class="r">6,272.00</td><td class="r pay">6,272.00</td><td class="r">0.00</td><td>Lines add up to ₹6,372, the bill asks ₹6,272: we pay ₹6,272 and flag that PackRight may ask for ₹100.</td></tr>
       <tr><td>FCM/0932 scan</td><td>FreshCut Meats</td><td class="r">4,770.00</td><td class="r pay">4,332.00</td><td class="r hold">438.00</td><td>15 kg chicken billed, 13.5 kg weighed in: ₹360. 12 broken eggs rejected at the door still billed: ₹78.</td></tr>
       <tr><td>FCM/0951</td><td>FreshCut Meats</td><td class="r">1,250.00</td><td class="r">0.00</td><td class="r hold">1,250.00</td><td>No order raised, but 5 kg arrived (GRN-508); ₹250/kg vs last agreed ₹240/kg. Owner's call.</td></tr>
       <tr><td>SGT/2026/118</td><td>Shree Ganesh</td><td class="r">11,009.25</td><td class="r pay">9,591.75</td><td class="r hold">1,417.50</td><td>Oil ₹165/L vs agreed ₹155/L: ₹157.50. Cardamom (₹1,260) not on the order; waits for the owner.</td></tr>
@@ -85,7 +85,7 @@ li{margin-bottom:2pt}
       <tr class="total"><td colspan="2">Total (duplicate and cash bill left out)</td><td class="r">₹37,385.65</td><td class="r pay">₹33,889.75</td><td class="r hold">₹3,495.90</td><td></td></tr>
     </tbody>
   </table>
-  <div class="callout">Against the expected run: <b>₹0 paid that should have been held, ₹0 held that should have been paid.</b> The printed total is never trusted: pay = the lower of what the checked lines earn and what the bill asks for.</div>
+  <div class="callout">Against our expected run: <b>₹0 paid that should have been held, ₹0 held that should have been paid.</b> The printed total is never trusted: pay = the lower of what the checked lines earn and what the bill asks for.</div>
 </section>
 
 <!-- ================= PAGE 2 ================= -->
@@ -97,7 +97,7 @@ li{margin-bottom:2pt}
       <p><b>The store manager</b> gets reading questions: a low-confidence value, a line where qty × rate ≠ amount, a disagreement between the two readers. He confirms the figure or types the right one.</p>
     </div>
     <div>
-      <p><b>Never guessed:</b> an item code, a quantity, a rate, a date, a bill number, or whether two bills are the same. A missing value stays missing and holds only the money it affects.</p>
+      <p><b>Never guessed:</b> an item code, a quantity, a rate, a date, a bill number, or whether two bills are the same. A missing value stays missing and holds only the money it affects. <b>One field is filled in:</b> a blank GST % cell takes the item master's rate, because the brief says the master is correct; it can lower a payment, never raise it.</p>
       <p><b>Answers are safe to give:</b> only options the app offered count, an amount can never exceed the one offered, and an answer that changes nothing keeps the question open. Payments are recorded only with <code>--commit-payments</code>, so a re-run never pays a bill or takes a credit twice.</p>
     </div>
   </div>
@@ -115,7 +115,8 @@ li{margin-bottom:2pt}
           <tr class="total"><td>All</td><td class="r">10</td><td class="r">327 / 327</td><td class="r">96.0%</td></tr>
         </tbody>
       </table>
-      <p class="muted" style="margin-top:4pt">"Local only" is the run with no API key. Money is right in both: ₹0 paid wrongly, ₹0 held wrongly. Reproduce with <code>python eval/accuracy.py --second-reader on|off</code>. Ten bills is a small sample: the scan and photo rows rest on three files.</p>
+      <p class="muted" style="margin-top:4pt">"Local only" is the run with no API key. Money is right in both: ₹0 paid wrongly, ₹0 held wrongly. Reproduce with <code>python eval/accuracy.py --haiku on|off</code>. Ten bills is a small sample: the scan and photo rows rest on three files.</p>
+      <p class="muted">Who marked it: Claude drafted the truth file from the documents and I checked every value by hand; the expected payment run is also ours, so "₹0 wrong" checks our reading of the brief, not an independent key. The handwritten bill is a clean handwriting-style font on a straight page, which is why local OCR reads it perfectly; real handwriting will not.</p>
     </div>
     <div>
       <p><b>Haiku first: no errors.</b> <b>Local only: 5 from the model (OCR), all on the two scans:</b> a GSTIN read with the letter O for a zero, "tray qf 30" for "tray of 30", and three GST % cells left blank. None changes money: the GSTIN check treats O/0 as a known OCR confusion, and a blank GST cell takes the item master's rate, which the brief says is correct.</p>
@@ -130,6 +131,7 @@ li{margin-bottom:2pt}
     <tbody>
       <tr><td>Read every bill (primary)</td><td>Claude Haiku 5.5: a value and a confidence per field</td><td>Reads layouts the local reader has never seen. I made it primary after testing my own grocery bill: the local reader took the page header as the supplier and found no lines; Haiku read it all.</td></tr>
       <tr><td>Cross-check, and fallback with no key</td><td>pypdf text layer; RapidOCR (local, ONNX)</td><td>Free and private. Agreement makes a value high-confidence; a disagreement goes to a person. Haiku's own rating can only lower a value, never raise it.</td></tr>
+      <tr><td>Where bills go</td><td>Anthropic API, only with a key</td><td>My live runs went through RapidRouter, a third-party router, so these synthetic bills passed through it. A real outlet calls Anthropic directly under the company's agreement; with no key, nothing leaves the machine.</td></tr>
       <tr><td>Arithmetic, GST, units</td><td>Plain code, Decimal money</td><td>Must be exact and explainable; an LLM asked "is this right?" is the weak answer the brief names.</td></tr>
       <tr><td>Item mapping</td><td>Aliases, then close match ≥ 90 with numbers equal</td><td>Deterministic and testable; a near miss goes to a person, never to a guessed code.</td></tr>
       <tr><td>Matching, duplicates, pay/hold</td><td>Plain code: running ledger per order line</td><td>Same goods never paid twice across bills and runs; every rupee held has a reason.</td></tr>

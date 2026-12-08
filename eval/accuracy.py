@@ -1,6 +1,6 @@
 """Accuracy of the reads against eval/truth.json, and of the money against spec §5.4's expected run.
 
-    python eval/accuracy.py [--second-reader on|off] [--gstin-check official|shape]
+    python eval/accuracy.py [--haiku on|off] [--gstin-check official|shape]
 
 Runs the pipeline into a temporary folder with an empty state folder (no approvals, empty paid register),
 so it never writes to state/ or touches the committed outputs except outputs/accuracy.md.
@@ -213,7 +213,7 @@ def report(res: RunResult, gstin_mode: str) -> str:
     total_ok = sum(v["correct"] for v in bk.values())
     total = sum(v["total"] for v in bk.values())
     L = ["# Accuracy report", "",
-         f"Second reader: {res.second_reader}. GSTIN check: {gstin_mode}. No approvals, empty paid register.",
+         f"Haiku read: {res.second_reader}. GSTIN check: {gstin_mode}. No approvals, empty paid register.",
          "Truth file: eval/truth.json, " + load_truth()["checked_by"] + ".", "",
          "## Money (against the expected run in the design, §5.4)", "",
          f"- Paid that should not have been: {fmt_inr(m['wrongly_paid'])}",
@@ -227,7 +227,7 @@ def report(res: RunResult, gstin_mode: str) -> str:
     L.append(f"| all | {sum(v['files'] for v in bk.values())} | {total_ok} | {total} | "
              f"{round(100 * total_ok / total, 1)}% |")
     L += ["", "## Wrong fields", "",
-          "`reader`: the text the reader produced (OCR, or the model when the second reader is on) is wrong. "
+          "`reader`: the text the reader produced (OCR, or Haiku when it is on) is wrong. "
           "`rule`: that text was right, but a parsing, mapping or conversion rule lost or changed the value. "
           "PDFs are read from their text layer, which is exact, so every PDF error is a rule error.", ""]
     if not wrong:
@@ -243,7 +243,7 @@ def report(res: RunResult, gstin_mode: str) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Accuracy of the invoice agent against eval/truth.json")
-    ap.add_argument("--second-reader", choices=["on", "off"], default="on")
+    ap.add_argument("--haiku", "--second-reader", dest="second_reader", choices=["on", "off"], default="on")
     ap.add_argument("--gstin-check", choices=["official", "shape"], default="shape")
     a = ap.parse_args(argv)
     config.GSTIN_MODE = a.gstin_check

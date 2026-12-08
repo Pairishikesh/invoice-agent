@@ -29,7 +29,7 @@ def test_cli_writes_outputs(first, tmp_path):
                        capture_output=True, text=True, cwd=ROOT)
     assert r.returncode == 0, r.stderr
     assert "33,889.75" in r.stdout and "37,385.65" in r.stdout
-    assert "second reader" in r.stdout.lower() and "off" in r.stdout
+    assert "haiku read" in r.stdout.lower() and "off" in r.stdout
     assert len(list((tmp_path / "json").glob("*.json"))) == 10
     assert "FreshCut" in (tmp_path / "whatsapp_drafts.md").read_text(encoding="utf-8")
 

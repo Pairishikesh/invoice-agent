@@ -32,7 +32,7 @@ Run every command from the repo root. One command reads every bill in `data/invo
 python -m invoice_agent data --gstin-check shape
 ```
 
-It prints the totals: pay now ₹33,889.75, hold ₹3,495.90. The committed `outputs/` were made with this command plus `--no-second-reader`, with no approvals and an empty paid register.
+It prints the totals: pay now ₹33,889.75, hold ₹3,495.90. The committed `outputs/` were made with this command plus `--no-haiku`, with no approvals and an empty paid register.
 
 The demo web app runs the same pipeline and shows it at http://127.0.0.1:8000 (Ctrl+C stops it):
 
@@ -41,7 +41,7 @@ python -m invoice_agent data --gstin-check shape --ui
 ```
 
 Other flags:
-- `--no-second-reader` skips the model read even when a key is set.
+- `--no-haiku` skips the Haiku read even when a key is set (`--no-second-reader` still works).
 - `--commit-payments` records what this run pays in `state/paid_register.csv` (one row per bill, and a credit note taken as a negative row), so a later run will not pay it again. Without it every run is a dry run.
 - `--out FOLDER` writes somewhere other than `outputs/`.
 
@@ -58,7 +58,7 @@ The payment run then reads billed = paid earlier + pay now + hold.
 
 The agent never guesses. What it cannot settle goes to a person, and the money waits:
 - the owner decides on authority: a bill with no order (pay it, pay the last agreed price, or keep holding), an item that was not on the order, a suspected duplicate, a supplier whose tax ID changed, and confirming that a cash bill was paid;
-- the store manager checks reads: a field read with low confidence, a field the second reader disputes, a line whose figures do not multiply out, a subtotal or tax line that does not add up. Each question has a confirm and a correct answer, and either one changes the bill on the next run;
+- the store manager checks reads: a field read with low confidence, a field where Haiku and the local read disagree, a line whose figures do not multiply out, a subtotal or tax line that does not add up. Each question has a confirm and a correct answer, and either one changes the bill on the next run;
 - never guessed: a missing or unreadable bill number, date, supplier or total; a date that could be day/month or month/day; an item that is not in the item list; a unit that cannot be converted. Each one holds the money it covers until someone answers.
 
 `whatsapp_drafts.md` holds the questions as messages, split by who should answer them.
@@ -112,7 +112,7 @@ The owner's answers go in `state/approvals.json` (the web app writes it). The ne
 python -m pytest -q
 ```
 
-The suite takes about 2 minutes, mostly OCR. It covers unit conversion, the rate check, duplicate detection, the credit note, the second reader's comparison, the web app, and an end-to-end check that the payment run for the 10 bills matches the expected figures.
+The suite takes about 2 minutes, mostly OCR. It covers unit conversion, the rate check, duplicate detection, the credit note, the comparison of Haiku's read with the local read, the web app, and an end-to-end check that the payment run for the 10 bills matches the expected figures.
 
 ## Accuracy
 
@@ -125,16 +125,17 @@ This compares a fresh run with `eval/truth.json` (the true value of every field 
 - field accuracy by document kind (PDF, scan, photo, handwritten);
 - every wrong field, tagged `reader` (the OCR or model text was wrong) or `rule` (the text was right, and a parsing, mapping or conversion rule got the value wrong).
 
-It runs the pipeline in a temporary folder with no approvals and never writes to `state/`. `--second-reader off` skips the model.
+It runs the pipeline in a temporary folder with no approvals and never writes to `state/`. `--haiku off` skips Haiku.
 
 ## Design
 
-Plain code does every calculation, match and pay/hold decision; a model is only ever a second reader. PDFs are read from their text layer and images with local OCR, then parsed into one schema. A read gate checks each bill's own arithmetic, and a field it cannot confirm goes to a person instead of being guessed. Items are mapped to the item master by alias, then by the order (a line on the order the bill names with the same supplier, quantity, unit and rate, which is how "Aloo" becomes potato), then by fuzzy match; the reason names every mapping that was not an exact alias. A running ledger keyed by supplier, order and item compares each line with what was ordered and what the store accepted, in base units, and applies the rate, GST, quantity, duplicate, credit-note and no-order rules in a fixed order. Each finding holds only its own rupees, so a bill with one overcharge is paid in part. All money is Decimal. The full design, including the rule order and the expected payment run, is in [docs/design.md](docs/design.md).
+Plain code does every calculation, match and pay/hold decision; a model only reads. When a key is set, Claude Haiku reads every bill first and gives a confidence per value; the local read (PDF text layer, or local OCR for images) cross-checks it, and the confidence used comes from that evidence, not from the model. With no key the local read is used alone. A read gate checks each bill's own arithmetic, and a field it cannot confirm goes to a person instead of being guessed. Items are mapped to the item master by alias, then by the order (a line on the order the bill names with the same supplier, quantity, unit and rate, which is how "Aloo" becomes potato), then by fuzzy match; the reason names every mapping that was not an exact alias. A running ledger keyed by supplier, order and item compares each line with what was ordered and what the store accepted, in base units, and applies the rate, GST, quantity, duplicate, credit-note and no-order rules in a fixed order. Each finding holds only its own rupees, so a bill with one overcharge is paid in part. All money is Decimal. The full design, including the rule order and the expected payment run, is in [docs/design.md](docs/design.md).
 
 ## Known limits
 
 - None of the sample GSTINs pass the official GSTIN checksum, so the demo and the submission run use `--gstin-check shape`, which checks only the format. The money is the same in both modes; the default official mode adds a review note to each bill that prints a GSTIN.
 - Shape mode can hide an O/0 misread in a GSTIN: where the format allows a letter or a digit, both pass, and the supplier check treats O and 0 as the same character. The official checksum would catch it.
-- Handwriting is the weakest input. The one handwritten cash bill reads correctly, but local OCR will misread other handwriting more often than print; such fields go to the review queue.
-- `eval/truth.json` was built by Claude from the documents and is waiting for the candidate's hand-check.
-- The second reader's live API call has not been exercised in this environment (no key was set). Its comparison logic is tested with simulated model answers.
+- Handwriting is the weakest input. The one handwritten cash bill reads correctly because it is set in a clean handwriting-style font on a straight page; real handwriting will be misread more often, and such fields go to the review queue.
+- `eval/truth.json` was built by Claude from the documents and hand-checked by the candidate, and the expected payment run in `docs/design.md` was also written by us. So "₹0 wrong" is checked against our own reading of the brief, not an independent answer key.
+- The live Haiku runs were made through RapidRouter, a third-party API router, so these synthetic bills passed through a third party. A real deployment calls Anthropic's API directly under the company's own agreement; with no key, nothing leaves the machine. The tests use simulated model answers and need no key.
+- One field is filled in rather than asked: a blank GST % cell takes the item master's rate, because the brief says the master is correct. It can lower what is paid, never raise it.

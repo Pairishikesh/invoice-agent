@@ -193,7 +193,7 @@ def test_upload_page_form_goes_to_the_bill(client, paths):
 def test_second_reader_banner_on_every_page(client):
     sha = sha_of("NDD-4471.pdf")
     for u in ("/", "/upload", f"/bills/{sha}"):
-        assert "Second reader off: set ANTHROPIC_API_KEY to turn it on" in client.get(u).text
+        assert "Haiku off: set ANTHROPIC_API_KEY to turn it on" in client.get(u).text
 
 
 def test_run_page_groups_and_review_list(client):

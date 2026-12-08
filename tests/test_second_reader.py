@@ -378,9 +378,9 @@ def test_review_rows_word_the_second_readers_doubt_and_both_reads(all_docs, m):
     d = compare(doc, md)
     rows = {(r[3], r[4]): r[5] for r in review_rows([d], decide([d], m, [], {}), [])}
     assert rows[("low_ocr_score", "supplier_gstin")] == \
-        "The second reader was not sure of this value, and nothing confirms it."
-    assert rows[("second_reader_disagreement", "subtotal")] == \
-        "The two reads differ: local read '10485.00', second reader '1.00'; noted for review."
+        "Haiku was not sure of this value, and nothing confirms it."
+    assert rows[("reader_disagreement", "subtotal")] == \
+        "The two reads differ: local read '10485.00', Haiku '1.00'; noted for review."
 
 
 def test_haiku_only_line_that_does_not_multiply_out_is_asked_once(all_docs, m):
@@ -524,4 +524,4 @@ def test_lines_count_answer_says_it_accepts_haikus_lines(docs, m):
     md = model_dict_from(docs["GB-2611"])
     md["lines"].pop()
     d = compare(docs["GB-2611"], md)
-    assert person_answers(d, "lines.count")[0]["label"] == f"Accept the second reader's {len(d.lines)} lines"
+    assert person_answers(d, "lines.count")[0]["label"] == f"Accept Haiku's {len(d.lines)} lines"

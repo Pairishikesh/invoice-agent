@@ -1,6 +1,6 @@
 # Accuracy report
 
-Second reader: off. GSTIN check: shape. No approvals, empty paid register.
+Haiku read: off. GSTIN check: shape. No approvals, empty paid register.
 Truth file: eval/truth.json, built by Claude from the documents; hand-checked by Rishikesh B Pai on 2026-12-08.
 
 ## Money (against the expected run in the design, §5.4)
@@ -20,7 +20,7 @@ Truth file: eval/truth.json, built by Claude from the documents; hand-checked by
 
 ## Wrong fields
 
-`reader`: the text the reader produced (OCR, or the model when the second reader is on) is wrong. `rule`: that text was right, but a parsing, mapping or conversion rule lost or changed the value. PDFs are read from their text layer, which is exact, so every PDF error is a rule error.
+`reader`: the text the reader produced (OCR, or Haiku when it is on) is wrong. `rule`: that text was right, but a parsing, mapping or conversion rule lost or changed the value. PDFs are read from their text layer, which is exact, so every PDF error is a rule error.
 
 | File | Kind | Field | Truth | Read | Tag |
 |---|---|---|---|---|---|

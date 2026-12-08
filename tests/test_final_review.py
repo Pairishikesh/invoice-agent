@@ -335,3 +335,11 @@ def test_model_gstin_keeps_only_the_id():
     from invoice_agent.second_reader import _gstin, _same
     assert _gstin("29AAPFS0000M1Z0 (sample)") == "29AAPFS0000M1Z0"
     assert _same("gstin", "29AAPFS0000M1Z0", "29aapfs0000m1z0 (sample)")
+
+
+def test_bill_asking_less_than_its_lines_is_in_the_review_queue_without_a_hold(all_docs, m):
+    from invoice_agent.report import review_rows
+    ds = list(all_docs.values())
+    decs = decide(ds, m, [], {})
+    rows = [r for r in review_rows(ds, decs) if r[0] == "PR-INV-556.pdf" and r[3] == "TOTAL_UNDER"]
+    assert len(rows) == 1 and rows[0][6] == "no" and "may come back for ₹100" in rows[0][5]

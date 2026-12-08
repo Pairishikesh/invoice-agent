@@ -24,7 +24,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, default=config.ROOT / "outputs")
     ap.add_argument("--ui", action="store_true", help="start the web app")
     ap.add_argument("--commit-payments", action="store_true", help="record paid bills in state/paid_register.csv")
-    ap.add_argument("--no-second-reader", action="store_true")
+    ap.add_argument("--no-haiku", "--no-second-reader", dest="no_second_reader", action="store_true")
     ap.add_argument("--gstin-check", choices=["official", "shape"], default="official")
     ap.add_argument("--port", type=int, default=8000)
     a = ap.parse_args(argv)
@@ -48,7 +48,7 @@ def main(argv=None) -> int:
         return 2
     t = res.totals
     need = sum(1 for d in res.decisions if d.group == "needs_answer")
-    why = {"off": " (--no-second-reader)" if a.no_second_reader else
+    why = {"off": " (--no-haiku)" if a.no_second_reader else
            ("" if os.environ.get("ANTHROPIC_API_KEY") else " (no ANTHROPIC_API_KEY)"),
            "failed": " (the model call failed; local reads used)", "on": ""}[res.second_reader]
     out = [f"Invoice agent: {len(res.decisions)} bills read from {a.data / 'invoices'}",
@@ -58,7 +58,7 @@ def main(argv=None) -> int:
            *([f"  Paid earlier:     {fmt_inr(t['paid_before'])} (in earlier committed runs)"] if t.get("paid_before") else []),
            f"  Need an answer:   {need} bill{'s' if need != 1 else ''} (see whatsapp_drafts.md)",
            f"  Review queue:     {res.review_count} items (review_queue.csv)",
-           f"  Second reader:    {res.second_reader}{why}"]
+           f"  Haiku read:       {res.second_reader}{why}"]
     if res.unreadable:
         out.append(f"  NOT READ:         {', '.join(n for n, _ in res.unreadable)} (see review_queue.csv)")
     out.append(f"  GSTIN check:      {config.GSTIN_MODE}")

@@ -151,7 +151,7 @@ def person_answers(doc: ExtractedDoc, path: str, what: str = "") -> list[dict]:
     answers sharing a "question" settle the same question, so one of them is enough."""
     if path == "lines.count":  # the only answer is to accept the line list in use: Haiku's when it read any
         haiku = any(ln.qty.source == "model" or ln.description.source == "model" for ln in doc.lines)
-        label = f"Accept the second reader's {len(doc.lines)} lines" if haiku else "Accept the lines as read"
+        label = f"Accept Haiku's {len(doc.lines)} lines" if haiku else "Accept the lines as read"
         return [{"id": "confirm_value", "label": label, "field": path}]
     if path == "totals":
         return [{"id": "confirm_value", "label": "The subtotal and tax lines are right as read", "field": path,

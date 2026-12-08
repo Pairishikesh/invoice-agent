@@ -43,6 +43,7 @@
     <div>
       <div class="who">{% if r.sha256 %}<a href="/bills/{{ r.sha256 }}">{{ r.supplier or r.document }}</a>{% else %}{{ r.supplier or r.document }}{% endif %} <span class="num">{{ r.number or r.document }}</span></div>
       <div class="why">{% if r.field and r.kind in ('low_ocr_score', 'second_reader_disagreement') %}{{ r.field_label|capitalize }}: {% endif %}{{ r.detail }}</div>
+      {% if r.needs_check %}<div class="why">{{ r.needs_check }}</div>{% endif %}
     </div>
     <div class="money">
       {% if r.info_only %}<span class="tag">Information only</span>

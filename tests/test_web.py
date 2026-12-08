@@ -234,3 +234,28 @@ def test_held_credit_note_is_never_a_bare_negative(client, paths, monkeypatch):
     i = page.index("NDD-CN-212")
     row = page[i:i + 1500]
     assert "credit not yet taken" in row and "−₹231.00" not in row
+
+
+def test_person_field_the_ledger_does_not_offer_has_no_button_and_is_refused(client, paths, monkeypatch):
+    """A NEEDS_PERSON field outside ledger.offered_fields would be ignored by apply_corrections: no button, 400."""
+    from invoice_agent.web import app as web
+    monkeypatch.setattr(web, "offered_fields", lambda doc, master: set())
+    sha = sha_of("cash_bill_raju.jpg")
+    page = client.get("/").text
+    i = page.index('id="g-review"')
+    assert 'name="action_id" value="correct_value"' not in page[i:]
+    assert "Needs a check; re-scan or fix the bill." in page[i:]
+    bill = client.get(f"/bills/{sha}").text
+    assert 'value="correct_value"' not in bill and "Needs a check; re-scan or fix the bill." in bill
+    for aid in ("correct_value", "confirm_value"):
+        r = client.post("/api/approvals", json={"sha256": sha, "action_id": aid, "field": "number", "value": "R-17"})
+        assert r.status_code == 400 and "not offered" in r.json()["error"]
+    r = client.post("/answers", data={"sha256": sha, "action_id": "correct_value", "field": "number",
+                                      "value": "R-17", "page": "run"})
+    assert "not offered" in r.text and "Corrected" not in r.text
+    assert not (paths / "state" / "approvals.json").exists()
+
+
+def test_offered_person_field_still_has_its_buttons(client):
+    page = client.get("/").text
+    assert 'name="action_id" value="correct_value"' in page  # Raju's bill number, which the ledger offers

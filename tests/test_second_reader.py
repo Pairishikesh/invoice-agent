@@ -6,7 +6,7 @@ from pathlib import Path
 from invoice_agent import config
 from invoice_agent.approvals import load_approvals, record_approval
 from invoice_agent.gate import apply_gate
-from invoice_agent.ledger import _offered_fields, decide
+from invoice_agent.ledger import offered_fields, decide
 from invoice_agent.second_reader import adopt_model_read, apply_second_reader, compare, haiku_read
 from tests.conftest import by_file, finding, model_dict_from
 
@@ -154,7 +154,7 @@ def test_disagreeing_field_is_offered_and_resolvable(tmp_path, all_docs, m):
     md["number"] = "GB/9999"
     md["lines"][0]["rate"] = "40.00"
     held = compare(doc, md)
-    assert {"number", "lines[0].rate"} <= _offered_fields(held, m)
+    assert {"number", "lines[0].rate"} <= offered_fields(held, m)
     p = tmp_path / "approvals.json"
     record_approval(p, doc.file_sha256, "confirm_value", None, "manager", field="number")
     record_approval(p, doc.file_sha256, "confirm_value", None, "manager", field="lines[0].rate")

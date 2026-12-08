@@ -21,11 +21,12 @@ from pydantic import BaseModel
 
 from invoice_agent import pipeline
 from invoice_agent.approvals import record_approval
-from invoice_agent.ledger import KEY_FIELDS, _parse
+from invoice_agent.ledger import KEY_FIELDS, offered_fields, parse_field
+from invoice_agent.master import Master, load_master
 from invoice_agent.models import Decision, ExtractedDoc, Field
 from invoice_agent.money import fmt_inr, r2
 from invoice_agent.reasons import NEVER_OWED, OWNER_CALL, reason_for
-from invoice_agent.report import REVIEW_HEAD, _field_at, _is_credit_held, _status_reason, doc_json, review_rows
+from invoice_agent.report import REVIEW_HEAD, field_at, is_credit_held, status_reason, doc_json, review_rows
 
 HERE = Path(__file__).parent
 MAX_UPLOAD = 20 * 1024 * 1024
@@ -73,22 +74,31 @@ def _actions(d: Decision) -> list[dict]:
 
 
 def bill_summary(doc: ExtractedDoc, d: Decision) -> dict:
-    status_text, reason = _status_reason(d)
+    status_text, reason = status_reason(d)
     return {"sha256": d.file_sha256, "source_file": d.source_file, "supplier": d.supplier, "number": d.number,
             "billed": money(d.billed), "pay_now": money(d.pay_now), "hold": money(d.hold), "status": d.status,
-            "status_text": status_text, "group": d.group, "reason": reason, "credit_held": _is_credit_held(d),
+            "status_text": status_text, "group": d.group, "reason": reason, "credit_held": is_credit_held(d),
             "owner_actions": _actions(d), "url": f"/bills/{d.file_sha256}"}
 
 
-def _person_fields(doc: ExtractedDoc, d: Decision) -> dict[str, dict]:
-    """Fields a person may confirm or correct: those named by a NEEDS_PERSON finding, with the offered actions."""
+NEEDS_CHECK = "Needs a check; re-scan or fix the bill."
+
+
+def _person_fields(doc: ExtractedDoc, d: Decision, master: Master) -> dict[str, dict]:
+    """Fields named by a NEEDS_PERSON finding. Only a field in the ledger's offered set gets confirm/correct;
+    any other is information only (no actions), because the ledger would ignore an answer for it."""
     out = {}
+    can_answer = offered_fields(doc, master)
     for f in d.findings:
         path = f.facts.get("field") if f.code == "NEEDS_PERSON" else None
         if not path:
             continue
-        fobj = _field_at(doc, path)
+        fobj = field_at(doc, path)
         value = None if fobj is None else fobj.value
+        if path not in can_answer:
+            out[path] = {"value": None if value is None else str(value), "actions": [], "offered": False,
+                         "field_label": field_label(path)}
+            continue
         offered = [a for a in _actions(d) if a.get("field") == path]
         if not offered:
             offered = [{"id": "correct_value", "label": "Correct it", "field": path, "who": "store manager"}]
@@ -96,7 +106,8 @@ def _person_fields(doc: ExtractedDoc, d: Decision) -> dict[str, dict]:
                 offered.insert(0, {"id": "confirm_value", "label": f"Confirm {value}", "field": path,
                                    "who": "store manager"})
         offered = [{**x, "field_label": field_label(path)} for x in offered]
-        out[path] = {"value": None if value is None else str(value), "actions": offered}
+        out[path] = {"value": None if value is None else str(value), "actions": offered, "offered": True,
+                     "field_label": field_label(path)}
     return out
 
 
@@ -109,7 +120,7 @@ def _display_order(b: dict) -> tuple:
     return g, 0, -Decimal(key)
 
 
-def run_view(res: pipeline.RunResult) -> dict:
+def run_view(res: pipeline.RunResult, master: Master) -> dict:
     pairs = list(zip(res.docs, res.decisions))
     bills = sorted((bill_summary(doc, d) for doc, d in pairs), key=_display_order)
     by_file = {Path(d.source_file).name: (doc, d) for doc, d in pairs}
@@ -117,10 +128,11 @@ def run_view(res: pipeline.RunResult) -> dict:
     for row in review_rows(res.docs, res.decisions, res.unreadable):
         r = dict(zip(REVIEW_HEAD, row))
         doc, d = by_file.get(r["document"], (None, None))
-        person = _person_fields(doc, d).get(r["field"]) if r["kind"] == "NEEDS_PERSON" and doc else None
+        person = _person_fields(doc, d, master).get(r["field"]) if r["kind"] == "NEEDS_PERSON" and doc else None
         review.append({**r, "sha256": d.file_sha256 if d else None, "field_label": field_label(r["field"]),
                        "info_only": r["money_held"] == "no", "actions": person["actions"] if person else [],
-                       "value": person["value"] if person else None})
+                       "value": person["value"] if person else None,
+                       "needs_check": NEEDS_CHECK if person and not person["offered"] else None})
     return {"totals": {k: money(v) for k, v in res.totals.items()}, "second_reader": res.second_reader,
             "bill_count": len(bills), "needs_answer": sum(1 for b in bills if b["group"] == "needs_answer"),
             "bills": bills, "review": review,
@@ -185,7 +197,7 @@ def _finding_kind(code: str, amount: Decimal) -> str:
     return "held until checked"
 
 
-def bill_view(doc: ExtractedDoc, d: Decision) -> dict:
+def bill_view(doc: ExtractedDoc, d: Decision, master: Master) -> dict:
     j = doc_json(doc, d)
     findings = []
     for f in d.findings:
@@ -196,7 +208,7 @@ def bill_view(doc: ExtractedDoc, d: Decision) -> dict:
         findings.append({"code": f.code, "amount": money(f.amount), "text": text,
                          "kind": _finding_kind(f.code, f.amount)})
     return {**j, "summary": bill_summary(doc, d), "fields": field_rows(doc), "findings_text": findings,
-            "person_fields": _person_fields(doc, d), "image_url": f"/bills/{d.file_sha256}/image"}
+            "person_fields": _person_fields(doc, d, master), "image_url": f"/bills/{d.file_sha256}/image"}
 
 
 # ---- notes after an answer -------------------------------------------------------------------------------
@@ -312,7 +324,7 @@ def create_app(data_dir: Path, out_dir: Path, second_reader: bool, *, state_dir:
     def render(request: Request, name: str, res: pipeline.RunResult, status_code: int = 200, **ctx):
         note = notes.pop(request.query_params.get("note", ""), None)
         friday = _next_friday(date.today())
-        ctx = {"run": run_view(res), "banner": banner(res.second_reader), "sr": res.second_reader,
+        ctx = {"run": run_view(res, load_master(data_dir)), "banner": banner(res.second_reader), "sr": res.second_reader,
                "note": note, "friday": f"{friday:%A} {friday.day} {friday:%b}", "groups": GROUP_TITLES, **ctx}
         return templates.TemplateResponse(request=request, name=name, context=ctx, status_code=status_code)
 
@@ -320,7 +332,10 @@ def create_app(data_dir: Path, out_dir: Path, second_reader: bool, *, state_dir:
         """Checks the answer is one the bill offers, records it (owner or store manager), re-runs."""
         res = current()
         doc, d = find(res, a.sha256)
-        offered = _actions(d) + [x for pf in _person_fields(doc, d).values() for x in pf["actions"]]
+        master = load_master(data_dir)
+        can_answer = offered_fields(doc, master)
+        offered = [x for x in _actions(d) if x["id"] not in PERSON_ACTIONS or x.get("field") in can_answer]
+        offered += [x for pf in _person_fields(doc, d, master).values() for x in pf["actions"]]
         match = [x for x in offered if x["id"] == a.action_id
                  and (a.line_no is None or x.get("line_no") in (None, a.line_no))
                  and (a.field is None or x.get("field") in (None, a.field))]
@@ -333,9 +348,9 @@ def create_app(data_dir: Path, out_dir: Path, second_reader: bool, *, state_dir:
         if a.action_id == "correct_value":
             if value is None:
                 raise Refused(f"Type the correct {field_label(path)} first.")
-            old = _field_at(doc, path)
+            old = field_at(doc, path)
             try:
-                _parse(path, value, None if old is None else old.value)
+                parse_field(path, value, None if old is None else old.value)
             except (ArithmeticError, ValueError):
                 hint = " Write dates as 2026-11-24." if path == "date" else " Use digits, like 1200.50."
                 raise Refused(f"'{value}' cannot be read as the {field_label(path)}.{hint}") from None
@@ -366,11 +381,11 @@ def create_app(data_dir: Path, out_dir: Path, second_reader: bool, *, state_dir:
 
     @app.get("/api/run")
     def api_run() -> dict:
-        return run_view(current())
+        return run_view(current(), load_master(data_dir))
 
     @app.get("/api/bills/{sha256}")
     def api_bill(sha256: str) -> dict:
-        return bill_view(*find(current(), sha256))
+        return bill_view(*find(current(), sha256), load_master(data_dir))
 
     @app.post("/api/bills")
     def api_upload(file: UploadFile = File(...)) -> dict:
@@ -391,10 +406,10 @@ def create_app(data_dir: Path, out_dir: Path, second_reader: bool, *, state_dir:
     def bill(request: Request, sha256: str):
         res = current()
         try:
-            b = bill_view(*find(res, sha256))
+            b = bill_view(*find(res, sha256), load_master(data_dir))
         except Refused as ex:
             return render(request, "run.html", res, 404, missing=ex.message)
-        return render(request, "bill.html", res, bill=b)
+        return render(request, "bill.html", res, bill=b, needs_check=NEEDS_CHECK)
 
     @app.get("/bills/{sha256}/image")
     def bill_image(sha256: str):

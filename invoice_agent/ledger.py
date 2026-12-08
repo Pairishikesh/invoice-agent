@@ -369,7 +369,7 @@ def _pending(actions: list[dict], entries: list[dict]) -> bool:
     return not all(asked.values())
 
 
-def _parse(path: str, text, old):
+def parse_field(path: str, text, old):
     name = path.rsplit(".", 1)[-1]
     if text is None:
         return old
@@ -380,7 +380,7 @@ def _parse(path: str, text, old):
     return str(text).strip()
 
 
-def _offered_fields(doc: ExtractedDoc, master: Master) -> set[str]:
+def offered_fields(doc: ExtractedDoc, master: Master) -> set[str]:
     """Fields the bill asks a person to confirm or correct (the ones _person_actions would offer)."""
     out = {p for p in _key_person(doc) if p in KEY_FIELDS}
     for ln in doc.lines:
@@ -402,7 +402,7 @@ def apply_corrections(doc: ExtractedDoc, approvals: dict, master: Master) -> Ext
     Only a field the bill actually asked about can be corrected. Without corrections the same doc comes back."""
     es = [e for e in _latest(_entries(approvals, doc.file_sha256))
           if e.get("action_id") in ("correct_value", "confirm_value") and _entry_path(e)]
-    offered = _offered_fields(doc, master) if es else set()
+    offered = offered_fields(doc, master) if es else set()
     fixes = [e for e in es if _entry_path(e) in offered]
     if not fixes:
         return doc
@@ -417,7 +417,7 @@ def apply_corrections(doc: ExtractedDoc, approvals: dict, master: Master) -> Ext
         if old is None:
             continue
         try:
-            value = old.value if e["action_id"] == "confirm_value" else _parse(path, e.get("value"), old.value)
+            value = old.value if e["action_id"] == "confirm_value" else parse_field(path, e.get("value"), old.value)
         except (ArithmeticError, ValueError):
             continue
         if value is None:

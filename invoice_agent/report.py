@@ -31,7 +31,7 @@ def _fobj(f: Field, path: str = "", low=None, bad=None) -> dict:
             "evidence": f.evidence, "confidence": f.confidence}  # models.Field.confidence, from validated_by
 
 
-def _is_credit_held(d: Decision) -> bool:
+def is_credit_held(d: Decision) -> bool:
     return any(f.code == "NEEDS_PERSON" and f.facts.get("variant") == "credit" for f in d.findings)
 
 
@@ -87,8 +87,8 @@ def doc_json(doc: ExtractedDoc, d: Decision) -> dict:
 
 # ---- payment run -----------------------------------------------------------------------------------------
 
-def _status_reason(d: Decision) -> tuple[str, str]:
-    if _is_credit_held(d):
+def status_reason(d: Decision) -> tuple[str, str]:
+    if is_credit_held(d):
         return "credit not yet taken", f"Credit not yet taken. {d.reason}"
     return STATUS_TEXT.get(d.status, d.status), d.reason
 
@@ -100,7 +100,7 @@ def _money(x: Decimal) -> str:
 def write_payment_run(res, out_dir: Path) -> None:
     rows = []
     for d in res.decisions:
-        status, reason = _status_reason(d)
+        status, reason = status_reason(d)
         rows.append([Path(d.source_file).name, d.supplier, d.number or "", d.billed, d.pay_now, d.hold, status, reason])
     t = res.totals
     head = ["document", "supplier", "number", "billed", "pay_now", "hold", "status", "reason"]
@@ -138,7 +138,7 @@ def review_rows(docs: list[ExtractedDoc], decisions: list[Decision], unreadable=
             if f.code == "NEEDS_PERSON":
                 path = f.facts.get("field") or ""
                 covered.add(path)
-                held = f.facts.get("variant") != "note" and (d.hold != 0 or _is_credit_held(d))
+                held = f.facts.get("variant") != "note" and (d.hold != 0 or is_credit_held(d))
                 if f.amount == 0 and f.facts.get("variant") in (None, ""):  # a note on a bill held or settled for another reason
                     f = Finding(f.code, f.amount, f.line_no, {**f.facts, "variant": "note"})
                 add("NEEDS_PERSON", path, reason_for(f), held)
@@ -160,7 +160,7 @@ def review_rows(docs: list[ExtractedDoc], decisions: list[Decision], unreadable=
                 path = g.split(":", 1)[1]
                 if path in covered:
                     continue
-                fobj = _field_at(doc, path)
+                fobj = field_at(doc, path)
                 ok = fobj is not None and "arithmetic" in fobj.validated_by
                 add("low_ocr_score", path, "Scan score below the minimum, " + (
                     "but the arithmetic check confirms the value." if ok else "and the value is not confirmed."), False)
@@ -169,7 +169,7 @@ def review_rows(docs: list[ExtractedDoc], decisions: list[Decision], unreadable=
     return rows
 
 
-def _field_at(doc: ExtractedDoc, path: str):
+def field_at(doc: ExtractedDoc, path: str):
     if m := re.match(r"lines\[(\d+)\]\.(\w+)$", path):
         k = int(m[1])
         return getattr(doc.lines[k], m[2], None) if k < len(doc.lines) else None
@@ -180,7 +180,7 @@ def _field_at(doc: ExtractedDoc, path: str):
 
 
 def _evidence_of(doc: ExtractedDoc, path: str) -> str:
-    f = _field_at(doc, path)
+    f = field_at(doc, path)
     m = re.search(r"second reader: '([^']*)'", f.evidence) if f is not None and hasattr(f, "evidence") else None
     return f": scan says '{f.value}', second reader says '{m[1]}'" if m else ""
 

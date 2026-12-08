@@ -75,9 +75,9 @@
   <h2 id="h-person"><span class="dot" style="--c:var(--cobalt)" aria-hidden="true"></span>For the store manager</h2>
   {% for path, p in person.items() %}
   <div class="row">
-    <div><div class="who">The {{ p.actions[0].field_label }}</div><div class="why">Read as <span class="num">{{ p.value or 'nothing readable' }}</span>. Confirm it or type what the bill says.</div></div>
-    <div class="money"></div>
-    <div class="acts">{% for a in p.actions %}{{ answer(a, b.sha256, 'bill', false, p.value) }}{% endfor %}</div>
+    <div><div class="who">The {{ p.field_label }}</div><div class="why">Read as <span class="num">{{ p.value or 'nothing readable' }}</span>. {% if p.actions %}Confirm it or type what the bill says.{% else %}{{ needs_check }}{% endif %}</div></div>
+    <div class="money">{% if not p.actions %}<span class="tag">Information only</span>{% endif %}</div>
+    {% if p.actions %}<div class="acts">{% for a in p.actions %}{{ answer(a, b.sha256, 'bill', false, p.value) }}{% endfor %}</div>{% endif %}
   </div>
   {% endfor %}
 </section>

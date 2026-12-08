@@ -33,3 +33,10 @@ def test_doc_kind_and_hash(m):
     import hashlib
     assert [read_document(INV/f, m).doc_kind for f in ("cash_bill_raju.jpg", "IMG-20261124-WA0007.jpg", "GB-2688_scan.png", "NDD-4471.pdf")] == ["handwritten", "photo", "scan", "pdf"]
     assert read_document(INV/"GB-2688_scan.png", m).file_sha256 == hashlib.sha256((INV/"GB-2688_scan.png").read_bytes()).hexdigest()
+def test_header_field_on_low_score_row_is_gated(m):
+    d = read_document(INV/"scan_fcm_0932.jpg", m)
+    import invoice_agent.read_image as ri
+    d.number.evidence = "row 3: 'FCM/0932'"
+    d.gate_failures.clear()
+    ri._flag_low(d, [1.0, 1.0, 1.0, 0.70] + [1.0] * 12)
+    assert "low_ocr_score:number" in d.gate_failures and d.number.evidence.endswith("(score 0.70)")

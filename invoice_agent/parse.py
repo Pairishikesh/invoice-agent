@@ -42,6 +42,10 @@ def _f(value, source, i=None, raw=None):
     return Field(value, source, f"row {i}: '{raw}'" if i is not None else "")
 
 
+def _ref_row(line: Line) -> int:
+    return int(re.match(r"row (\d+):", line.qty.evidence)[1])
+
+
 def _hints(po_ref, supplier, master: Master) -> list[date]:
     if po_ref and any(p.po_id == po_ref for p in master.po_lines):
         return ([p.po_date for p in master.po_lines if p.po_id == po_ref]
@@ -104,8 +108,6 @@ def parse_rows(rows: list[str], source: str, source_file: Path, master: Master) 
     run_year = hints[0].year if hints else date.today().year
     date_f, flag = Field(None, source), ""
     dh = first(RE_DATE, src=hdr)
-    if dh is None:  # handwritten bills carry a bare "28/11" with no label
-        dh = next(((i, m[1], m[0]) for i, r in enumerate(hdr) if (m := RE_BARE_DATE.match(r))), None)
     if dh:
         d, flag = parse_date(dh[1], hints, run_year, stated)
         date_f = _f(d, source, dh[0], dh[1])
@@ -141,6 +143,14 @@ def parse_rows(rows: list[str], source: str, source_file: Path, master: Master) 
                               _f(m["unit"], source, i, m["unit"]),
                               _f(parse_amount(m["rate"]), source, i, m["rate"]), Field(None, source),
                               _f(parse_amount(m["amount"]), source, i, m["amount"])))
+    if dh is None and dtype is None and cash_seen:
+        # handwritten bill: a bare "28/11" counts only if exactly one such row sits before the first item
+        first_item = min(int(_ref_row(l)) for l in lines)
+        bare = [(i, m[1], m[0]) for i, r in enumerate(plain[:first_item]) if (m := RE_BARE_DATE.match(r))]
+        if len(bare) == 1:
+            i, v, raw = bare[0]
+            d, flag = parse_date(v, hints, run_year, stated)
+            date_f = _f(d, source, i, v)
     if dtype is None:
         dtype = "cash_bill" if cash_seen else "unknown"
         doc_type = Field(dtype, source)

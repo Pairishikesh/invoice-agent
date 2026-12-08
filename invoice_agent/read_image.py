@@ -83,6 +83,8 @@ def _flag_low(doc: ExtractedDoc, scores: list[float]) -> None:
     for k, ln in enumerate(doc.lines):
         for n in ("qty", "rate", "gst_pct", "amount"):
             fields.append((f"lines[{k}].{n}", getattr(ln, n)))
+    fields += [("date", doc.date), ("number", doc.number), ("po_ref", doc.po_ref),
+               ("supplier_gstin", doc.supplier_gstin)]
     fields.append(("subtotal", doc.subtotal))
     fields.append(("grand_total", doc.grand_total))
     for k, (_, f) in enumerate(doc.tax_lines):

@@ -64,3 +64,18 @@ def test_supplier_gstin_header_only(docs):
            "PR-INV-556": "29AAGFP0000R1Z0", "SGT-2026-118": "29AAPFS0000M1Z0"}
     for k, v in exp.items():
         assert docs[k].supplier_gstin.value == v != "29AAHFB0000X1Z0"
+
+
+# --- fix round 1 (task 4): bare-date fallback is cash-bill only ---
+CASH = ["Raju Fresh Greens - KR Market", "Lemon 2 kg x 120 = 240", "Total 240/-", "paid cash"]
+def test_stray_bare_date_on_invoice_is_ignored(m):
+    d = _parse(["Green Basket Vegetables", "TAX INVOICE No: GB/1", "PO: PO-1104", "28/11",
+                "Description Qty Unit Rate GST % Amount", "1 Tamatar 20 kg 40.00 0 800.00", "Grand total 800.00"], m)
+    assert d.date.value is None and d.date_flag == ""
+def test_cash_bill_bare_date_after_items_ignored(m):
+    assert _parse(CASH + ["28/11"], m).date.value is None
+def test_cash_bill_two_bare_dates_ignored(m):
+    assert _parse([CASH[0], "28/11", "27/11"] + CASH[1:], m).date.value is None
+def test_cash_bill_one_bare_date_before_items(m):
+    d = _parse([CASH[0], "28/11"] + CASH[1:], m)
+    assert d.date.value is not None and d.date_flag == "year_inferred"

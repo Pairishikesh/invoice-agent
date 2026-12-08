@@ -1,6 +1,6 @@
 # Assignment 2 design: invoice-to-procurement agent for Bean & Leaf Café
 
-Date: 2026-12-08. Status: revised after the research round and the candidate's interview decisions. Awaiting approval. Brief: `Rishikesh_Pai_Assessment_Instructions.md`, Assignment 2.
+Date: 2026-12-08. Status: revised after the research round and the candidate's interview decisions. Approved by the candidate on 2026-12-08. Brief: `Rishikesh_Pai_Assessment_Instructions.md`, Assignment 2.
 
 ## 1. Intent
 
@@ -281,7 +281,7 @@ Totals, leaving out the duplicate and paid-cash rows: billed 37,385.65 = pay now
 
 ### 5.6 Repo and outputs
 
-- **Location:** a new standalone repo, `C:\Users\pairi\Documents\Cosmoplex\invoice-agent`. Its contents:
+- **Location:** a new standalone repo, `invoice-agent/`. Its contents:
   - `data/` — a copy of `assignment2_data`;
   - `src/invoice_agent/` — the reader, parser, mapping, ledger, report and second-reader modules;
   - `tests/`;

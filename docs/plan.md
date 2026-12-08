@@ -14,12 +14,12 @@
 
 **Tech Stack:** Python 3.11, pypdf 7.3.0, rapidocr 3.10.0, onnxruntime 1.32.0, pypdfium2, rapidfuzz, anthropic (optional), FastAPI, uvicorn, Jinja2, python-multipart, pytest, httpx.
 
-**Spec:** `C:\Users\pairi\Documents\Cosmoplex\docs\2026-12-08-invoice-agent-design.md`. Task 1 copies it to `docs/design.md`; read it before any task. UI reference: `C:\Users\pairi\Documents\Cosmoplex\.superpowers\brainstorm\526-1796697689\content\quiet-ledger-v5.html`, which Task 1 copies to `docs/ui-reference.html`.
+**Spec:** `docs/2026-12-08-invoice-agent-design.md` in the parent Cosmoplex folder (outside this repo). Task 1 copies it to `docs/design.md`; read it before any task. UI reference: the v5 mockup from the brainstorm (`quiet-ledger-v5.html`, outside this repo), which Task 1 copies to `docs/ui-reference.html`.
 
 ## Global Constraints
 
 **Repo and setup**
-- Repo root: `C:\Users\pairi\Documents\Cosmoplex\invoice-agent`. It is a new git repo on branch `main`, and every commit goes to `main` (the candidate asked for this).
+- Repo root: this repository (`invoice-agent/`). It is a new git repo on branch `main`, and every commit goes to `main` (the candidate asked for this).
 - Run command: `python -m invoice_agent data`. Further flags: `--ui`, `--commit-payments`, `--no-second-reader` and `--out outputs`.
 - Pin every dependency exactly (`==`) in `requirements.txt`. No secrets in the repo: the key comes only from the `ANTHROPIC_API_KEY` environment variable. `.env` and `outputs/cache/` are git-ignored.
 
@@ -166,8 +166,8 @@ class Decision:
   - `config.MODEL_ID = "claude-haiku-5-5"`, `config.OCR_MIN_SCORE = 0.85`, `config.TOTAL_TOLERANCE = Decimal("1.00")`, `config.TAX_TOLERANCE = Decimal("0.05")`, `config.LINE_TOLERANCE = Decimal("0.01")`
 
 - [ ] **Step 1: Create the repo.**
-  - `git init -b main` in `C:\Users\pairi\Documents\Cosmoplex\invoice-agent`.
-  - Copy `C:\Users\pairi\AppData\Local\Temp\claude\s\733138850128\scratchpad\a2data\Rishikesh_Pai_Assessment_Data\assignment2_data\*` to `data/`. If that scratch copy is gone, unzip `C:\Users\pairi\Documents\Cosmoplex\Rishikesh_Pai_Assessment_Data.zip` again.
+  - `git init -b main` in the repo root (`invoice-agent/`).
+  - Copy `assignment2_data/*` from the assessment data (`Rishikesh_Pai_Assessment_Data.zip` in the parent folder) to `data/`.
   - Copy the spec to `docs/design.md`, the v5 mockup to `docs/ui-reference.html`, and this plan to `docs/plan.md`.
   - Write `data/tolerances.csv` as `supplier,item_code,price_over_pct,qty_over_pct` / `*,*,0,0`.
   - Write `state/paid_register.csv` as the header line `supplier,number_norm,amount_paid,file_sha256,run_date`.

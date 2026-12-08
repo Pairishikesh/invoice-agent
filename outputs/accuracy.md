@@ -1,7 +1,7 @@
 # Accuracy report
 
 Second reader: off. GSTIN check: shape. No approvals, empty paid register.
-Truth file: eval/truth.json, built by Claude from the documents; to be hand-checked by the candidate.
+Truth file: eval/truth.json, built by Claude from the documents; hand-checked by Rishikesh B Pai on 2026-12-08.
 
 ## Money (against the expected run in the design, §5.4)
 

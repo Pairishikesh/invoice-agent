@@ -1,5 +1,5 @@
 {
-  "checked_by": "built by Claude from the documents; to be hand-checked by the candidate",
+  "checked_by": "built by Claude from the documents; hand-checked by Rishikesh B Pai on 2026-12-08",
   "how_built": "Each PDF was read from its text layer (pypdf) and from a rendered page image; each image was read by eye. Values are as printed; only the format is normalised (ISO dates, plain decimal strings without thousands separators). doc_type uses the schema's words (invoice, credit_note, cash_bill); the printed title is kept in printed_title. Item codes come from data/item_master.csv by meaning; null means the item is not in the master.",
   "documents": {
     "FCM-0951.pdf": {

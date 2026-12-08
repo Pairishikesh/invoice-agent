@@ -374,6 +374,7 @@
     "billed": "10120.40",
     "pay_now": "9850.00",
     "hold": "270.40",
+    "paid_before": "0",
     "status": "part",
     "group": "part",
     "reason": "Butter charged 18% GST, but the item list says 5%: ₹270.40 extra, never owed. Milk (toned), paneer and fresh cream match order PO-1102.",

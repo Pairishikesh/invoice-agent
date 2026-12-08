@@ -1,4 +1,4 @@
-document,supplier,number,kind,field,detail,money_held,bill_hold
+﻿document,supplier,number,kind,field,detail,money_held,bill_hold
 cash_bill_raju.jpg,Raju Fresh Greens - KR Market,,NEEDS_PERSON,number,The bill number could not be read clearly.,no,0.00
 cash_bill_raju.jpg,Raju Fresh Greens - KR Market,,year_inferred,date,The bill has no year; the year was taken from the order and delivery dates.,no,0.00
 scan_fcm_0932.jpg,FreshCut Meats,FCM/0932,low_ocr_score,lines[0].qty,"Scan score below the minimum, but the arithmetic check confirms the value.",no,438.00

@@ -264,6 +264,7 @@
     "billed": "1620.00",
     "pay_now": "1500.00",
     "hold": "120.00",
+    "paid_before": "0",
     "status": "part",
     "group": "part",
     "reason": "Tomato billed at ₹48/kg against an agreed ₹40/kg: ₹120 extra, never owed. Onion and coriander match order PO-1106.",

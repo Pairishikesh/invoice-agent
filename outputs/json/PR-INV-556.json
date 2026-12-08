@@ -290,9 +290,10 @@
     "billed": "6272.00",
     "pay_now": "6272.00",
     "hold": "0.00",
+    "paid_before": "0",
     "status": "pay",
     "group": "full",
-    "reason": "All 3 items match order PO-1105 and what arrived (GRN-505). The bill adds up to ₹6,372 but asks for only ₹6,272, so we pay ₹6,272; PackRight may come back for ₹100.",
+    "reason": "All 3 items match order PO-1105 and what arrived (GRN-505). The bill adds up to ₹6,372 but asks for only ₹6,272, so we pay ₹6,272; PackRight Supplies may come back for ₹100.",
     "findings": [
       {
         "code": "TOTAL_UNDER",
@@ -303,7 +304,7 @@
           "computed_rs": "6372.00",
           "gap_rs": "100.00",
           "variant": "",
-          "short_name": "PackRight"
+          "short_name": "PackRight Supplies"
         }
       }
     ],

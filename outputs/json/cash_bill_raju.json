@@ -206,6 +206,7 @@
     "billed": "320.00",
     "pay_now": "0.00",
     "hold": "0.00",
+    "paid_before": "0",
     "status": "paid",
     "group": "needs_answer",
     "reason": "Already paid in cash, so there is nothing to pay. There is no order or delivery record for it; please confirm it for your books.",

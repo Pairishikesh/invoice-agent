@@ -211,6 +211,7 @@
     "billed": "4770.00",
     "pay_now": "4332.00",
     "hold": "438.00",
+    "paid_before": "0",
     "status": "part",
     "group": "part",
     "reason": "Chicken (curry cut) billed 15 kg, but the store weighed 13.5 kg: ₹360, never owed. 12 eggs broken and rejected at the door were still billed: ₹78, never owed.",

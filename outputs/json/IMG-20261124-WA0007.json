@@ -321,6 +321,7 @@
     "billed": "2575.00",
     "pay_now": "0.00",
     "hold": "0.00",
+    "paid_before": "0",
     "status": "duplicate",
     "group": "nothing",
     "reason": "Same bill as GB/2611 (GB-2611.pdf), sent again as a WhatsApp photo. Pay once.",

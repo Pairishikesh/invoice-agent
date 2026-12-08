@@ -381,7 +381,7 @@
     "evidence": "row 18: '11,009.25'",
     "confidence": "high"
   },
-  "grand_total_computed": "11009.24",
+  "grand_total_computed": "11009.25",
   "read_gate": {
     "passed": true,
     "failed": [],
@@ -405,6 +405,7 @@
     "billed": "11009.25",
     "pay_now": "9591.75",
     "hold": "1417.50",
+    "paid_before": "0",
     "status": "part",
     "group": "needs_answer",
     "reason": "Sunflower oil billed at ₹165/L against an agreed ₹155/L: ₹157.50 extra, never owed. Cardamom 0.5 kg (₹1,260) was not on the order; the chef accepted it (GRN-504), so it waits for your OK. Basmati rice, sugar and coffee beans match order PO-1104.",

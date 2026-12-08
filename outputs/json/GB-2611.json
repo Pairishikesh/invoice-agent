@@ -321,6 +321,7 @@
     "billed": "2575.00",
     "pay_now": "2575.00",
     "hold": "0.00",
+    "paid_before": "0",
     "status": "pay",
     "group": "full",
     "reason": "All 4 items match order PO-1101 and what arrived (GRN-501). \"Tamatar\", \"Aloo\" and \"Kothmir\" are tomato, potato and coriander.",

@@ -177,9 +177,10 @@
     "billed": "-231.00",
     "pay_now": "-231.00",
     "hold": "0.00",
+    "paid_before": "0",
     "status": "credit",
     "group": "nothing",
-    "reason": "Credit for 1 L of spoiled fresh cream returned (GRN-507), taken off NDD-4471. You pay Nandi ₹9,619 in total.",
+    "reason": "Credit for 1 L of spoiled fresh cream returned (GRN-507), taken off NDD-4471. You pay Nandi Dairy Distributors ₹9,619 in total.",
     "findings": [
       {
         "code": "CREDIT_APPLIED",
@@ -191,7 +192,7 @@
           "item": "spoiled fresh cream",
           "grn": "GRN-507",
           "against": "NDD-4471",
-          "total": "You pay Nandi ₹9,619 in total."
+          "total": "You pay Nandi Dairy Distributors ₹9,619 in total."
         }
       }
     ],

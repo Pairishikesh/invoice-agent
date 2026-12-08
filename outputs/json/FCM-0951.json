@@ -150,6 +150,7 @@
     "billed": "1250.00",
     "pay_now": "0.00",
     "hold": "1250.00",
+    "paid_before": "0",
     "status": "ask",
     "group": "needs_answer",
     "reason": "No order was raised, but 5 kg arrived (GRN-508). Billed ₹250/kg; your last agreed price is ₹240/kg. Your call: pay ₹1,250, pay ₹1,200, or keep holding.",

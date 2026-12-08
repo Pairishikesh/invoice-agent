@@ -61,7 +61,7 @@ li{margin-bottom:2pt}
   <div class="run">
     <span><b>Run:</b> <code>python -m invoice_agent data</code></span>
     <span><b>Demo:</b> <code>python -m invoice_agent data --ui</code></span>
-    <span><b>Tests:</b> 221 passing, about 90 s</span>
+    <span><b>Tests:</b> 257 passing, about 90 s</span>
     <span><b>Outputs:</b> <code>outputs/</code>: JSON per bill, payment run, review queue, drafts</span>
   </div>
 
@@ -141,9 +141,9 @@ li{margin-bottom:2pt}
     <thead><tr><th>Step</th><th class="r">PDF</th><th class="r">Image</th><th>Cost</th></tr></thead>
     <tbody>
       <tr><td>Local read (text layer / OCR)</td><td class="r">&lt; 0.05 s</td><td class="r">1.4–2.1 s</td><td>₹0 (CPU)</td></tr>
-      <tr><td>Haiku second reader</td><td class="r">1.9–4.1 s</td><td class="r">3.5–6.9 s</td><td>$0.0005–0.0009 a bill (1–6k tokens in, 0.2–0.7k out)</td></tr>
-      <tr><td>Whole run, 10 bills, second reader off</td><td class="r" colspan="2">9.5 s end to end</td><td>₹0</td></tr>
-      <tr class="total"><td>Whole run, 10 bills, second reader on</td><td class="r" colspan="2">48 s end to end</td><td>under $0.01</td></tr>
+      <tr><td>Haiku read</td><td class="r">1.9–4.1 s</td><td class="r">3.5–6.9 s</td><td>$0.0005–0.0009 a bill (1–6k tokens in, 0.2–0.7k out)</td></tr>
+      <tr><td>Whole run, 10 bills, no Haiku key</td><td class="r" colspan="2">9.5 s end to end</td><td>₹0</td></tr>
+      <tr class="total"><td>Whole run, 10 bills, Haiku on</td><td class="r" colspan="2">48 s end to end</td><td>under $0.01</td></tr>
     </tbody>
   </table>
 

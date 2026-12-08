@@ -28,7 +28,7 @@ def test_wrong_fields_are_tagged_reader_or_rule(result):
     assert all(w["tag"] in ("reader", "rule") for w in accuracy.wrong_fields(result))
 
 
-def test_truth_is_not_marked_hand_checked():
+def test_truth_is_marked_hand_checked_by_the_candidate():
     t = accuracy.load_truth()
-    assert t["checked_by"] == "built by Claude from the documents; to be hand-checked by the candidate"
+    assert t["checked_by"] == "built by Claude from the documents; hand-checked by Rishikesh B Pai on 2026-12-08"
     assert len(t["documents"]) == 10

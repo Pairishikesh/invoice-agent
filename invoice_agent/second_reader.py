@@ -165,6 +165,12 @@ def _supplier(v, master) -> str:
     return (supplier_match(s, master) if master is not None else None) or s
 
 
+def _gstin(raw) -> str:
+    """The 15-character ID only: a model may copy a note printed after it, e.g. '29AAPFS0000M1Z0 (sample)'."""
+    m = re.search(r"\b\d{2}[0-9A-Z]{13}\b", str(raw).upper())
+    return m[0] if m else " ".join(str(raw).split())
+
+
 def _same(kind: str, a, b, master=None, hint=None) -> bool:
     """a: the local value, b: the model's raw string; both non-blank."""
     if kind == "money":
@@ -179,10 +185,12 @@ def _same(kind: str, a, b, master=None, hint=None) -> bool:
         return _text(_supplier(a, master)) == _text(_supplier(b, master))
     if kind == "unit":
         return norm_unit(str(a)).casefold() == norm_unit(str(b)).casefold()
+    if kind == "gstin":
+        return _gstin(a) == _gstin(b)
     return _text(a) == _text(b)
 
 
-_KEY = [("supplier", "supplier"), ("supplier_gstin", "text"), ("number", "number"), ("date", "date"),
+_KEY = [("supplier", "supplier"), ("supplier_gstin", "gstin"), ("number", "number"), ("date", "date"),
         ("po_ref", "number"), ("against_invoice", "number"), ("subtotal", "money"), ("grand_total", "money")]
 _LINE = [("description", "text"), ("qty", "money"), ("unit", "unit"), ("rate", "money"), ("gst_pct", "money"),
          ("amount", "money")]
@@ -203,6 +211,8 @@ def _conv(kind: str, raw, master, hint):
         return _date(raw, hint)
     if kind == "supplier":
         return _supplier(raw, master)
+    if kind == "gstin":
+        return _gstin(raw)
     return " ".join(str(raw).split())
 
 

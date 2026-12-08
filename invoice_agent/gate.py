@@ -69,6 +69,8 @@ def apply_gate(doc: ExtractedDoc) -> ExtractedDoc:
         # The printed base is not kept by the parser: derive it from the lines at the matching GST rate
         # (CGST/SGST print half the line rate, IGST the full rate).
         pct = RE_PCT.search(label)
+        if f.value == 0 and not pct:  # e.g. "GST (exempt items) 0.00": changes no total
+            _pass(f); continue
         if f.value is None or not pct:
             _fail(doc, f"tax:{label}"); taxes_ok = False; continue
         pct = Decimal(pct[1])

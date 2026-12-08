@@ -9,7 +9,7 @@ from pathlib import Path
 
 from invoice_agent.duplicates import norm_number
 from invoice_agent.ledger import decide, offered_fields
-from invoice_agent.models import Decision
+from invoice_agent.models import Decision, Field
 from invoice_agent.register import append_register, load_register
 from tests.conftest import by_file, entry, finding
 
@@ -321,3 +321,17 @@ def test_needs_person_with_nothing_held_reads_as_a_note():
     assert reason_for(f) == "The bill number could not be read clearly (read as 'X1')."
     held = Finding("NEEDS_PERSON", D("10"), None, {**f.facts})
     assert reason_for(held).startswith("Could not read the bill number clearly")
+
+
+def test_zero_tax_line_without_a_rate_passes_the_gate(all_docs):
+    from invoice_agent.gate import apply_gate
+    d = copy.deepcopy(all_docs["scan_fcm_0932"])
+    d.tax_lines = list(d.tax_lines) + [("GST (exempt items)", Field(D("0.00"), "model"))]
+    d.gate_failures = []
+    assert not [g for g in apply_gate(d).gate_failures if g.startswith("tax")]
+
+
+def test_model_gstin_keeps_only_the_id():
+    from invoice_agent.second_reader import _gstin, _same
+    assert _gstin("29AAPFS0000M1Z0 (sample)") == "29AAPFS0000M1Z0"
+    assert _same("gstin", "29AAPFS0000M1Z0", "29aapfs0000m1z0 (sample)")

@@ -18,7 +18,8 @@ body{margin:0;font:400 8.9pt/1.42 "Geist",system-ui,sans-serif;color:var(--ink)}
 .page{break-after:page}
 .page:last-child{break-after:auto}
 h1{font-size:16pt;font-weight:700;letter-spacing:-.02em;margin:0}
-h2{font-size:10.5pt;font-weight:700;margin:11pt 0 4pt;letter-spacing:-.01em}
+h2{font-size:10.5pt;font-weight:700;margin:11pt 0 4pt;letter-spacing:-.01em;break-after:avoid}
+table,.two,.log li,.foot{break-inside:avoid}
 h2 .n{color:var(--cobalt);font-weight:600;margin-right:4pt}
 p{margin:0 0 5pt}
 code,.mono{font-family:"Geist Mono",monospace;font-size:8pt}
@@ -59,7 +60,7 @@ li{margin-bottom:2pt}
 
   <div class="run">
     <span><b>Run:</b> <code>python -m invoice_agent data</code></span>
-    <span><b>Demo with approvals:</b> <code>python -m invoice_agent data --ui</code></span>
+    <span><b>Demo:</b> <code>python -m invoice_agent data --ui</code></span>
     <span><b>Tests:</b> 221 passing, about 90 s</span>
     <span><b>Outputs:</b> <code>outputs/</code>: JSON per bill, payment run, review queue, drafts</span>
   </div>
@@ -135,10 +136,7 @@ li{margin-bottom:2pt}
       <tr><td>Reasons and messages</td><td>Templates</td><td>The figures in the sentence are the figures in the table, always.</td></tr>
     </tbody>
   </table>
-</section>
 
-<!-- ================= PAGE 3 ================= -->
-<section class="page">
   <h2><span class="n">Cost and time</span>per bill, measured on these 10</h2>
   <table>
     <thead><tr><th>Step</th><th class="r">PDF</th><th class="r">Image</th><th>Cost</th></tr></thead>

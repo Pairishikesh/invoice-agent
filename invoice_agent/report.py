@@ -11,6 +11,7 @@ from invoice_agent.gstin import gstin_valid
 from invoice_agent.models import Decision, ExtractedDoc, Field, Finding
 from invoice_agent.money import fmt_inr, r2
 from invoice_agent.reasons import NEVER_OWED, reason_for, rs, short_name
+from invoice_agent.second_reader import split_evidence
 
 STATUS_TEXT = {"pay": "pay", "part": "pay part, hold rest", "hold": "hold", "ask": "held, waiting for an answer",
                "duplicate": "duplicate, not paid", "paid": "paid in cash, nothing to pay", "credit": "credit taken"}
@@ -154,6 +155,10 @@ def review_rows(docs: list[ExtractedDoc], decisions: list[Decision], unreadable=
                 if path in covered:
                     continue
                 fobj = field_at(doc, path)
+                if fobj is not None and fobj.source == "model":  # the code is reused for the second reader's doubt
+                    add("low_ocr_score", path, "The second reader was not sure of this value, and nothing confirms it.",
+                        False)
+                    continue
                 ok = fobj is not None and "arithmetic" in fobj.validated_by
                 add("low_ocr_score", path, "Scan score below the minimum, " + (
                     "but the arithmetic check confirms the value." if ok else "and the value is not confirmed."), False)
@@ -174,8 +179,8 @@ def field_at(doc: ExtractedDoc, path: str):
 
 def _evidence_of(doc: ExtractedDoc, path: str) -> str:
     f = field_at(doc, path)
-    m = re.search(r"second reader: '([^']*)'", f.evidence) if f is not None and hasattr(f, "evidence") else None
-    return f": scan says '{f.value}', second reader says '{m[1]}'" if m else ""
+    e = split_evidence(f.evidence) if isinstance(f, Field) else None
+    return f": local read '{e[0]}', second reader '{e[2]}'" if e else ""
 
 
 def write_review_queue(res, out_dir: Path) -> int:

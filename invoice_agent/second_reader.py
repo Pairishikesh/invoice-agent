@@ -1,4 +1,5 @@
-"""Optional second reader: Claude Haiku reads every bill, plain code compares the two reads field by field."""
+"""Optional second reader: Claude Haiku reads every bill. Its values are primary; plain code checks each one against
+the local read and the arithmetic, and that evidence (not Haiku's own rating) sets the confidence."""
 import base64
 import copy
 import io
@@ -27,20 +28,25 @@ SYSTEM = (
     "Copy every printed value exactly as written, as a string, with the same digits, separators and spelling. "
     "Never correct the arithmetic and never make the numbers add up: if the bill's total is wrong, report the wrong total. "
     "Use null for any field you cannot read or that is not on the bill. "
+    "Give every value a confidence: high = printed clearly and you are certain of every character; "
+    "medium = readable, but at least one character or digit is uncertain; low = hard to read, partly guessed. "
+    "You may guess a value you cannot read clearly, but then its confidence must say so. "
     "Output JSON only, matching the schema, with no commentary.")
 
 _S = {"anyOf": [{"type": "string"}, {"type": "null"}]}
+CONFS = ("high", "medium", "low")
 
 
 def _obj(**props):
     return {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}
 
 
+_V = _obj(value=_S, confidence={"type": "string", "enum": list(CONFS)})
 SCHEMA = _obj(
-    supplier=_S, supplier_gstin=_S, number=_S, date=_S, po_ref=_S, against_invoice=_S, doc_type=_S,
-    lines={"type": "array", "items": _obj(description=_S, qty=_S, unit=_S, rate=_S, gst_pct=_S, amount=_S)},
-    tax_lines={"type": "array", "items": _obj(label=_S, amount=_S)},
-    subtotal=_S, grand_total=_S)
+    supplier=_V, supplier_gstin=_V, number=_V, date=_V, po_ref=_V, against_invoice=_V, doc_type=_V,
+    lines={"type": "array", "items": _obj(description=_V, qty=_V, unit=_V, rate=_V, gst_pct=_V, amount=_V)},
+    tax_lines={"type": "array", "items": _obj(label=_S, amount=_V)},
+    subtotal=_V, grand_total=_V)
 
 
 # ---- the model call --------------------------------------------------------------------------------------
@@ -82,8 +88,27 @@ def _content(path: Path, pdf_text: str | None) -> list[dict]:
 SCHEMA_NOTE = "\n\nReply with JSON only, matching this JSON schema exactly:\n" + json.dumps(SCHEMA)
 
 
+def _flat(data: dict) -> dict:
+    """The reply in the flat shape (plain strings) plus "_conf": Haiku's own rating per path, keyed like compare's
+    paths. A plain string (no rating) is accepted, and a missing or unknown rating counts as "medium"."""
+    conf = {}
+
+    def val(v, path):
+        c = None
+        if isinstance(v, dict):
+            v, c = v.get("value"), v.get("confidence")
+        conf[path] = c if c in CONFS else "medium"
+        return v
+    out = {k: val(v, k) for k, v in data.items() if k not in ("lines", "tax_lines", "_conf")}
+    out["lines"] = [{n: val(x, f"lines[{i}].{n}") for n, x in ln.items()} for i, ln in enumerate(data.get("lines") or [])]
+    out["tax_lines"] = [{"label": t.get("label"), "amount": val(t.get("amount"), f"tax_lines[{i}]")}
+                        for i, t in enumerate(data.get("tax_lines") or [])]
+    out["_conf"] = conf
+    return out
+
+
 def haiku_read(path: Path, pdf_text: str | None, client=None) -> dict | None:
-    """The bill as the schema dict, or None on no key, a network error, a timeout or invalid JSON. Never raises.
+    """The bill in the flat schema shape with "_conf" (see _flat), or None on no key, a network error, a timeout or invalid JSON. Never raises.
     One call, never retried with the error fed back: a retry would push the model to make the numbers add up."""
     try:
         if client is None:
@@ -100,7 +125,7 @@ def haiku_read(path: Path, pdf_text: str | None, client=None) -> dict | None:
             messages=[{"role": "user", "content": _content(path, pdf_text)}])
         text = next(b.text for b in resp.content if b.type == "text")
         data = json.loads(re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", text))  # some routers wrap JSON in a code fence
-        return data if isinstance(data, dict) else None
+        return _flat(data) if isinstance(data, dict) else None
     except Exception:
         return None
 
@@ -127,7 +152,7 @@ def _date(raw, hint: date | None) -> date | None:
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
             return date.fromisoformat(s)
         return parse_date(s, [hint] if hint else [], hint.year if hint else None, None)[0]
-    except ValueError:
+    except (ValueError, IndexError):
         return None
 
 
@@ -154,140 +179,135 @@ def _same(kind: str, a, b, master=None, hint=None) -> bool:
         return _text(_supplier(a, master)) == _text(_supplier(b, master))
     if kind == "unit":
         return norm_unit(str(a)).casefold() == norm_unit(str(b)).casefold()
-    return str(a).strip() == str(b).strip()
+    return _text(a) == _text(b)
 
 
-_KEY = [("supplier", "supplier"), ("number", "number"), ("date", "date"), ("po_ref", "number"),
-        ("against_invoice", "number"), ("subtotal", "money"), ("grand_total", "money")]
-_LINE = [("qty", "money"), ("unit", "unit"), ("rate", "money"), ("amount", "money")]
+_KEY = [("supplier", "supplier"), ("supplier_gstin", "text"), ("number", "number"), ("date", "date"),
+        ("po_ref", "number"), ("against_invoice", "number"), ("subtotal", "money"), ("grand_total", "money")]
+_LINE = [("description", "text"), ("qty", "money"), ("unit", "unit"), ("rate", "money"), ("gst_pct", "money"),
+         ("amount", "money")]
+_EVIDENCE = re.compile(r"local read: '(.*)' \| second reader \((\w+)\): '(.*)'$", re.S)
 
 
-def _mark(f: Field, local_val, raw, path: str, kind: str, out: list[str], master=None) -> None:
-    if _blank(raw):  # the model could not read it: nothing to compare, nothing validated
-        return
-    if _blank(local_val):  # never filled in silently: a person decides
-        agree = False
-    else:
-        agree = _same(kind, local_val, raw, master)
-    if agree:
-        if f.source != "model" and "second_reader" not in f.validated_by:
-            f.validated_by.append("second_reader")
-    else:
-        out.append(path)
-        f.evidence += f" | second reader: '{raw}'"
+def split_evidence(ev: str) -> tuple[str, str, str] | None:
+    """(local value, Haiku's own rating, Haiku's raw text) from the evidence of a Field whose source is "model"."""
+    m = _EVIDENCE.fullmatch(ev or "")
+    return (m[1], m[2], m[3]) if m else None
+
+
+def _conv(kind: str, raw, master, hint):
+    """Haiku's raw string as the doc's value, converted the way the local reader's values are."""
+    if kind == "money":
+        return _amt(raw)
+    if kind == "date":
+        return _date(raw, hint)
+    if kind == "supplier":
+        return _supplier(raw, master)
+    return " ".join(str(raw).split())
+
+
+def _take(lf: Field | None, raw, conf: str, path: str, kind: str, bad: list[str], master=None, hint=None) -> Field:
+    """The doc's Field for one value: Haiku's when it gave one (the local value goes in the evidence), else the
+    local Field. Evidence sets the confidence (Field.confidence): agreement -> "second_reader" (high); a value only
+    Haiku read and rated high -> "model_high" (medium); anything else stays low. The arithmetic gate may add
+    "arithmetic" later."""
+    v = None if _blank(raw) else _conv(kind, raw, master, hint)
+    if v in (None, ""):
+        return lf if lf is not None else Field(None, "model")
+    local = "" if lf is None or _blank(lf.value) else str(lf.value)
+    f = Field(v, "model", f"local read: '{local}' | second reader ({conf}): '{raw}'")
+    if local and _same(kind, lf.value, raw, master):
+        f.validated_by.append("second_reader")
+    elif local:
+        if path.rsplit(".", 1)[-1] != "description":  # the description is not compared: it names the line
+            bad.append(path)
+    elif conf == "high":
+        f.validated_by.append("model_high")
+    return f
+
+
+def _line(no: int, ln: Line | None, m: dict, conf: dict, bad: list[str]) -> Line:
+    k = no - 1
+    out = copy.deepcopy(ln) if ln is not None else Line(no, *(Field(None, "model") for _ in _LINE))
+    for name, kind in _LINE:
+        path = f"lines[{k}].{name}"
+        setattr(out, name, _take(getattr(ln, name) if ln else None, m.get(name), conf.get(path, "medium"), path,
+                                 kind, bad))
+    return out
+
+
+def _paths(doc: ExtractedDoc):
+    for name, _ in _KEY:
+        yield name, getattr(doc, name)
+    for k, ln in enumerate(doc.lines):
+        for name, _ in _LINE:
+            yield f"lines[{k}].{name}", getattr(ln, name)
+    for k, (_, f) in enumerate(doc.tax_lines):
+        yield f"tax_lines[{k}]", f
+
+
+def _contradicted(doc: ExtractedDoc, path: str) -> bool:
+    """The arithmetic gate failed the check that covers this value."""
+    fails = set(doc.gate_failures)
+    if m := re.fullmatch(r"lines\[(\d+)\]\.(qty|rate|amount)", path):
+        return f"line:{int(m[1]) + 1}:qty_x_rate" in fails
+    if m := re.fullmatch(r"tax_lines\[(\d+)\]", path):
+        return f"tax:{doc.tax_lines[int(m[1])][0]}" in fails
+    return {"subtotal": "subtotal", "grand_total": "grand_total_inconsistent"}.get(path) in fails
 
 
 def compare(local: ExtractedDoc, model: dict, master=None) -> ExtractedDoc:
-    """A copy of the local read with the second reader's verdict on every field. The local value stays primary."""
+    """The merged read: Haiku's value wherever it gave one, the local one elsewhere, checked against each other
+    and then by the arithmetic gate. Never touches `local`. model is haiku_read's flat dict ("_conf" optional)."""
     doc = copy.deepcopy(local)
+    conf = model.get("_conf") or {}
     bad: list[str] = []
+    hint = local.date.value
     for name, kind in _KEY:
-        f = getattr(doc, name)
-        _mark(f, f.value, model.get(name), name, kind, bad, master)
+        setattr(doc, name, _take(getattr(doc, name), model.get(name), conf.get(name, "medium"), name, kind, bad,
+                                 master, hint))
     ml = model.get("lines") or []
     if len(ml) != len(doc.lines):
         bad.append("lines.count")
-    else:
-        for k, (ln, m) in enumerate(zip(doc.lines, ml)):
-            for name, kind in _LINE:
-                f = getattr(ln, name)
-                _mark(f, f.value, m.get(name), f"lines[{k}].{name}", kind, bad)
+    if ml:  # Haiku's lines are the doc's lines; matched to the local ones only when the counts agree
+        same = len(ml) == len(doc.lines)
+        doc.lines = [_line(k + 1, doc.lines[k] if same else None, m, conf, bad) for k, m in enumerate(ml)]
     mt = model.get("tax_lines") or []
     if len(mt) != len(doc.tax_lines):
         bad.append("tax_lines.count")
-    else:
-        for k, ((_, f), m) in enumerate(zip(doc.tax_lines, mt)):
-            _mark(f, f.value, m.get("amount"), f"tax_lines[{k}]", "money", bad)
+    if mt:
+        same = len(mt) == len(doc.tax_lines)
+        tl = []
+        for k, m in enumerate(mt):
+            lab, lf = doc.tax_lines[k] if same else ("", None)
+            path = f"tax_lines[{k}]"
+            label = "" if _blank(m.get("label")) else " ".join(str(m["label"]).split())
+            tl.append((label or lab, _take(lf, m.get("amount"), conf.get(path, "medium"), path, "money", bad)))
+        doc.tax_lines = tl
     doc.disagreements = list(dict.fromkeys(doc.disagreements + bad))
+    apply_gate(doc)
+    low = []
+    for path, f in _paths(doc):
+        if f.source != "model" or f.value is None:
+            continue
+        if "model_high" in f.validated_by and _contradicted(doc, path):
+            f.validated_by.remove("model_high")
+        if f.confidence == "low" and path not in doc.disagreements:
+            low.append(path)
+    fields = dict(_paths(doc))
+    # the local read's low scan scores no longer matter where Haiku's value is used and is high or medium
+    doc.gate_failures = [g for g in doc.gate_failures if not (
+        g.startswith("low_ocr_score:") and (f := fields.get(g.split(":", 1)[1])) is not None
+        and f.source == "model" and f.confidence != "low")]
+    # the code name is reused for the second reader: the ledger already asks a person to confirm or correct it
+    doc.gate_failures += [c for p in low if (c := f"low_ocr_score:{p}") not in doc.gate_failures]
     doc.second_reader = "on"
     return doc
 
 
-# ---- using the model's read when the local one failed the gate --------------------------------------------
-
-def _mf(raw, conv=lambda x: x) -> Field:
-    v = None if _blank(raw) else conv(raw)
-    return Field(v, "model", f"second reader: '{raw}'" if v is not None else "")
-
-
-def _model_doc(local: ExtractedDoc, model: dict, master=None) -> ExtractedDoc:
-    """The model's read as a doc, run through the same gate as the local one. The supplier is matched to the
-    supplier list the same way as the local read's."""
-    d = copy.deepcopy(local)
-    hint = local.date.value
-    d.supplier = _mf(model.get("supplier"), lambda x: _supplier(x, master))
-    d.number = _mf(model.get("number"), lambda x: str(x).strip())
-    d.date = _mf(model.get("date"), lambda x: _date(x, hint))
-    d.po_ref = _mf(model.get("po_ref"), lambda x: str(x).strip())
-    d.subtotal, d.grand_total = _mf(model.get("subtotal"), _amt), _mf(model.get("grand_total"), _amt)
-    d.lines = [Line(no=k + 1, description=_mf(m.get("description"), str), qty=_mf(m.get("qty"), _amt),
-                    unit=_mf(m.get("unit"), lambda x: str(x).strip()), rate=_mf(m.get("rate"), _amt),
-                    gst_pct=_mf(m.get("gst_pct"), _amt), amount=_mf(m.get("amount"), _amt))
-               for k, m in enumerate(model.get("lines") or [])]
-    d.tax_lines = [(str(m.get("label") or ""), _mf(m.get("amount"), _amt)) for m in model.get("tax_lines") or []]
-    d.gate_failures = []
-    return apply_gate(d)
-
-
-def _failing(local: ExtractedDoc) -> tuple[set[str], set[int], bool]:
-    """Key fields, line numbers and tax-block flag that the local gate failures point at."""
-    keys, lines, tax = set(), set(), False
-    for g in local.gate_failures:
-        head, _, rest = g.partition(":")
-        if head == "missing":
-            keys.add(rest)
-        elif head == "line":
-            lines.add(int(rest.split(":")[0]))
-        elif head == "low_ocr_score":
-            if m := re.match(r"lines\[(\d+)\]", rest):
-                lines.add(int(m[1]) + 1)
-            elif rest.startswith("tax_lines"):
-                tax = True
-            else:
-                keys.add(rest)
-        elif g == "subtotal":
-            keys.add("subtotal")
-        elif head == "tax":
-            tax = True
-        elif g == "grand_total_inconsistent":
-            keys.add("grand_total")
-    return keys, lines, tax
-
-
-def adopt_model_read(local: ExtractedDoc, model: dict, master=None) -> ExtractedDoc:
-    """When the local read fails the gate and the model's read passes it, the model's values replace the failing
-    fields (source="model"). Otherwise a plain copy of the local read comes back."""
-    out = copy.deepcopy(local)
-    if not local.gate_failures:
-        return out
-    md = _model_doc(local, model, master)
-    if md.gate_failures:
-        return out
-    keys, line_nos, tax = _failing(local)
-    for name in keys & {"supplier", "number", "date", "po_ref", "subtotal", "grand_total"}:
-        setattr(out, name, getattr(md, name))
-    if line_nos:
-        if len(md.lines) != len(out.lines):
-            out.lines = md.lines
-        else:
-            for no in line_nos:
-                for n in ("qty", "unit", "rate", "amount"):
-                    setattr(out.lines[no - 1], n, getattr(md.lines[no - 1], n))
-    if tax or keys & {"subtotal", "grand_total"}:
-        out.tax_lines = md.tax_lines
-    replaced = keys | {f"lines[{n - 1}]" for n in line_nos}
-    out.gate_failures = [g for g in out.gate_failures
-                         if not (g.startswith("low_ocr_score:") and (
-                             g.split(":", 1)[1] in keys or g.split(":", 1)[1].split(".")[0] in replaced
-                             or (tax and g.split(":", 1)[1].startswith("tax_lines"))))]
-    apply_gate(out)
-    out.second_reader = "on"
-    return out
-
-
 def apply_second_reader(doc: ExtractedDoc, path: Path, pdf_text: str | None = None, client=None,
                         master=None) -> ExtractedDoc:
-    """Run the second reader on one doc and fold its verdict in. Returns a copy; the money is never touched here.
+    """Run the second reader on one doc and merge its read in (see compare). Returns a copy.
     second_reader is "off" with no key, "failed" when the call failed, "on" otherwise."""
     if client is None and not os.environ.get("ANTHROPIC_API_KEY"):
         return copy.deepcopy(doc)
@@ -296,5 +316,4 @@ def apply_second_reader(doc: ExtractedDoc, path: Path, pdf_text: str | None = No
         out = copy.deepcopy(doc)
         out.second_reader = "failed"
         return out
-    base = adopt_model_read(doc, model, master) if doc.gate_failures else doc
-    return compare(base, model, master)
+    return compare(doc, model, master)

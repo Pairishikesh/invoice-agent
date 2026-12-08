@@ -264,14 +264,14 @@ def test_po_match_uses_the_bills_order_and_supplier_key(m):
 
 def test_model_supplier_is_canonicalised(all_docs, m):
     from invoice_agent.gate import apply_gate
-    from invoice_agent.second_reader import adopt_model_read
+    from invoice_agent.second_reader import compare
     from tests.conftest import model_dict_from
     local = copy.deepcopy(all_docs["GB-2688_scan"])
     local.supplier.value = None
     apply_gate(local)
     md = model_dict_from(all_docs["GB-2688_scan"])
     md["supplier"] = "Green  Basket Vegetable"
-    assert adopt_model_read(local, md, master=m).supplier.value == "Green Basket Vegetables"
+    assert compare(local, md, master=m).supplier.value == "Green Basket Vegetables"
 
 
 def test_mapping_is_named_even_when_the_bill_has_findings(all_docs, m):
@@ -311,3 +311,13 @@ def test_yearless_date_with_no_year_anywhere_is_ambiguous(m):
     d = parse_rows(_CASH, "ocr", Path("cash.jpg"), m2)
     assert (d.date.value, d.date_flag) == (None, "ambiguous")
     assert parse_date("28/11", [], None, None) == (None, "ambiguous")
+
+
+def test_needs_person_with_nothing_held_reads_as_a_note():
+    from invoice_agent.models import Finding
+    from invoice_agent.reasons import reason_for
+    f = Finding("NEEDS_PERSON", D("0"), None, {"variant": "", "what": "bill number", "evidence": " (read as 'X1')",
+                                                "field": "number"})
+    assert reason_for(f) == "The bill number could not be read clearly (read as 'X1')."
+    held = Finding("NEEDS_PERSON", D("10"), None, {**f.facts})
+    assert reason_for(held).startswith("Could not read the bill number clearly")

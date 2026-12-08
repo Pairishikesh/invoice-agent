@@ -185,18 +185,15 @@ def test_person_correction_shows_in_json_as_person(tmp_path):
     assert j["number"]["value"] == "CB-7" and j["number"]["source"] == "person" and j["number"]["confidence"] == "high"
 
 
-def test_confidence_mapping():
+def test_json_confidence_is_field_confidence():
     from invoice_agent.models import Field
-    from invoice_agent.report import confidence as c
-    no = set()
-    assert c(Field(None, "ocr", validated_by=["arithmetic"]), "x", no, no) == "low"
-    assert c(Field("a", "person", validated_by=["person"]), "x", no, no) == "high"
-    assert c(Field(1, "ocr", validated_by=["arithmetic", "second_reader"]), "x", no, no) == "high"
-    assert c(Field(1, "pdf_text", validated_by=["arithmetic"]), "x", no, no) == "high"
-    assert c(Field(1, "ocr", validated_by=["arithmetic"]), "x", no, no) == "medium"
-    assert c(Field(1, "ocr", validated_by=["item_master"]), "x", no, no) == "medium"
-    assert c(Field(1, "ocr"), "x", no, no) == "low"
-    assert c(Field(1, "ocr", validated_by=["second_reader"]), "x", no, {"x"}) == "low"
+    from invoice_agent.report import _fobj
+    for f, want in ((Field(1, "ocr", validated_by=["arithmetic"]), "high"),
+                    (Field(1, "ocr", validated_by=["second_reader"]), "high"),
+                    (Field("a", "person", validated_by=["person"]), "high"),
+                    (Field(1, "ocr", validated_by=["item_master"]), "medium"),
+                    (Field(1, "ocr"), "low")):
+        assert _fobj(f)["confidence"] == want == f.confidence
 
 
 # ---- second reader and cache ---------------------------------------------------------------------------

@@ -75,7 +75,7 @@
           "arithmetic"
         ],
         "evidence": "row 8: '20'",
-        "confidence": "medium"
+        "confidence": "high"
       },
       "unit": {
         "value": "kg",
@@ -92,7 +92,7 @@
           "arithmetic"
         ],
         "evidence": "row 8: '40.00'",
-        "confidence": "medium"
+        "confidence": "high"
       },
       "rate_base": "40.00",
       "gst_pct_printed": {
@@ -109,7 +109,7 @@
           "arithmetic"
         ],
         "evidence": "row 8: '800.00'",
-        "confidence": "medium"
+        "confidence": "high"
       }
     },
     {
@@ -131,7 +131,7 @@
           "arithmetic"
         ],
         "evidence": "row 9: '25'",
-        "confidence": "medium"
+        "confidence": "high"
       },
       "unit": {
         "value": "kg",
@@ -148,7 +148,7 @@
           "arithmetic"
         ],
         "evidence": "row 9: '35.00'",
-        "confidence": "medium"
+        "confidence": "high"
       },
       "rate_base": "35.00",
       "gst_pct_printed": {
@@ -165,7 +165,7 @@
           "arithmetic"
         ],
         "evidence": "row 9: '875.00'",
-        "confidence": "medium"
+        "confidence": "high"
       }
     },
     {
@@ -187,7 +187,7 @@
           "arithmetic"
         ],
         "evidence": "row 10: '20'",
-        "confidence": "medium"
+        "confidence": "high"
       },
       "unit": {
         "value": "kg",
@@ -204,7 +204,7 @@
           "arithmetic"
         ],
         "evidence": "row 10: '30.00'",
-        "confidence": "medium"
+        "confidence": "high"
       },
       "rate_base": "30.00",
       "gst_pct_printed": {
@@ -221,7 +221,7 @@
           "arithmetic"
         ],
         "evidence": "row 10: '600.00'",
-        "confidence": "medium"
+        "confidence": "high"
       }
     },
     {
@@ -243,7 +243,7 @@
           "arithmetic"
         ],
         "evidence": "row 11: '30'",
-        "confidence": "medium"
+        "confidence": "high"
       },
       "unit": {
         "value": "bunch",
@@ -260,7 +260,7 @@
           "arithmetic"
         ],
         "evidence": "row 11: '10.00'",
-        "confidence": "medium"
+        "confidence": "high"
       },
       "rate_base": "10.00",
       "gst_pct_printed": {
@@ -277,7 +277,7 @@
           "arithmetic"
         ],
         "evidence": "row 11: '300.00'",
-        "confidence": "medium"
+        "confidence": "high"
       }
     }
   ],
@@ -289,7 +289,7 @@
       "arithmetic"
     ],
     "evidence": "row 12: '2,575.00'",
-    "confidence": "medium"
+    "confidence": "high"
   },
   "grand_total_printed": {
     "value": "2575.00",
@@ -298,7 +298,7 @@
       "arithmetic"
     ],
     "evidence": "row 13: '2,575.00'",
-    "confidence": "medium"
+    "confidence": "high"
   },
   "grand_total_computed": "2575.00",
   "read_gate": {

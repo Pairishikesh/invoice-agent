@@ -75,7 +75,7 @@
           "arithmetic"
         ],
         "evidence": "row 2: '2'",
-        "confidence": "medium"
+        "confidence": "high"
       },
       "unit": {
         "value": "kg",
@@ -92,7 +92,7 @@
           "arithmetic"
         ],
         "evidence": "row 2: '120'",
-        "confidence": "medium"
+        "confidence": "high"
       },
       "rate_base": "120",
       "gst_pct_printed": {
@@ -109,7 +109,7 @@
           "arithmetic"
         ],
         "evidence": "row 2: '240'",
-        "confidence": "medium"
+        "confidence": "high"
       }
     },
     {
@@ -131,7 +131,7 @@
           "arithmetic"
         ],
         "evidence": "row 3: '10'",
-        "confidence": "medium"
+        "confidence": "high"
       },
       "unit": {
         "value": "kattu",
@@ -148,7 +148,7 @@
           "arithmetic"
         ],
         "evidence": "row 3: '8'",
-        "confidence": "medium"
+        "confidence": "high"
       },
       "rate_base": null,
       "gst_pct_printed": {
@@ -165,7 +165,7 @@
           "arithmetic"
         ],
         "evidence": "row 3: '80'",
-        "confidence": "medium"
+        "confidence": "high"
       }
     }
   ],
@@ -184,7 +184,7 @@
       "arithmetic"
     ],
     "evidence": "row 4: '320'",
-    "confidence": "medium"
+    "confidence": "high"
   },
   "grand_total_computed": "320.00",
   "read_gate": {

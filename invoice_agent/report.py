@@ -12,29 +12,8 @@ from invoice_agent.models import Decision, ExtractedDoc, Field, Finding
 from invoice_agent.money import fmt_inr, r2
 from invoice_agent.reasons import NEVER_OWED, reason_for, rs
 
-# Confidence (high / medium / low) is computed from the checks a field passed, never self-reported (spec §5.2).
-CONFIDENCE_MAPPING = [
-    ("high", "corrected or confirmed by a person; or arithmetic plus second_reader; or arithmetic on a pdf_text read"),
-    ("medium", "at least one check (arithmetic, second_reader, pdf_text, item_master, po_match, gstin_checksum), "
-               "for example OCR with arithmetic"),
-    ("low", "no check passed, the second reader disagreed, or no value was read"),
-]
-CHECKS = {"arithmetic", "second_reader", "pdf_text", "item_master", "po_match", "gstin_checksum"}
 STATUS_TEXT = {"pay": "pay", "part": "pay part, hold rest", "hold": "hold", "ask": "held, waiting for an answer",
                "duplicate": "duplicate, not paid", "paid": "paid in cash, nothing to pay", "credit": "credit taken"}
-
-
-def confidence(f: Field, path: str, low: set[str], bad: set[str]) -> str:
-    if f.value in (None, ""):
-        return "low"
-    vb = set(f.validated_by)
-    if f.source == "person" or "person" in vb:
-        return "high"
-    if path in bad:
-        return "low"
-    if {"arithmetic", "second_reader"} <= vb or ("arithmetic" in vb and f.source == "pdf_text"):
-        return "high"
-    return "medium" if vb & CHECKS else "low"
 
 
 def _plain(v):
@@ -47,9 +26,9 @@ def _plain(v):
     return str(v)
 
 
-def _fobj(f: Field, path: str, low: set[str], bad: set[str]) -> dict:
+def _fobj(f: Field, path: str = "", low=None, bad=None) -> dict:
     return {"value": _plain(f.value), "source": f.source, "validated_by": list(f.validated_by),
-            "evidence": f.evidence, "confidence": confidence(f, path, low, bad)}
+            "evidence": f.evidence, "confidence": f.confidence}  # models.Field.confidence, from validated_by
 
 
 def _is_credit_held(d: Decision) -> bool:

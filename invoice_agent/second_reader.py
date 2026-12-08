@@ -78,6 +78,10 @@ def _content(path: Path, pdf_text: str | None) -> list[dict]:
     return out
 
 
+# some routers drop output_config, so the shape is in the prompt too
+SCHEMA_NOTE = "\n\nReply with JSON only, matching this JSON schema exactly:\n" + json.dumps(SCHEMA)
+
+
 def haiku_read(path: Path, pdf_text: str | None, client=None) -> dict | None:
     """The bill as the schema dict, or None on no key, a network error, a timeout or invalid JSON. Never raises.
     One call, never retried with the error fed back: a retry would push the model to make the numbers add up."""
@@ -86,13 +90,16 @@ def haiku_read(path: Path, pdf_text: str | None, client=None) -> dict | None:
             if not os.environ.get("ANTHROPIC_API_KEY"):
                 return None
             import anthropic
-            client = anthropic.Anthropic(timeout=TIMEOUT_S, max_retries=0)
+            import httpx2
+            # shortcut: IPv4 only, because the demo machine's IPv6 hangs ~3 min per call; drop it on a normal network
+            client = anthropic.Anthropic(timeout=TIMEOUT_S, max_retries=0, http_client=anthropic.DefaultHttpxClient(
+                transport=httpx2.HTTPTransport(local_address="0.0.0.0")))
         resp = client.messages.create(
-            model=config.MODEL_ID, max_tokens=8000, timeout=TIMEOUT_S, system=SYSTEM,
+            model=config.MODEL_ID, max_tokens=8000, timeout=TIMEOUT_S, system=SYSTEM + SCHEMA_NOTE,
             output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
             messages=[{"role": "user", "content": _content(path, pdf_text)}])
         text = next(b.text for b in resp.content if b.type == "text")
-        data = json.loads(text)
+        data = json.loads(re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", text))  # some routers wrap JSON in a code fence
         return data if isinstance(data, dict) else None
     except Exception:
         return None

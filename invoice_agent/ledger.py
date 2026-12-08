@@ -463,7 +463,7 @@ def apply_corrections(doc: ExtractedDoc, approvals: dict, master: Master) -> Ext
             for n in LINE_FIELDS:
                 setattr(ln, n, _person_field(getattr(ln, n).value))
             if ln.qty.value:  # checked on its printed amount: the rate is what the amount says
-                ln.rate = Field(ln.amount.value / ln.qty.value, "person",
+                ln.rate = Field(r2(ln.amount.value / ln.qty.value), "person",
                                 f"amount {ln.amount.value} / quantity {ln.qty.value}; rate printed as {ln.rate.value}",
                                 ["person"])
             done = {f"lines[{k}].{n}" for n in LINE_FIELDS}

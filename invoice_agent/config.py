@@ -1,9 +1,10 @@
+import os
 from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]  # the repo root: default state/ and outputs/ live here
 
-MODEL_ID = "claude-haiku-5-5"
+MODEL_ID = os.environ.get("HAIKU_MODEL", "claude-haiku-5-5")  # a router may name it differently
 OCR_MIN_SCORE = 0.85
 TOTAL_TOLERANCE = Decimal("1.00")
 TAX_TOLERANCE = Decimal("0.05")

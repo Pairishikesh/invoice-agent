@@ -170,6 +170,14 @@ def test_line_figures_confirm_checks_the_printed_amount(all_docs, m):
     assert (d.pay_now, d.hold, d.group) == (D("1500.00"), D("120.00"), "part")
 
 
+def test_confirmed_line_rate_is_rounded_to_paise(all_docs, m):
+    from invoice_agent.ledger import apply_corrections
+    doc = _rate_misread(all_docs)
+    doc.lines[0].qty.value = D("7")  # 720 / 7 = 102.857...
+    d = apply_corrections(doc, {doc.file_sha256: [entry("confirm_value", field="lines[0]")]}, m)
+    assert d.lines[0].rate.value == D("102.86")
+
+
 def test_line_figure_correction(all_docs, m):
     doc = _rate_misread(all_docs)
     a = {doc.file_sha256: [entry("correct_value", value="48.00", field="lines[0].rate")]}

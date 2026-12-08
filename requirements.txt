@@ -1,6 +1,7 @@
 anthropic==2.18.0
 fastapi==0.165.2
 httpx==0.29.0
+httpx2==2.18.1
 Jinja2==3.1.6
 onnxruntime==1.32.0
 pillow==13.0.0
